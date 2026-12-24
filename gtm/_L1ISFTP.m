@@ -1,0 +1,6 @@
+%L1ISFTP(PROG) ; [ 01.02.06 17:39 ] [
+ N GLD
+ S GLD=$$^%L1GLD
+ I $G(^[GLD]PL("FTP")) Q 1
+ I $L($G(PROG)),$G(^[GLD]PL("FTP",PROG)) Q 1
+ Q 0

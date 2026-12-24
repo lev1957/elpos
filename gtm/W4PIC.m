@@ -1,0 +1,47 @@
+W4PIC(DIR,PREF,N) ; [ 16.04.17 23:12 ] [ 
+ N PIC,PIC1,EXIST,ST,FILE
+ S FILE=PREF_N
+ S PIC=$$PICL(DIR,FILE)
+ ;
+ S EXIST=$$EXIST(DIR,FILE)
+ ;
+ I 'EXIST S ST=$$^%W1DICT("NOTPICTURE")
+ I EXIST D
+ .S ST="<img src="""_$$PIC(DIR,FILE)_""" " 
+ .S ST=ST_">"
+ ;
+ Q ST
+ ;
+ ;
+PIC1(DIR,FILE,TYP)
+ I $G(TYP)="" S TYP="jpg"
+ Q $$GETP^%W1PRM("MSD")_"/"_DIR_"/"_FILE_"."_TYP
+ ;
+PICL(DIR,FILE,TYP)
+ I $G(TYP)="" S TYP="jpg"
+ N PIC,PIC1,WEBL
+ S PIC1=$$PIC1(DIR,FILE,$G(TYP))
+ S WEBL=$$WEBL^W3MAIN
+ I $E(WEBL,$L(WEBL))'="/" S WEBL=WEBL_"/"
+ S PIC=WEBL_PIC1
+ Q PIC
+ ;
+PIC(DIR,FILE,TYP)
+ N PIC S PIC=$$PIC1(DIR,FILE)
+ Q "./"_PIC
+ ;
+EXIST(DIR,FILE) ; [ 16.04.17 14:28 ] [ 
+ N PIC
+ S PIC=$$PICL(DIR,FILE)
+ Q $$EXIST^%L1ZOS(PIC)
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

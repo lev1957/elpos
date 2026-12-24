@@ -1,0 +1,121 @@
+W4PAYC ; [ 20.05.25 12:06 ] [ 11.04.24 17:36 ] [ 19.11.23 13:04 ] 
+  N GLORD D GLORD^W4HZMST
+  N VT,ER S ER="OK"
+  S VT=3
+  ;
+  N M,HZM
+  S HZM=$$GETP^%W1PRM("HZM") I HZM="",'$$ASHRAM S ER="ORDERNOTDEFINED" G END
+  N SUM S SUM=$$GET^W4TMPPAY(3,"SUM")
+  ;
+  I $G(HZM)<0,'$$^W4ISPART(HZM),$$TOOMUCH^W4PAYKB(SUM,HZM) S ER="SUMTOOBIG" G END
+  ;
+  S CARD=$$GET^W4TMPPAY(3,"CREDITCARDNUMBER")
+  ;
+  I HZM,'$G(%ARG("DEL")),$$DBL(HZM,CARD,SUM) S ER="DBLCARD" G END
+  ;
+  I '$G(%ARG("DEL")) S ER=$$^W4PAYCA(HZM)
+  ;
+  I $G(%ARG("DEL")) S ER=$$BIT^W4PAYCA(HZM,%ARG("DEL"))
+  ;
+  S STA=$P(ER,";",2)
+  S MSG=$P($P(ER,";",4,200),"~")
+  ;;S STA=+STA
+  ;
+  I STA'="000" G END
+  ;
+CBO I HZM D ^W4CBOLD(HZM)
+  D CLEAR
+  ;
+  I $G(MSG)="PAIDED",$$EMV^W4PRM=4 D  ; -- 20/05/25
+  .S RES=$$BITLAST^W4PAYCA
+  ;
+END D PUT^%W1PRM("ER",ER) ;;W "ER="_ER ;
+  Q
+  ;
+CLEAR ;
+  D KILL^%W1PRM("S21")
+  D CLEAR^W4PAYKB
+  Q
+  ;
+MSG(ER) ;
+ N (JB,%ARG,%REM,ER)
+ S ER=$$CNWEB^%L1FRM(ER)
+ D PUT^%W3DEB("W4PAYC-MSG","ER=ER")
+ S STA=$P(ER,";",2)
+ S TXTER=$P($P(ER,";",4,200),"~")
+ ;;S ^AA("W4PAYC-MSG","ER",$H)=ER
+ ;
+ S STRIN=$P(ER,"~",2)
+ S MSG=$P(ER,"~",3)
+ ;;S ^AA("W4PAYC-MSG","STRIN",$H)=STRIN
+ ;
+ N OU S OU="Z"
+ I STA="004",STRIN?1"B"1N.E,STRIN'?.E1"U"1N.E D
+ .S STA="006"
+ .S OU="006~Z"
+ ;
+ I $D(^[$$^W3MAIN]W4PAY($$COUNTRY^W3PRM,3,"DOP",+STA)) Q OU
+ ;
+ S ER=$P(ER,";")
+ I ER="OK"&(STA="000") S MSG=$$^%W1DICT("CRCARDOK") G EMSG
+ ;
+ I ER="OK",STA,STA'="000" D  G EMSG
+ .I $L(TXTER)>2 S MSG=STA_" "_$$H2U^%L1FRM(TXTER) Q
+ .I $D(@$$^W4GL("KOD")@(+STA))#2 S MSG=STA_" "_$$H2U^%L1FRM(@$$^W4GL("KOD")@(+STA)) Q
+ .S MSG="ERROR "_STA
+ ;
+ S MSG=$$^%W1DICT(ER)
+EMSG ;
+ I MSG'="" Q $$CLWEB^%L1FRM(MSG)
+ Q "ERROR "_ER
+ ;
+ ;
+DBL(HZM,CARD,SUM) ;
+ N (JB,%ARG,%REM,HZM,CARD,SUM)
+ S DBL=0
+ N N S N="" F  S N=$O(@$$^W4ORD@(HZM,"CB","V",N)) Q:N=""  D  Q:DBL
+ .S NCA=$$GET^W4GTVCH(HZM,N,"V","NCA") Q:'NCA
+ .I +NCA=+CARD,'$D(@$$^W4ORD@(HZM,"DBLV",+CARD)) S DBL=1
+ Q DBL
+ ;
+SBM ;
+  N M,HZM
+  S HZM=$$GET^%W1PRM("HZM") I HZM="",'$$ASHRAM S ER="ORDERNOTDEFINED" G END
+  S CARD=$$GET^W4TMPPAY(3,"CREDITCARDNUMBER") I CARD="" S ER="NOCARD" G END
+  S @$$^W4ORD@(HZM,"DBLV",+CARD)=$H
+  G W4PAYC
+  ;
+ASHRAM(STAM) ;
+ Q $$^W4ASHRAM
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

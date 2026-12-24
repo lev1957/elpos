@@ -1,0 +1,27 @@
+W4ADVPAY ; [ 12.01.15 17:21 ] [ 24.10.11 13:26 ] [ 23.10.11 17:53 ]
+CUST ;
+ N LKH
+ K %SC("ER")
+ S LKH=VL
+ I LKH'?1N.N D  Q
+ .S %SC("ER")=1
+ .S %SC("ER","MSG")="FINDCUST"
+ ;
+ I '$$DC^W4L(LKH) D  Q
+ .S %SC("ER")=1
+ .S %SC("ER","MSG")="CUSTOMERNOTEXIST"
+ ;
+ I '$$ISCR^W4L(LKH) D  Q
+ .S %SC("ER")=1
+ .S %SC("ER","MSG")="CUSTNOTCREDIT"
+ ;
+ I '$$MAZAV^W4L(LKH) D  Q
+ .S %SC("ER")=1
+ .S %SC("ER","MSG")="CUSTCLOSED"
+ Q
+ ;
+INIT ;
+ D CLEAR^W4SCASK
+ D PUT^%W1PRM("VP","ADVPAY")
+ D CREATE^W4ASK("ADVPAY","PAY")
+ Q

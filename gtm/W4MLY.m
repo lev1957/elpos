@@ -1,0 +1,104 @@
+W4MLY(MRKZ,DAT,PLN,PLCOL,PRCC,PLA) ;      [ 15.11.08 11:55 ] [ 10.11.08 17:50 ] [ 03.01.06 10:39 ]
+ ;INPUT: DAT (YYMMDD)
+ ;       PLN - CODE PARIT
+ ;       PLCOL - KAMUT PARIT
+ ;       PRCC - MAHIR
+ ;       PLA -  HANAHA
+ ;       MRK - MISPAR MERKAZ
+ ;       $D(PLSER)
+ ;       $D(KUPLTM) - KNISA MI T.M. (MAARECHET HASPAKA)
+ ;OUTPUT: OK
+ N (JB,%REM,DAT,PLN,PLCOL,PRCC,PLA,MRKZ,PLSER,NODET,OK)
+ S OK=1 Q:@$$^W4GL("PLUK")'["MLY"  Q:$D(PLSER)
+ N PLU S PLU=PLN S:$E(PLN,1,2)="A-" PLU=$P(PLN,"-",2)
+ Q:PLU=""
+ ;
+ I '$D(MRKZ) S MRKZ=0
+ I MRKZ[">" S MRKZ2=$P(MRKZ,">",2),TM=$P(MRKZ,">",3),KF=$P(MRKZ,">",4),MRKZ=$P(MRKZ,">")
+ S ZT=$ZT N MLY,MLYP,SHANA,SUG,TK,STR,TSTR,M3,INDT,REM,I,J
+ I 'MRKZ S MRKZ=@$$^W4GLM("STAT")@("MLY","EM","MRKZ")
+ I $D(@$$^W4GLM("YZM")@(PLU))#2 S A=$G(^(PLU)) I $P(A,"\",2),MRKZ=@$$^W4GLM("STAT")@("MLY","EM","MRKZ") D
+ .S MRKZ=$P(A,"\",2)
+ Q:MRKZ=""
+ S STR=$P($G(@$$^W4GLM("YZRN")@(MRKZ,10)),"*",3),TSTR=$P($G(^(10)),"*",4)
+ Q:STR=""!(TSTR="")
+ ;
+ S SHANA=$E(DAT,1,2),SUG=2
+ S TK=$E(DAT,3,6)_"-009"
+ I '$D(@$$^W4GLM("MLY")@(SHANA,STR,TSTR,SUG,TK)) D
+ .D TEUDA S @$$^W4GLM("OPENKUP")@(DAT)=$H S FRST=0 ;--- T. HOZAA
+ ;
+ I $G(MRKZ2),$D(@$$^W4GLM("YZM")@(PLU)) D  ;-- EZIRAT T.HAHNASA
+ .S STR2=$P($G(@$$^W4GLM("YZRN")@(MRKZ2,10)),"*",3)
+ .S TSTR2=$P($G(^(10)),"*",4)
+ .I STR2=""!(TSTR2="") Q
+ .S TK20=$G(@$$^W4GLM("MLY")@(SHANA,STR2,1))+1
+ .F TK21=TK20:1 S TK2=TK21_"-000" Q:'$D(@$$^W4GLM("MLY")@(SHANA,STR2,TSTR2,1,TK2))
+ .I '$D(@$$^W4GLM("MLY")@(SHANA,STR2,TSTR2,1,TK2)) D TEUDA2
+ ;
+ D MLYSUM(PLU,PLCOL,PRCC,PLA)
+ L  S OK=1 Q
+ ;
+ERM ;I $G(PLDEB) ZU 0 W !,$ZE
+ S OK=0 Q
+ ;
+TEUDA ; PREP TEUDA HOZAA
+ S REM="zetewn zihnehe` d`ved zcerz",M3=99999
+ S INDT=$$^%L1DC(DAT,1)
+ S @$$^W4GLM("MLY")@(SHANA,STR,TSTR,SUG,TK)=INDT_"*"_M3_"*********"_REM_"*"_$ZD($H,"YYMMDD")_"***"_SUG_"***0**"_INDT_"*"_INDT_"*"_INDT
+ S @$$^W4GLM("MLY")@(SHANA,STR,SUG)=$G(@$$^W4GLM("MLY")@(SHANA,STR,SUG))+1
+ Q
+TEUDA2 ; PREPARE TEUDAT HACHNASA
+ N REM,INDT,SPK S SPK=@$$^W4GLM("STAT")@("MLY","EM","MRKZ")
+ S REM="zetewdn zihnehe` dqpkd zcerz"
+ S INDT=$$^%L1DC(DAT,1)
+ S @$$^W4GLM("MLY")@(SHANA,STR2,TSTR2,1,TK2)=INDT_"*"_SPK_"**"_(-1)_"*"_TM_"******"_REM_"*"_$ZD($H,"YYMMDD")_"***1***0**"_INDT_"*"_INDT_"*"_INDT
+ S @$$^W4GLM("MLY")@(SHANA,STR2,1)=TK2
+ S @$$^W4GLM("MTM")@(SPK,TM)="^MLY("""_SHANA_""","""_STR2_""","""_TSTR2_""","_1_","""_TK2_""")"_"^"_TK2
+ S @$$^W4GLM("SPTH")@(SPK,+TK2)="^MLY("""_SHANA_""","_STR2_","_TSTR2_",1,"""_TK2_""")"
+ Q
+ ;
+MLYSUM(PLU,PLCOL,PRCC,PLA) ;
+ Q:$G(PLU)=""
+ I $D(@$$^W4GLM("PARIT")@(PLU)) D WRITE(PLU,PLCOL,PRCC,PLA) S (PRCC,PLA)=0
+ I $D(@$$^W4GLM("YZM")@(PLU))>9 D
+ .N N S N="" F  S N=$O(@$$^W4GLM("YZM")@(PLU,N)) Q:N=""  I PLU'=N D
+ ..Q:'$G(^(N))  N COL S COL=$G(^(N))*PLCOL
+ ..I $P(^(N),"\",2) S COL=$J(COL*100/$P(^(N),"\",2),4,4)
+ ..I $G(@$$^W4GLM("STAT")@("YEZUR"))!$D(NODET),COL D WRITE(N,COL,PRCC,PLA) Q
+ ..I COL D MLYSUM(N,COL,PRCC,PLA)
+ Q
+ ;
+WRITE(PLU,PLCOL,PRCC,PLA) ;
+ N MLY,MLYP,COL,SUM
+ L @$$^W4GLM("MLYP")@(SHANA,STR,TSTR,PLU):1
+ S MLYP=$G(@$$^W4GLM("MLYP")@(SHANA,STR,TSTR,PLU))
+ L @$$^W4GLM("MLY")@(SHANA,STR,TSTR,SUG,TK,PLU):1
+ S MLY=$G(@$$^W4GLM("MLY")@(SHANA,STR,TSTR,SUG,TK,PLU))
+ S $P(MLYP,"*",4)=$P(MLYP,"*",4)-PLCOL
+ S $P(MLYP,"*",3)=$P(MLYP,"*",3)+PLCOL
+ S @$$^W4GLM("MLYP")@(SHANA,STR,TSTR,PLU)=MLYP
+ S SUM1=PLCOL*PRCC-PLA
+ S COL=PLCOL+$P(MLY,"*",1)
+ S SUM=$J(SUM1+$P(MLY,"*",5),2,2)
+ S MD=$P($G(@$$^W4GLM("PARIT")@(PLU,1)),"*",3) S:MD="" MD=1
+ S @$$^W4GLM("MLY")@(SHANA,STR,TSTR,SUG,TK,PLU)=COL_"****"_SUM_"**"_MD_"*"_COL
+ ;
+ I $D(STR2),$D(TSTR2),$D(TK2) D
+ .L @$$^W4GLM("MLYP")@(SHANA,STR2,TSTR2,PLU):1
+ .S MLYP2=$G(@$$^W4GLM("MLYP")@(SHANA,STR2,TSTR2,PLU))
+ .L @$$^W4GLM("MLY")@(SHANA,STR2,TSTR2,1,TK2,PLU):1
+ .S MLY2=$G(@$$^W4GLM("MLY")@(SHANA,STR2,TSTR2,1,TK2,PLU))
+ .S $P(MLYP2,"*",4)=$P(MLYP2,"*",4)+PLCOL
+ .S $P(MLYP2,"*",3)=$P(MLYP2,"*",2)+PLCOL
+ .S @$$^W4GLM("MLYP")@(SHANA,STR2,TSTR2,PLU)=MLYP2
+ .S SUM1=SUM1*$G(KF,1)
+ .N SUMNM,SUM10 S SUM10=SUM1
+ .I $P($G(@$$^W4GLM("PARIT")@(PLU,3)),"*",7)'="l" D
+ ..S SUM10=SUM1*100/(100+@$$^W4GLM("STAT")@("MAM"))
+ .S SUMNM=$J(SUM10+$P(MLY2,"*",4),2,2)
+ .S SUMM=$J(SUM1+$P(MLY2,"*",5),2,2)
+ .S COL2=PLCOL+$P(MLY2,"*",1)
+ .N PRC S PRC=0 I COL2 S PRC=$J(SUMNM/COL2,3,3)
+ .S @$$^W4GLM("MLY")@(SHANA,STR2,TSTR2,1,TK2,PLU)=COL2_"*"_PRC_"*"_PRC_"*"_SUMNM_"*"_SUMM_"**"_MD_"*"_COL2
+ L  S OK=1 Q

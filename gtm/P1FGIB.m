@@ -1,0 +1,3 @@
+P1FGIB(STAM) ; [ 15.09.05  1:19 PM ] [
+ I '$D(^P1DZ("J")) D P1DZJ^P1NEWDAY
+ Q ^P1DZ("J")

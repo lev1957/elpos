@@ -1,0 +1,61 @@
+W3TR2P(UCI) ;                  [ 18.08.16 09:16 ] [ 22.01.16 15:02 ] [ 29.06.11 11:24 ]
+ N MRK,MAINPRT,GLP,PRT,N
+ ;
+ S MRK="" F  S MRK=$O(^[UCI]PARSEND(MRK)) Q:MRK=""  D
+ .I $G(^(MRK))="ALL" D
+ ..S IND=+$H_$TR($J($P($H,",",2),5)," ",0)
+ ..S FL="PAROLD"_IND
+ ..I $$EXIST^%L1ZOS(FL) C FL:DELETE
+ ..O FL:(WRITE:NEWVERSION)
+ ..U FL
+ ..N N S N="" F  S N=$O(^[UCI]SHP("%GSPAR",N)) Q:N=""  D
+ ...S GL=$G(^(N)) S:$E(GL)'="^" GL="^"_GL
+ ...D WR^%L1G2F(GL) ;ZWR @GL
+ ..C FL
+ ..K ^[UCI]PAROLD(MRK,IND)
+ ..M ^[UCI]PAROLD(MRK,IND)=^[UCI]PAR
+ ..K ^[UCI]PAR
+ ..N N S N="" F  S N=$O(^[UCI]PRTNO(N)) Q:N=""  D
+ ...S ^[UCI]W3PAR(N)=1
+ ..K ^[UCI]PRTNO,^[UCI]PRTNNO
+ ..S N="" F  S N=$O(^[UCI]SHP("%GSPAR",N)) Q:N=""  D
+ ...S A=$G(^(N)) I A["P1EZ"!(A["P1SET")!($E(A,1,3)="MHT") K @("^"_A)
+ .
+ .S MAINPRT="" F  S MAINPRT=$O(^[UCI]PARSEND(MRK,MAINPRT)) Q:MAINPRT=""  D
+ ..N OKK S OKK=0
+ ..S GLP="" F  S GLP=$O(^[UCI]PARSEND(MRK,MAINPRT,GLP)) Q:GLP=""  D
+ ...I GLP'="PRTNO",GLP'="PRTNNO" S OKK=1
+ ..I OKK D
+ ...K ^[UCI]P1EZA(MAINPRT),^[UCI]P1EZT(MAINPRT)
+ ...K ^[UCI]P1EZR(MAINPRT),^[UCI]P1EZI(MAINPRT)
+ ..
+ ..S GLP="" F  S GLP=$O(^[UCI]PARSEND(MRK,MAINPRT,GLP)) Q:GLP=""  D
+ ...N GLO S GLO="^["""_UCI_"""]"_GLP
+ ...
+ ...I $D(^[UCI]P1PRM("PARSEND",GLP)) D
+ ....K @GLO S @GLO=^[UCI]PARSEND(MRK,MAINPRT,GLP)
+ ...
+ ...S PRT="" F  S PRT=$O(^[UCI]PARSEND(MRK,MAINPRT,GLP,PRT)) Q:PRT=""  D
+ ....K @GLO@(PRT)
+ ....;;I GLP="P1EZA" K ^[UCI]P1EZT(PRT),^[UCI]P1EZR(PRT),^[UCI]P1EZI(PRT)
+ ....;;I GLP="P1EZT" K ^[UCI]P1EZA(PRT),^[UCI]P1EZR(PRT),^[UCI]P1EZI(PRT)
+ ....I GLP="L1TIP" M ^[UCI]L1TIP("MTK",PRT)=^[UCI]PARSEND(MRK,MAINPRT,GLP,PRT) Q
+ ....
+ ....M @GLO@(PRT)=^[UCI]PARSEND(MRK,MAINPRT,GLP,PRT)
+ ..
+ .I $G(^[UCI]PARSEND(MRK))="ALL" D
+ ..S N="" F  S N=$O(^[UCI]PRTNO(N)) Q:N=""  D
+ ...;K ^[UCI]PAR(N)
+ ...S ^[UCI]W3PAR(N)=0
+ .
+ .M ^[UCI]PARSENDA(+$H_$P($H,",",2),MRK)=^[UCI]PARSEND(MRK)
+ .K ^[UCI]PARSEND(MRK)
+ ;
+ S N="" F  S N=$O(^[UCI]PRTNNO(N)) Q:N=""  K ^[UCI]PRTNO(N) S ^[UCI]W3PAR(N)=1
+ M ^[UCI]PRTNNOO(+$H)=^[UCI]PRTNNO
+ K ^[UCI]PRTNNO
+ ;
+END Q
+ 
+ 
+ 

@@ -1,0 +1,42 @@
+%L1ZOS(FNC,PRM1,PRM2) ; [ 20.07.08 12:41 ] [ 16.07.08 09:24 ] [ 08.04.07 08:50 ]
+ N $ZT S $ZT="S zr=$R X ^ZT  ZG "_$ZL_":ER^%L1X"
+ I $T(@FNC)'="" G @FNC
+ Q -1
+2 I '$$EXIST(PRM1) Q -1
+ N $ZT S $ZT="ZG "_$ZL_":ER^%L1ZOS"
+ O PRM1 C PRM1:(DELETE)
+ Q 1
+3 I '$$EXIST(PRM1) Q -1
+ N $ZT S $ZT="ZG "_$ZL_":ER^%L1ZOS"
+ I $$EXIST(PRM2) Q -2
+ O PRM1 C PRM1:(RENAME=PRM2)
+ Q 1
+4 Q $ZV
+6 ;
+ N $ZT S $ZT="ZG "_$ZL_":ER^%L1ZOS"
+ ZSY "mkdir "_PRM1
+ Q 1
+7 N $ZT S $ZT="ZG "_$ZL_":ER^%L1ZOS"
+ ZSY "rmdir "_PRM1
+ Q 1
+8 N $ZT S $ZT="ZG "_$ZL_":ER^%L1ZOS"
+ ZSY "cd "_PRM1
+ ;;w !,$ZDIR,!
+ Q 1
+10 I '$$EXIST(PRM1) Q -1
+ I '$$SIZE(PRM1) Q -1
+ Q 1
+11 Q $ZDIR
+12 N $ZT S $ZT="ZG "_$ZL_":ER^%L1ZOS"
+ I $ZSEARCH("*.@@@")
+ N A S A=$ZSEARCH(PRM1)
+ I A="" Q -1
+ Q A
+13 Q $ZSEARCH(PRM1)
+ER Q -9
+EXIST(FILE) ;
+ I $ZSEARCH(FILE_"-")
+ Q $L($ZSEARCH(FILE))>0
+SIZE(FILE) ;
+ I '$$EXIST(FILE) Q 0
+ Q $P($$^%L1FLP(FILE),"^",2)

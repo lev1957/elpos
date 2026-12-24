@@ -1,0 +1,6 @@
+%W1QUERY(QUERY) ; [ 18.04.07 07:27 ] [
+SET Q:'$G(JB)
+ Q:$G(QUERY)=""
+ Q:QUERY?.P
+ S ^W1PCPRM(JB,"QUERY")=QUERY
+ Q

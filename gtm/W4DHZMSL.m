@@ -1,0 +1,294 @@
+W4DHZMSL ; DOCH HAZMANOT LE POWERLINK [ 26.12.23 03:42 ] [ 21.12.23 19:33 ] [ 19.12.23 03:58 ] 
+ S $ZT="S zr=$R X ^ZT  ZG "_$ZL_":ERWB^%L1X"
+ Q:'$G(JB)
+ ;
+ S @$$^W4GL("W4PWRSTA")@(1)="xign zrvd"
+ S @$$^W4GL("W4PWRSTA")@(2)="dxye` dpnfd"
+ S @$$^W4GL("W4PWRSTA")@(3)="dnley dpnfd"
+ S @$$^W4GL("W4PWRSTA")@(4)="xeyi` ixg` lhea"
+ S @$$^W4GL("W4PWRSTA")@(5)="xeyi` iptl lhea"
+ ;
+ K @$$^%W1GLPRM
+ S @$$^%W1GLPRM@("BEGIN")=1
+ S @$$^%W1GLPRM@("REPN")="W4DHZMSL"
+ ;
+ S TMPIR=$$^W4MAIN("TMPIR") K @TMPIR
+ N IRS S IRS="" F  S IRS=$O(@$$^W4GL("P1IR")@(IRS)) Q:IRS=""  D
+ .N IR1 S IR1=$G(^(IRS))
+ .I $L(IR1) D
+ ..S @TMPIR@(IR1)=IRS
+ ..I IR1="dewz gzt" S IR1="deewz gzt" S @TMPIR@(IR1)=IRS
+ Q
+ ;
+ ;
+TRH ;
+ I DATH<METRH!(DATH>ADTRH) S OK=0 Q
+ I DATH>64000,DATH<80000 D
+ .S TRH=$ZD(DATH,"DD.MM.YY")
+ Q
+ ;
+HZM ;
+ S PRMSD=0,PRMSL=0
+ ;
+ ;;I $$^W4HZMH(HZM) S OK=0 Q
+ I $$I^W4PIZUL(HZM) S OK=0 Q
+ ;;I $$DEL^W4DEL(HZM) S OK=0 Q
+ ;
+ S PRMSL=1
+ ;
+ S TMPIR=$$^W4MAIN("TMPIR")
+ S %SCRN="P1HZ"
+ ;
+ D GA^W4SCREF(%SCRN,$$^W4ORD_"(HZM)")
+ S MKR=$$MKRDLV^W4HZMST(HZM)
+ ;
+ S IR=$$IR^W4HZMST(HZM)
+ S IR=$$RPL^%L1FRM(IR,"HD_","")
+ ;
+ S OK=1
+ ;;D  Q:OK'=1  ; -- MISHLOHIM
+ .S SHAA=$P($P(SHAA,":",1,2)," ")
+ .I $$GET^%W1PRM("NOSHOWDELZIC"),$$DEL^W4DEL(HZM)!($$TSHL^W4HZMST(HZM)<0) S OK=0
+ ;
+ S DATCB=$P(ZMANK," ")
+ N DTCB S DTCB=$$^%L1DC(DATCB,3)
+ I DTCB<MEDATCB S OK=0 Q
+ I DTCB>(ADDATCB+1) S OK=0 Q
+ I DTCB=(ADDATCB+1),SHAA'<$$SHAAZ^W4PRM!'$$^W4SHAAZ S OK=0 Q
+ I DTCB=MEDATCB,SHAA<$$SHAAZ^W4PRM S OK=0 Q
+ ;
+ N REPDAYS S REPDAYS=$$GETP^%W1PRM("REPDAYS")
+ ;;I REPDAYS,'$E(REPDAYS,$$^%L1DC(DTCB,8)) S OK=0 Q
+ ;
+ I $$^W4ISCDLK(LKHN) S NMB=LKHN
+ N NMB1 S NMB1=$TR(NMB,"-","")
+ D D(.5)
+ I NMB1<$TR(MENMB,"-","")!(NMB1>$TR(ADNMB,"-","")) S OK=0 Q
+ ;
+ S IR=$$SPA^%L1FRM($G(IR))
+ I $$^W4MSL(NMB),IR="" S IR="TAKEAWAY"
+ I IR="eti aia` lz" S IR="aia` lz"
+ I IR["milyexi" S IR="milyexi"
+ ;
+ I $$^W4MSL(NMB),$G(MEIR)=0,ADIR=0,'$$TAKEAWAY(IR) S OK=0 Q
+ I $G(MEIR)=1,$G(ADIR),ADIR=$O(@$$^W4GL("P1IR")@(999999),-1),'$$TAKEAWAY(IR) G VIBMKBL
+ I '$G(MEIR),$G(ADIR),ADIR=$O(@$$^W4GL("P1IR")@(999999),-1)!(ADIR>99999) G VIBMKBL
+ I $G(MEIR)?1N.N,$G(ADIR)?1N.N,$L(IR),$G(@TMPIR@(IR))<MEIR!($G(@TMPIR@(IR))>ADIR) S OK=0 Q
+ ;
+VIBMKBL ;
+ D D(2)
+ I $G(MEMKBL),$G(ADMKBL),MKBL<MEMKBL!(MKBL>ADMKBL) S OK=0 Q
+ I $G(MEMKR),$G(ADMKR),MKR<MEMKR!(MKR>ADMKR) S OK=0 Q
+ ;
+ I ADSHAA>24,ADSHAA<40,$$^W4SHAAZ,SHAA<$$SHAAZ^W4PRM,$$^%L1DC($P(ZMANK,"  "),3)=METRH S OK=0 Q
+ I MESHAA[":"!(ADSHAA[":"),MESHAA<40,ADSHAA<40 S OK=$$VIBTIME^%W1PCP(MESHAA,ADSHAA,SHAA) Q:'OK
+ I MESHAA'[":",ADSHAA'[":" D
+ .S SHAA1=$S($$^W4SHAAZ&(SHAA<$$SHAAZ^W4PRM)&(ADSHAA>24):SHAA+24,1:SHAA)
+ .I SHAA1<MESHAA!(SHAA1'<ADSHAA) S OK=0 Q
+ D D(3)
+ ;
+ D STAT(HZM)
+ ;
+ S TRHIS=$P($G(@$$^W4ORD@(HZM,"ISHUR")),"\")
+ ;
+ N TIMESHM
+ S TIMESHM=$$TIMESHM(HZM)
+ S TRHSHM=$P(TIMESHM," ")
+ S SHAASHM=$P(TIMESHM," ",2)
+ ;
+ N STS,I
+ S QUERY=$G(QUERY)
+ ;
+ ;
+ D D(7)
+ N TS
+ S TS=TSHL
+ ;
+ N KTV,BAIT,DIRA
+ S BAIT=$$BAIT^W4HZMST(HZM),DIRA=$$DIRA^W4HZMST(HZM)
+ I BAIT,DIRA S BAIT=BAIT_"/"_DIRA
+ S KTV=$$KTV^W4HZMST(HZM)
+ S EMAIL=$$EMAIL^W4HZMST(HZM)
+ I EMAIL="",$G(NMB1) S EMAIL=$$EMAIL^W4L(NMB1)
+ ;
+ S x1=KTV
+ S x2=BAIT
+ S x3=EMAIL
+ S x4=$J($$TSHL^W4HZMST(HZM),2,2)
+ Q
+ ;
+ ;
+PRM ;
+ S MENMB=$G(%ARG("MENMB"))
+ S ADNMB=$G(%ARG("ADNMB")) I 'ADNMB S ADNMB=999
+ S MESUGS=$G(%ARG("MESUGS"))
+ S ADSUGS=$G(%ARG("ADSUGS")) I 'ADSUGS S ADSUGS=99999
+ S MEPSL=$G(%ARG("MEPSL"))
+ S ADPSL=$G(%ARG("ADPSL")) I 'ADPSL S ADPSL=9999
+ S MEMKBL=$G(%ARG("MEMKBL"))
+ S ADMKBL=$G(%ARG("ADMKBL")) I 'ADMKBL S ADMKBL=99999
+ S MEMKR=$G(%ARG("MEMKR"))
+ S ADMKR=$G(%ARG("ADMKR")) I 'ADMKR S ADMKR=99999
+ S MESHAA=$G(%ARG("MESHAA"))
+ S ADSHAA=$G(%ARG("ADSHAA"))
+ I 'ADSHAA S ADSHAA=99
+ I ADSHAA<MESHAA S ADSHAA=ADSHAA+24
+ S MESUGT=$G(%ARG("MESUGT"))
+ S ADSUGT=$G(%ARG("ADSUGT")) I 'ADSUGT S ADSUGT=99
+ Q
+ ;
+TAKEAWAY(IR) ;
+ I $TR(IR," .","")'="TAKEAWAY",$TR(IR," .","")'="TAW" Q 0
+ Q 1
+ ;
+D(NOM) ; 
+ ;;S ^D(HZM)=NOM 
+ Q 
+ ;
+QN(HZM,TSHL) ; 
+ N HZMI S HZMI=$$I^W4DEL(HZM)
+ I HZMI,HZMI'=HZM Q -1
+ I HZMI,HZMI=HZM Q 0 
+ I 'HZMI,TSHL<-.9 Q 0
+ I $$^W4PIZUL(HZM) Q 2
+ Q 1 
+ ;
+TIMESHM(HZM) ;
+ N A,TIMEMAX,MAIL,TIME
+ S TIMEMAX=0
+ N GL S GL=$$^W4ORD
+ S MAIL="" F  S MAIL=$O(@GL@(HZM,"SENT2MAIL",MAIL)) Q:MAIL=""  D
+ .S TIME="" F  S TIME=$O(@GL@(HZM,"SENT2MAIL",MAIL,"FILE",TIME)) Q:TIME=""  D
+ ..S A=$G(^(TIME)) Q:A'["VDHZMHNOM"
+ ..I TIME>TIMEMAX S TIMEMAX=TIME
+ ;
+ I 'TIMEMAX Q " "
+ N DT,SEC
+ S DT=$E(TIMEMAX,1,5)
+ S SEC=$E(TIMEMAX,6,10) 
+ Q $ZD(DT,"DD.MM.YY")_" "_$$T^%L1TIME(SEC)
+ ;
+ ;
+STAT(HZM) ; 
+ S STAT=0,STAT1=""
+ D
+ .I $$TSHL^W4HZMST(HZM)<0 S STAT=4,STAT1="xeyi` ixg` lhea" Q
+ .I '$$TSHL^W4HZMST(HZM),$$^W4DEL(HZM)=HZM S STAT=5,STAT1="xeyi` iptl lhea" Q
+ .I $$^W4HZMH(HZM) S STAT=1,STAT1="xign zrvd" Q
+ .I $$ITRA^W4HZMST(HZM) S STAT=2,STAT1="dxye` dpnfd" Q
+ .S STAT=3,STAT1="dnley dpnfd" Q
+ Q
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

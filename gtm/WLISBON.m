@@ -1,0 +1,12 @@
+WLISBON(HZM,GL) ; [ 11.11.21 17:18 ] [ 08.07.15 09:36 ] [ 07.07.15 17:04 ] 
+ N (JB,%ARG,%REM,HZM,GL)
+ I $G(GL)="" S GL=$$^W4ORD_"(HZM)"
+ N PRTMP S PRTMP=0 I GL["TMPORD" S PRTMP=1
+ N I,A,PAR,OK S OK=0
+ N I S I="" F  S I=$O(@GL@(I)) Q:I=""   I I D  Q:OK
+ .S A=$G(^(I)) I PRTMP,$P(A,"~") Q
+ .S PAR=$S(PRTMP:$P(A,"~",2),1:$P(A,"\"))
+ .I PAR=$$PARBON^WLPRM!(PAR=$$PARNKD^WLPRM) S OK=1
+ Q OK
+ 
+ 

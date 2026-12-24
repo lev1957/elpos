@@ -1,0 +1,47 @@
+W4HZFR(NMB) ; [ 17.12.23 12:00 ] [ 17.03.21 08:49 ] [ 27.09.16 18:18 ] 
+ N (JB,%ARG,%REM,NMB)
+ I '$G(NMB) Q 0
+ N $ZT S $ZT="S zr=$R X ^ZT  ZG "_$ZL_":SVER^%L1X"
+ ;
+ I '$D(P1DZ) S P1DZ=$$^W4DZ
+ ;
+ N GLMSK S GLMSK=$$^W4GL("W4TMP")
+ N GLMSKREF S GLMSKREF=$$^W4GL("W4TMPREF")
+ N DV S DV=$$^W4MYDVN
+ ;
+ N OKMSK S OKMSK=0
+ I $$^W4POSMSK(NMB) D  Q OKMSK_"M"
+ .N N S N=9999999 F  S N=$O(@GLMSKREF@(P1DZ,N),-1) Q:N=""  D  Q:OKMSK
+ ..N A S A=$G(^(N))
+ ..N EMDA S EMDA=$P(A,"\")
+ ..I EMDA=NMB,$D(@GLMSK@(N,"ZMANI")) S OKMSK=N
+ ;
+ N HZM S HZM=$O(@$$^W4GL("P1HL")@(NMB,9999999),-1)
+ ;
+ I HZM="ycg"!(HZM="NEW") Q -1
+ ;
+ I HZM<0,'($D(@$$^W4GL("P1HL")@(NMB,HZM))#2) D  Q ""
+ .K @$$^W4GL("P1HL")@(NMB,HZM)
+ ;
+ N DTL S DTL=$O(@$$^W4GL("P1H")@(+$H),-1)
+ N DTK S DTK=$$^%L1DC($$DATK^W4HZMST(HZM),3)
+ ;
+ I DTK<P1DZ,'$$Z24^W4PRM S HZM=""
+ I DTK<DTL,$$Z24^W4PRM S HZM=""
+ I HZM="" Q 0
+ N GLORD D GLORD^W4HZMST
+ ;
+ I $G(@GLORD@("S"))>1 Q 0
+ Q HZM
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

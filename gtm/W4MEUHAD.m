@@ -1,0 +1,6 @@
+W4MEUHAD ; [ 15.12.15 11:32 ] [
+ S %L1SCPC(72)="",%L1SCPC(72)=""
+ I $$MEUHAD^W4PRM D
+ .S %L1SCPC(72)="cge`n dyxen wqer"
+ .S %L1SCPC(74)=$$MEUHAD^W4PRM
+ Q

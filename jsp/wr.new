@@ -1,0 +1,728 @@
+%RO Routine Output Utility
+GT.M 14-FEB-2008 20:07:39
+%W1DAT
+%W1DAT(COD,DT,TXT) ; [ 14.02.08 19:54 ] [ 02.02.08 22:07 ] [ 09.01.08 19:22 ]
+ N WD,DD,MM,YY,DAT S WD=25
+ S (DD,MM,YY)=""
+ I $G(DT)="" S DD=$ZD($H,"DD") S MM=$ZD($H,"MM"),YY=$ZD($H,"YY")
+ I $G(DT)="-" S (DD,MM,YY)=""
+ I $G(DT)?2N1"."2N1"."2N D
+ .S DD=$P(DT,".",1)
+ .S MM=$P(DT,".",2)
+ .S YY=$P(DT,".",3)
+ I $P($G(DT),",")?5N D
+ .S DD=$ZD(DT,"DD")
+ .S MM=$ZD(DT,"MM")
+ .S YY=$ZD(DT,"YY")
+ ;
+ S DAT=DD_"."_MM_"."_YY
+ I $D(%W1DAT("TD")) D
+ .W:$G(TXT)'="" "<td>&nbsp;&nbsp;"_$G(TXT)_"</td>"
+ .W "<td dir=""LTR"" align=""center"">"
+ ; --------- NEW ----
+ I '$G(%W1DAT("CLND")) G OLD
+ I $$^%W1LNG'="H",'$D(%W1DAT("TD")) W "&nbsp;"
+ W "<input type=""text"" name="""_COD_""" id="""_COD_""" size=""8"""
+ W " style=""background-color:yellow;text-align:center"""
+ W " value="""_DAT_""""
+ W " onClick=""getClnd(this);"""
+ I $D(%W1DAT("W3ORDHD")) W " onChange=""ChangeDat('"_$$GET^%W1PRM("CODE")_"')"""
+ W " />&nbsp;"
+ I $$^%W1LNG="H" W "&nbsp;"
+ I '$D(%W1DAT("TD")) W $S($$^%W1LNG="H":$G(TXT),1:""),!
+ I $D(%W1DAT("TD")) W "</td>"
+ G ED
+ ; ------------ OLD
+OLD W "<input type=""text"" name="""_COD_"dd"" id="""_COD_"IDdd"""
+ W " maxlength=""2"" style=""width:"_WD_";text-align:center"" value="""_DD_""""
+ I $D(%W1DAT("W3ORDHD")) W " onFocus=""clearMenu()"" onKeyPress=""OnKeyPress(event)"" onChange=""CallTfr('"_$$GET^%W1PRM("CODE")_"')"""
+ W " onClick=""this.select()"""
+ W " onBlur=""VldDD('"_COD_"IDdd')""/>&nbsp;",!
+ ;
+ W "<input type=""text"" name="""_COD_"mm"" id="""_COD_"IDmm"""
+ W " maxlength=""2"" style=""width:"_WD_";text-align:center"" value="""_MM_""""
+ I $D(%W1DAT("W3ORDHD")) W " onFocus=""clearMenu()"" onKeyPress=""OnKeyPress(event)"" onChange=""CallTfr('"_$$GET^%W1PRM("CODE")_"')"""
+ W " onClick=""this.select()"""
+ W " onBlur=""VldMM('"_COD_"IDmm')"" />&nbsp;",!
+ ;
+ W "<input type=""text"" name="""_COD_"yy"" id="""_COD_"IDyy"""
+ W " maxlength=""2"" style=""width:"_WD_";text-align:center"" value="""_YY_""""
+ I $D(%W1DAT("W3ORDHD")) W " onFocus=""clearMenu()"" onKeyPress=""OnKeyPress(event)"" onChange=""CallTfr('"_$$GET^%W1PRM("CODE")_"')"""
+ W " onClick=""this.select()"""
+ W " onBlur=""VldYY('"_COD_"IDyy')"" />&nbsp;"
+ I '$D(%W1DAT("TD")) W $S($$^%W1LNG="H":$G(TXT),1:""),!
+ I $D(%W1DAT("TD")) W "</td>"
+ED W "<td id="""_COD_"IDday"" style=""color:"_$$CONTRAST^W3CSS($$COLOR^W3PRM)_""">"
+ I '$G(DAT) W "&nbsp;&nbsp;"
+ I $G(DAT) W $$^W3DAY(DAT)
+ I $D(%W1DAT("TD")) W "</td>",!
+ ;
+ ;W "</div>",!
+ K %W1DAT Q
+ ;
+TIME(COD,TM,TXT) ;
+ N HR,MN S HR="",MN="00"
+ I $L(TM) D
+ .I TM[":" S HR=$P(TM,":"),MN=$P(TM,":",2) Q
+ .I TM?1N.N S TM=$P($H,",")_","_TM
+ .S HR=$ZD(TM,"24")
+ .S MN=$ZD(TM,"60")
+ N WD S WD=25
+ I '$D(%W1DAT("TDTM")) W $S($$^%W1LNG'="H":$G(TXT)_"&nbsp",1:"")
+ I $D(%W1DAT("TDTM")) D
+ .I $L($G(TXT)) W "<td>",$G(TXT),"</td>"
+ .W "<td dir=""LTR"" align=""center"">",!
+ W "<input type=""text"" name="""_COD_"hr"" id="""_COD_"hrid"""
+ W " onClick=""this.select()"""
+ W " maxlength=""2"" style=""width:"_WD_";text-align:center"" value="""_HR_""""
+ I $D(%W1DAT("W3ORDHD")) W " onFocus=""clearMenu()"" onKeyPress=""OnKeyPress(event)"" onChange=""CallTfr('"_$$GET^%W1PRM("CODE")_"')"""
+ W "/>&nbsp;",!
+ W ! ;
+ W "<input type=""text"" name="""_COD_"mn"" id="""_COD_"mnid"""
+ W " onClick=""this.select()"""
+ W " maxlength=""2"" style=""width:"_WD_";text-align:center"" value="""_MN_""""
+ I $D(%W1DAT("W3ORDHD")) W " onFocus=""clearMenu()"" onKeyPress=""OnKeyPress(event)"" onChange=""CallTfr('"_$$GET^%W1PRM("CODE")_"')"""
+ W "/>&nbsp;"
+ I '$D(%W1DAT("TDTM")) W $S($$^%W1LNG="H":$G(TXT),1:"")
+ I $D(%W1DAT("TDTM")) W "</td>"
+ K %W1DAT Q
+ 
+ 
+
+W3ORDHD
+W3ORDHD(PRM,CODE) ; [ 14.02.08 19:41 ] [ 13.02.08 22:11 ] [ 10.02.08 14:56 ]
+ ;;I $G(NMB)="" K ^[$$^W3MAIN]TMPORD(JB)
+ N FUTDAT,TODAT,TOTIME,PRMENU
+ N MSD S MSD=$$GET^%W1PRM("MSD")
+ Q:'$G(MSD)  Q:'$G(JB)
+ S PRMENU=0
+ I CODE["$" S CODE=$TR(CODE,"$",""),PRMENU=1
+ S CODE=$$SPA^%L1FRM(CODE)
+ I $L($G(CODE))>3 D PUT^%W1PRM("CODE",CODE)
+ I $L($G(CODE))<4 S CODE=$$GET^%W1PRM("CODE")
+ ;
+ ;;I $G(MSD) S $ZGBLDIR=$$^W3UCI(MSD)
+ ;
+ I '$D(^[$$^W3MAIN]TMPORD(JB)),$D(^[$$^%W1UCI(JB)]W3ORD(JB)) M ^[$$^W3MAIN]TMPORD(JB)=^[$$^%W1UCI(JB)]W3ORD(JB)
+ ;
+ N NMB I 'PRMENU S NMB=$$NMB^W3HZMST(JB)
+ I PRMENU S NMB=$P(CODE,"~")
+ N HOMEPRM S HOMEPRM="" I CODE["~" S HOMEPRM=$P(CODE,"~",2),CODE=$P(CODE,"~")
+ ;
+ I CODE["!" D
+ .S NMB=$$SPA^%L1FRM($P(CODE,"!")),CODE=""
+ .D FILL(NMB)
+ .I '$P($G(^[$$^W3MAIN]TMPORD(JB)),"~",1) S $P(^[$$^W3MAIN]TMPORD(JB),"~",1)=$TR(NMB,"-","")
+ .S ^[$$^W3MAIN]TMPORD(JB,"NOCODE")=""
+ ;
+ I $G(CODE)="",$$LKH^P1L(NMB)="" S CODE=$G(NMB)
+ ;
+ D KILL^%W3DEB("W3ORDHD")
+ D PUT^%W3DEB("W3ORDHD","ARG=[%ARG & CODE=CODE & JB=JB &MSD=MSD &NMB=NMB")
+ ;
+ D PUT^%W1PRM("NMB",NMB)
+ ;
+ N GL S GL="^[$$^W3MAIN]TMPORD"
+ ;;S $ZGBLDIR=$$^W3UCI(MSD)
+ ;
+ I $G(JB),$G(CODE),$D(^LKH(CODE)),$$NEWORD(JB)!PRMENU D
+ .S $P(@GL@(JB),"~",1)=$$TELB^P1L(CODE)
+ .S $P(@GL@(JB),"~",2)=$$LKH^P1L(CODE)
+ .S $P(@GL@(JB),"~",3)=$$KTV^P1L(CODE)
+ .S $P(@GL@(JB),"~",7)=$$CMNT^P1L(CODE)
+ .S $P(@GL@(JB),"~",13)=$$KOMA^P1L(CODE)
+ .S $P(@GL@(JB),"~",14)=$$DIRA^P1L(CODE)
+ .S $P(@GL@(JB),"~",15)=$$BAIT^P1L(CODE)
+ .S $P(@GL@(JB),"~",16)=$$CNISA^P1L(CODE)
+ .S $P(@GL@(JB),"~",27)=$TR(CODE,"-$","")
+ .S $P(@GL@(JB),"~",31)=$$IR^P1L(CODE)
+ .S $P(@GL@(JB),"~",32)=$$PELE^P1L(CODE)
+ ;
+ ;
+ ;;W "<form onsubmit=""return ValidateHD()"" action=""w3hztfr.jsp"" target=""tfr"" >",!
+ W "<form id=""FormHD"" name=""FormHD"">",!
+ ;
+ ;------------------------------ PRM="INP" -----------
+ ;
+ D OPTABLE W ">",!
+ I $$^%W1LNG="H" D  ; ---------------- HEBREW -----
+ .W "<tr>"
+  .N WIDTH,ALIGN
+  .S WIDTH="16%" D NMB
+  .S WIDTH="15%" D PELE
+  .S WIDTH="21%" D NAME
+  .S WIDTH="16%",ALIGN="center" D CITY
+  .S ALIGN=$S($$^%W1DIR="RTL":"left",1:"right") S WIDTH="30%" D STREET
+ .W "</tr>",!
+ .W "</table>",!
+ .W !
+ .D OPTABLE W " >",!
+ .W "<tr>",!
+ .;
+ .D HOME
+ .D FLAT
+ .D ENTRANCE
+ .D FLOOR
+ .D COMMENT
+ .S %W1DAT("W3ORDHD")=""
+ .S WIDTH="16%" D DAT
+ .S %W1DAT("W3ORDHD")=""
+ .D SHAA
+ ;
+ ;
+ I $$^%W1LNG'="H" D  ;-------------- INPUT LOAZIT --------------
+ .W "<tr>"
+ .W "<td width=""45%""><table width=""100%"""
+   .N SPAN,%W1DAT
+   .D RWSTYLE
+   .W "><tr>",!
+   .D TD W "&nbsp;"_$$ZW_$$^%W1DICT("TEL")_"&nbsp;" D TDE
+   .D TD D INP("NMB",100,14,"LTR") D TDE
+   .D TD W "&nbsp;"_$$^%W1DICT("MOBIL")_"&nbsp;&nbsp;" D TDE
+   .D TD D INP("PELE",100,14,"LTR") D TDE
+   .W "</tr>"
+   .W "<tr>"
+   .D TD W "&nbsp;"_$$ZW_$$^%W1DICT("STREET") D TDE
+   .S SPAN=2 D TD D INP("STREET","100%",40,$$^%W1DIR,"T") D TDE
+   .W "<td align=""right"">"_$$^%W1DICT("HOME") D TDE
+   .W "</tr>",!
+   .
+   .W "<tr>",!
+   .D TD W "&nbsp;"_$$^%W1DICT("COMMENT")_"&nbsp;&nbsp;" D TDE
+   .S SPAN=2 D TD D INP("COMMENT","100%",40,$$^%W1DIR,"T") D TDE
+   .W "<td align=""right"">",$$^%W1DICT("TODATE") D TDE
+   .W "</tr>",!
+   .
+   .W "</table></td>"
+   .
+   .W "<td width=""28%""><table width=""100%"" "
+   .D RWSTYLE
+   .W "><tr>"
+   .W "<td align=""right"">&nbsp;"_$$ZW_$$^%W1DICT("NAME")_"&nbsp;" D TDE
+   .S SPAN=2,WIDTH="55%" D TD D INP("NAME","100%",30,$$^%W1DIR,"T") D TDE
+   .W "</tr><tr>",!
+   .
+   .W "<td>&nbsp;" W:$$^%W1LNG="R" "&nbsp;&nbsp;&nbsp;&nbsp;" D INP("HOME",30,3,"LTR") D TDE
+   .W "<td align=""right"">" W $$^%W1DICT("FLAT") D TDE
+   .D TD W:$$^%W1LNG="R" "&nbsp;&nbsp;" D INP("FLAT",40,5,"LTR") D TDE
+   .W "</tr>"
+   .W "<tr>" S %W1DAT("TD")="",%W1DAT("W3ORDHD")="" D DAT ; -- V ^%W1DAT <TD>TEXT</TD><TD>DATE</TD>
+   .;;S %W1DAT("TDTM")="",%W1DAT("W3ORDHD")=""
+   .S %W1DAT("W3ORDHD")=""
+   .D SHAA W "</tr></table></td>",!
+   .
+   .
+   .W "<td><table width=""100%""" D RWSTYLE
+   .W "> <tr>",!
+   .W "<td width=""35%"" align=""right"">&nbsp;"_$$ZW_$$^%W1DICT("CITY") D TDE
+   .S SPAN=3,ALIGN="right" D TD D INPCT("CITY",120,$$^%W1DIR,"T")
+   .W "</tr><tr>",!
+   .w "<td width=""35%"" align=""right""> &nbsp;"_$$^%W1DICT("ENTRANCE") D TDE
+   .D TD D INP("ENTRANCE",30,5,$$^%W1DIR) D TDE
+   .W "<td width=""27%"" align=""right"">&nbsp;"_$$^%W1DICT("FLOOR") D TDE
+   .W "<td width=""15%"" align=""right"">" D INP("FLOOR",30,3,$$^%W1DIR) D TDE
+   .W "</tr><td>&nbsp;</td><tr>",!
+   .W "</tr></table></td>"
+ ;
+ W "</tr>",!
+ W "</table>",!
+ W "</form>",!
+ ;
+ I $G(FUTDAT),$G(PRM)'="VW" D
+ .W "<script>",!
+ .W "Msg(""FUTDAT"","""")",!
+ .W "</script>",!
+ Q
+ ;
+CODE D TD W "&nbsp;"_$$ZW_$$^%W1DICT("CUSTCODE")_"&nbsp;"
+ I $G(W3FAXHTM),$$^%W1LNG="H" W "&nbsp;&nbsp;"
+ N CODE S CODE=$$RKV("CODE")
+ I CODE=""!(CODE="&nbsp;") S CODE=$$^%W1DICT("GUEST")
+ W ":&nbsp;"_$$SPANSTYLE("")_CODE_"</span>" D TDE
+ Q
+NMB D TD W "&nbsp;"_$$ZW_$$^%W1DICT("TEL")_"&nbsp;"
+ D INP("NMB",100,$S($$^%W1LNG="H":11,1:14),"LTR") D TDE
+ Q
+PELE D TD W "&nbsp;&nbsp;"_$$^%W1DICT("MOBIL")_"&nbsp;&nbsp;"
+ D INP("PELE",100,$S($$^%W1LNG="H":12,1:14),"LTR") D TDE
+ Q
+NAME D TD W "&nbsp;"_$$ZW_$$^%W1DICT("NAME")_"&nbsp;"
+ I $G(W3FAXHTM),$$^%W1LNG="H" W "&nbsp;&nbsp;&nbsp;"
+ D INP("NAME",160,30,$$^%W1DIR,"T") D TDE
+ Q
+STREET W "<td id=""tdstreet"" dir="""_$$^%W1DIR_""""
+ I $D(WIDTH) W " width="""_WIDTH_"""" K WIDTH
+ I $G(PRM)="VW" W " align="""_$S($$^%W1DIR="LTR":"left",1:"right")_""""
+ I $G(PRM)="IN" W " align="""_$S($$^%W1DIR="LTR":"right",1:"left")_""""
+ W ">"
+ D STREET1
+ D TDE
+ Q
+STREET1 ;
+ W "&nbsp;"_$$ZW_$$^%W1DICT("STREET")
+ I $G(W3FAXHTM) W "&nbsp;&nbsp;"
+ I '$G(W3FAXHTM) W "&nbsp;&nbsp;&nbsp;&nbsp;"
+ D INP("STREET","210",30,$$^%W1DIR,"T")
+ Q
+HOME D TD W "&nbsp;"_$$ZW_$$^%W1DICT("HOME")_"&nbsp;&nbsp;"
+ I $G(W3FAXHTM) W "&nbsp;"
+ I $$^%W1LNG="R",$G(PRM)="IN" W "&nbsp;"
+ D INP("HOME",30,3,"LTR") D TDE
+ Q
+FLAT D TD W "&nbsp;&nbsp;"_$$^%W1DICT("FLAT")_"&nbsp;&nbsp;"
+ I $$^%W1LNG="R" W "&nbsp;"
+ D INP("FLAT",40,5,"LTR") D TDE
+ Q
+ENTRANCE S:$$^%W1LNG="R"&($G(PRM)="IN") ALIGN="right" D TD
+ W "&nbsp;&nbsp;"_$$^%W1DICT("ENTRANCE")
+ I '$G(W3FAXHTM) W "&nbsp;&nbsp;"
+ I $G(W3FAXHTM),$$^%W1LNG="H" W "&nbsp;"
+ D INP("ENTRANCE",30,5,$$^%W1DIR) I '$G(W3FAXHTM) D TDE
+ Q
+FLOOR I '$G(W3FAXHTM) S:$$^%W1LNG="R"&($G(PRM)="IN") ALIGN="right" D TD
+ I $G(W3FAXHTM) W "&nbsp;&nbsp;&nbsp;&nbsp;"
+ I $G(PRM)="IN" W "&nbsp;&nbsp;"_$$ZW_$$^%W1DICT("FLOOR")_"&nbsp;&nbsp;"
+ I $G(PRM)="VW" W "&nbsp;"_$$^%W1DICT("FLOOR")_"&nbsp;"
+ D INP("FLOOR",30,3,$$^%W1DIR) D TDE
+ Q
+CITY S:$$^%W1LNG="R"&($G(PRM)="IN") ALIGN="right"
+ N WIDTH D TD
+ W "&nbsp;"_$$ZW_$$^%W1DICT("CITY")_"&nbsp;&nbsp;"
+ I $G(W3FAXHTM),$$^%W1LNG="E" W "&nbsp;"
+ D INPCT("CITY",$S($$^%W1LNG="H":100,1:150),14,$$^%W1DIR,"T") D TDE
+ Q
+COMMENT N WIDTH I $G(PRM)="VW" S WIDTH="27%"
+ D TD
+ I $$RKV("COMMENT")="&nbsp;",$G(PRM)="VW" W "&nbsp;" D TDE Q
+ W "&nbsp;&nbsp;"_$$^%W1DICT("COMMENT")_"&nbsp;&nbsp;"
+ D INP("COMMENT",245,40,$$^%W1DIR,"T") D TDE
+ Q
+ ;
+GETDAT(STAM) ;
+ N TODAT,DAT S TODAT=+$H
+ N A S A=$$^W3TIME($H,$$CITY^W3HZMST(JB)) I $D(W3TIME("ND")) S TODAT=TODAT+1
+ S DAT=$$P(5)
+ I DAT S TODAT=$$^%L1DC(DAT,3)
+ Q TODAT
+ ;
+GETTIME(STAM) ;
+ N TOTIME,SHAA S TOTIME=$H
+ S TOTIME=$P($$^W3TIME($H,$$CITY^W3HZMST(JB)),",",2)
+ S SHAA=$$P(6)
+ I SHAA'?.P,SHAA'=0,SHAA'="&nbsp;" S TOTIME=$P(SHAA,":")*3600+($P(SHAA,":",2)*60)
+ Q TOTIME
+ ;
+CHECKDAT(DT) ;
+ I $G(FUTDAT),$$^%L1DC(DT,8)=6,$G(MSD)=1 Q 0
+ Q ($$^W3VLDDT($$^%L1DC(DT,1))>0)
+ ;
+DAT ;
+ N TXTDAT S TXTDAT=""
+ ;
+ I '$D(%W1DAT("TD")) D  ;--- NE INOSTR VVOD
+ .S DIR="LTR" D TD
+ .I '$G(W3FAXHTM) W "&nbsp;"
+ .I $G(W3FAXHTM),$$^%W1LNG="E" W "&nbsp;&nbsp;"
+ .S %W1DAT("ALIGN")="center"
+ .S TXTDAT=$$^%W1DICT("TODATE")
+ ;
+ S FUTDAT=0
+ ;
+ I $G(PRM)="IN" D
+ .S TODAT=$$GETDAT
+ .S TOTIME=$$GETTIME
+ .I '$$P(5),'$$P(6) I $$^W3VLDTM($ZD(TODAT,"DDMMYY"),$$T^%L1TIME(TOTIME))=-3 S TODAT=TODAT+1,FUTDAT=1
+ .I '$$CHECKDAT(TODAT) D
+ ..N DT F DT=TODAT+1:1 Q:$$CHECKDAT(DT)
+ ..S TODAT=DT,FUTDAT=1
+ .S %W1DAT("CLND")=1
+ .S $P(@GL@(JB),"~",5)=$$^%L1DC(TODAT,1)
+ .D ^%W1DAT("DAT",TODAT,TXTDAT)
+ ;
+ I $G(PRM)="VW" D
+ .I '$D(W3FAXHTM) S TXTDAT=$$^%W1DICT("TODT")
+ .W TXTDAT_$S($G(W3FAXHTM)&($$^%W1LNG="H"):"",1:"&nbsp;")
+ .N DAY S DAY=$$^%W1DICT("DAY"_$$^%L1DC($$P(5),8))
+ .I $$^%W1LNG="H" S DAY=$P(DAY,";")_";"
+ .W "&nbsp;:&nbsp;"_$$SPANSTYLE("")_$$P(5)_"&nbsp;"_DAY
+ .W $S($G(W3FAXHTM)&($$^%W1LNG="H"):"&nbsp;",1:"")_"</span>"
+ W "</td>",!
+ Q
+SHAA ;
+ I '$D(%W1DAT("TDTM")),PRM="IN" D  ; -- NE INOSTR VV
+ .W "<td dir=""LTR"" id=""SHAATD"" >",!
+ ;
+ I $G(PRM)="IN" D
+ .W $$FILLTM(TODAT),!
+ ;
+ I $G(PRM)="VW" D
+ .I '$D(%W1DAT("TDTM")) S DIR="LTR" D TD
+ .I $G(W3FAXHTM),$$^%W1LNG="E" W "&nbsp;&nbsp;"
+ .I $D(W3FAXHTM) W $$^%W1DICT("TOTIME")_"&nbsp; :"
+ .W $$SPANSTYLE("")_"&nbsp;"_$$P(6)_"&nbsp;"
+ .I $G(W3FAXHTM),$$^%W1LNG="H" W "&nbsp;"
+ I '$D(%W1DAT("TDTM")) W "</td>",!
+ Q
+TD ;
+ W "<td "_$S($D(WIDTH):" width="""_WIDTH_"""",1:"")
+ I $G(SPAN) W " colspan="""_SPAN_""""
+ I $D(ALIGN) W " align="""_ALIGN_""""
+ I $D(SIZE) W " style=""font-size:"_SIZE_""""
+ I $D(DIR) W " dir="""_DIR_""""
+ W " >",!
+ K SPAN,WIDTH,ALIGN,SIZE,DIR
+ Q
+DATCB W "<td width=""16%"">"_$$^%W1DICT("RECEIVED")_" : "_$$RPL^%L1FRM($$DATCB^W3HZMST(JB,$G(GL,"^[$$^%W1UCI(JB)]W3ORD"))," ","&nbsp;")_"</td>",!
+ Q
+TDE W "</td>",!
+ Q
+INP(RKV,WD,SIZE,DIR,PRTX) ;
+ I $G(PRM)="IN" D
+ .W "<input type=""text"" maxlength="""_SIZE_""""
+ .W " style=""width:"_WD_$S(DIR="LTR":";text-align:"_$S($G(PRTX)="T":"left",1:"right"),1:"")_""""
+ .W " dir="""_DIR_""" name="""_RKV_""" id="""_RKV_""""
+ .W " onKeyPress=""OnKeyPress(event)"""
+ .W " onChange=""CallTfr('"_CODE_"')"""
+ .I RKV'="STREET" D
+ ..W " onFocus=""noIfrHide=0;ifrHide('"_RKV_"')"""
+ ..W " value="""_$$RKV(RKV)_""""
+ ..W " tabindex="""_$S(RKV="NMB":1,RKV="PELE":2,RKV="NAME":3,RKV="HOME":6,RKV="FLAT":7,RKV="ENTRANCE":8,RKV="FLOOR":9,RKV="COMMENT":10,1:11)_""""
+ .I RKV="STREET" D
+ ..N VL S VL=$$RKV(RKV)
+ ..I VL'?1N.N W " value="""_$$RPL^%L1FRM(VL,"""","''")_""""
+ ..I VL?1N.N W " value="""_$$H2U^%L1FRM($G(^W3SNIF(VL)))_""""
+ ..W " tabindex=""5"""
+ ..W " onFocus=""noIfrHide=1"""
+ ..N CITY S CITY=$$CITY^W3HZMST(JB,$G(GL))
+ ..I $D(^[$$^W3MAIN]P1STREET($$COUNTRY^W3PRM))>9 W " onKeyUp=""FindStreet(this)"""
+ .W " />"
+ ;
+ ;
+ I $G(PRM)="VW" D
+ .W ": "_$$SPANSTYLE(RKV)
+ .I RKV'="STREET" W "&nbsp;"_$$RKV(RKV)_"</span>"
+ .I RKV="STREET" D
+ ..N VL S VL=$$RKV(RKV)
+ ..I VL'?1N.N W "&nbsp;"_VL
+ ..I VL?1N.N W "&nbsp;"_$$H2U^%L1FRM($G(^W3SNIF(VL)))
+ ..W "</span>",!
+ Q
+ ;
+SPANSTYLE(RKV) ;
+ N ST
+ S ST="<span"
+ I $G(RKV)'="" S ST=ST_" id='"_RKV_"'"
+ I $D(W3ORDHD("SPANSTYLE")) S ST=ST_" style="""_W3ORDHD("SPANSTYLE")_""""
+ E  I $D(SPANSTYLE) S ST=ST_" style="""_SPANSTYLE_""""
+ I $D(DIR) S ST=ST_" dir="""_DIR_""""
+ S ST=ST_">" K DIR,SPANSTYLE
+ Q ST
+ ;
+INPCT(RKV,WD,SIZE,DIR,PRRG,PRTX) ;
+ N SEL S SEL=""
+ ;
+ D PUT^%W3DEB("W3ORDHD","INPCT-RKV=RKV& INPCT-WD=WD& INPCT-SIZE=SIZE& INPCT-DIR=DIR& INPCT-PRRG=PRRG")
+ ;
+ I $G(PRM)="IN" D
+ .I $D(^[$$^%W1UCI(JB)]P1IR)>9 D
+ ..W "<select"
+ ..W " name="""_RKV_""" id="""_RKV_""""
+ ..W " tabindex=""4"""
+ ..W " onChange=""ChangeCity()"" >",!
+ ..W "<option>&nbsp;</option>",!
+ ..W "<option value='TAKEAWAY'"
+ ..I $$CITY^W3HZMST(JB)="TAKEAWAY" W " selected=""selected"""
+ ..W ">"_$$^%W1DICT("TAKEAWAY")_"</option>",!
+ ..N N S N="" F  S N=$O(^[$$^%W1UCI(JB)]P1IR(N)) Q:N=""  D
+ ...N IR S IR=$G(^(N))
+ ...N IRI S IRI=IR I $$^%W1DIR="RTL" S IRI=$$INVH^%L1FRM(IR)
+ ...W "<option value='"_IRI_"'"
+ ...I '$G(PRRG),$TR($$CITY^W3HZMST(JB,$S($G(PRRG)="R":"^[$$^%W1UCI(JB)]W3ORD",1:"^[$$^W3MAIN]TMPORD")),"-"," ")=$TR(IR,"-"," ") W " selected=""selected"""
+ ...I $G(PRRG),$TR($$IR^P1L(PRRG),"-"," ")=$TR(IR,"-"," ") W " selected=""selected"""
+ ...W " >"_$$H2U^%L1FRM(IR)_"</option>",!
+ ..W "</select>",!
+ .
+ .I '$D(^[$$^%W1UCI(JB)]P1IR) D
+ ..W "<input type=""text"" maxlength="""_SIZE_""" style=""width:"_WD_";"
+ ..W "text-align:"_$S($$^%W1DIR="LTR":"left",1:"right")_""""
+ ..W " dir="""_$$^%W1DIR_""""
+ ..W " name="""_RKV_""" id="""_RKV_""" value="""_$$RKV(RKV)_""""
+ ..W " tabindex=""4"""
+ ..W " onChange=""ChangeCity()""",!
+ ..W " onKeyPress=""OnKeyPress(event)"""
+ ..W " onFocus=""clearMenu()"" >",!
+ .;;W "&nbsp;"
+ ;
+ I $G(PRM)="VW" D
+ .W " :"_$$SPANSTYLE(RKV),"&nbsp;"
+ .W $$RKV(RKV)
+ .W "</span>"
+ ;
+ W "</td>",!
+ Q
+ ;
+RKV(RKV)
+ I $G(RKV)="" Q "&nbsp;"
+ I '$D(GL) S GL="^[$$^W3MAIN]TMPORD"
+ N VL S @("VL=$$"_RKV_"^W3HZMST("_JB_","""_GL_""")")
+ I RKV="HOME",$G(HOMEPRM) S HOME=HOMEPRM
+ I RKV="CITY",VL="TAKEAWAY" S VL=$$TV^%W1DICT($$^%W1LNG,"TAKEAWAY","")
+ I VL'="" Q $$H2U^%L1FRM(VL)
+ Q "&nbsp;"
+ ;
+RKVI(RKV)
+ I $G(RKV)="" Q "&nbsp;"
+ N VL ;;S @("VL=$$INV^%L1FRM($$"_RKV_"^W3HZMST("_JB_"))")
+ S @("VL=$$"_RKV_"^W3HZMST("_JB_")")
+ I VL'="" Q $$H2U^%L1FRM(VL)
+ Q "&nbsp;"
+ ;
+P(I)
+ I '$D(GL) S GL="^[$$^W3MAIN]TMPORD"
+ I $P($G(@GL@(JB)),"~",I)'="" Q $$H2U^%L1FRM($TR($P(@GL@(JB),"~",I),"?",""))
+ Q ""
+ ;
+GETSNIF(STAM) ;
+ S SNIF=""
+ N N S N="" F  S N=$O(^W3SNIF(N)) Q:N=""  D
+ .S SNIF=SNIF_$$H2U^%L1FRM(^W3SNIF(N))_"~"
+ Q $E(SNIF,1,$L(SNIF)-1)
+ ;
+VW ;
+ N PRM S PRM="VW"
+ I '$G(W3FAXHTM) W "<div align=""center"" >",!
+ D OPTABLE
+ I $D(W3ORDLS("JB")),'$G(W3FAXHTM) D MOUSEOVER^W3ORDLS
+ W " >",!
+ ;
+ I $$^%W1LNG="H",'$G(W3FAXHTM) D  ;-------- VIEW HEBREW
+ .W "<tr>",!
+ .D CODE
+ .D NMB
+ .D PELE
+ .D NAME
+ .W "</tr>",!
+ .
+ .W "</table>",!
+ .D OPTABLE
+ .I $D(W3ORDLS("JB")),'$G(W3FAXHTM) D MOUSEOVER^W3ORDLS
+ .W ">"
+ .W "<tr>"
+ .S WIDTH="30%" D ADDRESS
+ .I $D(W3ORDLS("JB")) D
+ ..D DATCB
+ ..S WIDTH="14%",SIZE="14pt" D DAT
+ ..S WIDTH="7%",SIZE="14pt" D SHAA
+ .
+ .I '$D(W3ORDLS("JB")) D  ; --- ORDER ( W3ORDVW)
+ ..D ENTRANCE
+ ..D FLOOR
+ ..S WIDTH="14%",SIZE="14pt" D DAT S SIZE="14pt" D SHAA
+ ..W "</tr>",!
+ ..W "</table>",!!
+ ..D OPTABLE
+ ..I $D(W3ORDLS("JB")) D MOUSEOVER^W3ORDLS
+ ..W ">",!
+ ..W "<tr>",!
+ ..D COMMENT
+ .
+ .W "</tr>",!
+ ;
+ ;
+ I $G(W3FAXHTM) D  G ET ;-------------------- FAX -------------
+ .N SPANSTYLE
+ .W "<tr>",!
+ .D CODE
+ .D NAME
+ .W "</tr><tr>",!
+ .D NMB
+ .D PELE
+ .W "</tr><tr>",!
+ .D STREET
+ .D HOME
+ .W "</tr><tr>",!
+ .D FLAT
+ .D ENTRANCE
+ .D FLOOR
+ .W "</tr>",!
+ .W "<tr>",!
+ .D CITY
+ .D COMMENT
+ .W "</tr><tr>",!
+ .N SPANSTYLE S SPANSTYLE="font-size:20pt"
+ .S SIZE="14pt"
+ .S ALIGN=$S($$^%W1LNG="H":"right",1:"left")
+ .D DAT
+ .S SPANSTYLE="font-size:20pt"
+ .S WIDTH="12%",SIZE="14pt" D SHAA
+ .W "</tr>",!
+ .W "<tr><td style=""font-size:9pt"">&nbsp;&nbsp;&nbsp;"_$$^%W1DICT("RECEIVED")_"&nbsp; : "_$ZD($H,"24:60  DD.MM.YY")_"</td></tr>",!
+ ;
+ ;
+ I $$^%W1LNG'="H" D  ;---------------VIEW NO HEBREW ------------
+ .N WIDTH,SPAN
+ .W "<tr>",!
+ .W "<td colspan=""4""><table width=""100%"">",!
+ .S WIDTH="22%" D CODE
+ .S WIDTH="25%" D NMB
+ .S WIDTH="27%" D PELE
+ .D NAME
+ .W "</table></td></tr>",!
+ .W "</tr>",!
+ .W "<tr>",!
+ .N WIDTH S WIDTH="25%" D STREET
+ .S WIDTH="15%" D HOME
+ .S WIDTH="20%" D FLAT
+ .W "</tr>",!
+ .W "<tr>",!
+ .D ENTRANCE
+ .D FLOOR
+ .D CITY
+ .I '$D(W3ORDLS) D
+ ..S WIDTH="14%",SIZE="14pt" D DAT
+ ..S WIDTH="10%",SIZE="14pt" D SHAA
+ .W "</tr>",!
+ .W "<tr>",!
+ .S SPAN=2 D COMMENT
+ .I $D(W3ORDLS) D
+ ..S WIDTH="14%",SIZE="14pt" D DAT
+ ..S WIDTH="7%",SIZE="14pt" D SHAA
+ .W "</tr>",!
+ ;
+ET W "</table>",!
+ I '$G(W3FAXHTM) W "</div>",!
+ Q
+ ;;MOUSEOVER ;
+ W " onMouseOver=""ChangeCursor(this)"" onClick=""ShowOrd('"_W3ORDLS("JB")_"','"_W3ORDLS_"')""",!
+ Q
+FILL(NMB) ;
+ I $G(JB),'$G(CODE),$L($G(NMB))>3,'($D(@GL@(JB))#2)!$G(PRMENU) D
+ .N EXIST S EXIST=0
+ .I $$D^P1L(NMB) D EXIST
+ .N NMB1 S NMB1=$TR(NMB,"-","") Q:NMB1=""
+ .I EXIST D HOMEPRM(NMB1) Q
+ .I $$D^P1L(NMB1) D EXIST D HOMEPRM(NMB1) Q
+ .N GL,GLTMP S GL="^[$$^%W1UCI(JB)]LKHA"
+ .I '$$D^P1L(NMB1,GL),$G(^[$$^%W1UCI(JB)]LKHAT(NMB1)) D
+ ..S NMB1=^[$$^%W1UCI(JB)]LKHAT(NMB1)
+ ..I NMB1 D PUT^%W1PRM("CODE",NMB1_"!") S NMB=NMB1
+ .I '$$D^P1L(NMB1,GL),$$^%W1LNG="H" D
+ ..I $E(NMB1,1,2)="02" S NMB1=$E(NMB1,3,12) Q
+ ..I $E(NMB1,1,2)="03" S NMB1=$E(NMB1,3,12) Q
+ ..I $E(NMB1,1,2)="04" S NMB1=$E(NMB1,3,12) Q
+ ..I $E(NMB1,1,2)="08" S NMB1=$E(NMB1,3,12) Q
+ ..I $E(NMB1,1,2)="09" S NMB1=$E(NMB1,3,12) Q
+ .I $$D^P1L(NMB1) D EXIST D HOMEPRM(NMB1) Q
+ .I '$$D^P1L(NMB1,GL) D HOMEPRM(NMB1) Q
+ .I $G(HOMEPRM)?1N.N,+$$BAIT^P1L(NMB1,GL)'=+HOMEPRM D HOMEPRM(NMB1) Q
+ .S $P(@$$^W3TMPORD@(JB),"~",1)=$$TELB^P1L(NMB1,GL)
+ .S $P(@$$^W3TMPORD@(JB),"~",2)=$$LKH^P1L(NMB1,GL)
+ .S $P(@$$^W3TMPORD@(JB),"~",3)=$$KTV^P1L(NMB1,GL)
+ .S $P(@$$^W3TMPORD@(JB),"~",7)=$$CMNT^P1L(NMB1,GL)
+ .S $P(@$$^W3TMPORD@(JB),"~",13)=$$KOMA^P1L(NMB1,GL)
+ .S $P(@$$^W3TMPORD@(JB),"~",14)=$$DIRA^P1L(NMB1,GL)
+ .S $P(@$$^W3TMPORD@(JB),"~",15)=$$BAIT^P1L(NMB1,GL)
+ .S $P(@$$^W3TMPORD@(JB),"~",16)=$$CNISA^P1L(NMB1,GL)
+ .S $P(@$$^W3TMPORD@(JB),"~",31)=$$IR^P1L(NMB1,GL)
+ .S $P(@$$^W3TMPORD@(JB),"~",32)=$$PELE^P1L(NMB1,GL)
+ Q
+ ;
+EXIST ;
+ W "<script>",!
+ W " MsgA(""PHONEOFMEMBER"")",!
+ W "</script>",!
+ S EXIST=1 Q
+TODAY(DAT) ;
+ I $$^%L1DC(DAT,3)=+$H Q 1
+ Q 0
+HOMEPRM(NMB1) ;
+ I $G(HOMEPRM) S $P(^[$$^W3MAIN]TMPORD(JB),"~",15)=HOMEPRM Q
+ Q
+OPTABLE ;
+ W "<table width=""100%"" border=""0"" dir="""_$$^%W1DIR_""""
+ D RWSTYLE
+ I $G(PRM)="IN" W " onClick=""ifrHide('Table')"""
+ I $G(W3FAXHTM) W " style=""font-size:14pt;"""
+ Q
+RWSTYLE ;
+ I $$COLOR^W3PRM="RW"&($G(PRM)="IN") D
+ .W " style=""color:white;font-weight:"_$S($$^%W1LNG="H":600,1:400)_""""
+ .;;W " onLoad=""this.style=ColorRW()"""
+ Q
+NEWORD(JB) ;
+ I $D(^[$$^%W1UCI(JB)]W3ORD(JB)) Q 0
+ I '$D(^[$$^W3MAIN]TMPORD(JB)) Q 1
+ I $D(^[$$^W3MAIN]TMPORD(JB))>9 Q 0
+ N NEO S NEO=1
+ N I F I=1:1:$L(^(JB)) I $P(^[$$^W3MAIN]TMPORD(JB),"~") S NEO=0 Q
+ Q NEO
+SUBMIT ;
+ Q
+ I $$^%W1LNG'="H" W "<td></td>"
+ W "<td"
+ I $$^%W1LNG'="H" W " colspan=""2"" width=""100%"""
+ W ">"
+ W "<input type=""button"" style=""color:green;width:"_$S($$^%W1LNG="H":"100%",1:"95%")_""""
+ W " value="""_$$^%W1DICT("SUBMIT")_""" id=""ACN"""
+ W " onClick=""AcnClick('"_$G(CODE)_"')"""
+ W " />",!
+ W "</td>",!
+ Q
+ZW(STAM) ;
+ I $G(PRM)="VW" Q " "
+ Q "*"
+ADDRESS ;
+ S:'$D(GL) GL=""
+ N KTV
+ S KTV=$$H2U^%L1FRM($$KTV^W3HZMST(JB,GL))
+ W "<td align='"_$S($$^%W1DIR="RTL":"right",1:"left")_"'"
+ I $D(WIDTH) W "width="""_WIDTH_""""
+ W "' >&nbsp;&nbsp;"_$$^%W1DICT("ADDR")_" : <span>"_KTV_"</span></td>",!
+ K WIDTH Q
+ ;
+FILLTM(TODAT) ;
+ N TOTIME,SHAA S TOTIME=$$GETTIME
+ I TODAT["." S TODAT=$$^%L1DC(TODAT,3)
+ I '$G(MSD) S MSD=$$GET^%W1PRM("MSD")
+ I $G(TODAT),$G(MSD),$$^W3VLDTM($ZD(TODAT,"DDMMYY"),$$T^%L1TIME(TOTIME))=-2 S TOTIME=$$DP1^W3VLDTM(MSD,$ZD(TODAT,"DD.MM.YY"))
+ I $$P(6)=""!($$P(6)="&nbsp;"),$G(TODAT),TODAT'=+$H S TOTIME=":00"
+ N TXTTOTIME S TXTTOTIME=$$^%W1DICT("TOTIME")
+ S $P(@GL@(JB),"~",6)=$$T^%L1TIME(TOTIME)
+ N FROMHR,FROMMIN
+ S (FROMHR,FROMMIN)=0
+ I TOTIME[":" S FROMHR=$TR($P(TOTIME,":")," ",""),FROMMIN=$P(TOTIME,":",2)
+ I TOTIME?1N.N S FROMHR=$P($$T^%L1TIME(TOTIME),":"),FROMMIN=$P($$T^%L1TIME(TOTIME),":",2)
+ D PUT^%W3DEB("W3ORDHD","TODAT=TODAT & TOTIME=TOTIME & FROMHR=FROMHR & FROMMIN=FROMMIN")
+ ;
+ S TDTM="<select style=""background-color:yellow"" name=""SHAAhr"" id=""SHAAhrid"" onChange=""CallTfr('"_$G(CODE)_"')"" >"
+ N MESHAA,ADSHAA
+ S MESHAA=$$DP1^W3VLDTM(MSD,$$^%L1DC(TODAT,1))
+ S ADSHAA=$$DP2^W3VLDTM(MSD,$$^%L1DC(TODAT,1))
+ S MEMIN=0
+ ;
+ I +TODAT=+$H,$$T^%L1TIME($H)>MESHAA S MESHAA=+$$T^%L1TIME($H)
+ I TODAT>$H,$G(MSD)=1,$$^%L1DC(TODAT,8)'=6 S ADSHAA=24
+ I TODAT=($H+1)!$G(FUTDAT),$G(MSD)=1 S MESHAA=9
+ N I F I=MESHAA:1:ADSHAA-1 D
+ .S TDTM=TDTM_"<option value="""_I_""""
+ .I +I=+FROMHR S TDTM=TDTM_" selected=""selected"""
+ .S TDTM=TDTM_" >"_$TR($J(I,2)," ",0)_"</option>"
+ ;
+ S TDTM=TDTM_"</select> : "
+ ;D TIME^%W1DAT("SHAA",TOTIME,TXTTOTIME)
+ N OST S OST=(FROMMIN#5)
+ S FROMMIN=(FROMMIN\5+$S(OST>2:1,1:0))*5
+ S TDTM=TDTM_"<select style=""background-color:yellow"" name=""SHAAmn"" id=""SHAAmnid"" onChange=""CallTfr('"_$G(CODE)_"')"" >"
+ F I=MEMIN:5:55 D
+ .S TDTM=TDTM_"<option value="""_I_""""
+ .I +I=+FROMMIN S TDTM=TDTM_" selected=""selected"""
+ .S TDTM=TDTM_" >"_$TR($J(I,2)," ",0)_"</option>"
+ S TDTM=TDTM_"</select>"
+ Q TDTM
+ 
+ 
+ 
+ 
+
+
+

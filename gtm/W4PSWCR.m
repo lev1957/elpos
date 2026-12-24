@@ -1,0 +1,27 @@
+W4PSWCR ; [ 13.09.18 15:53 ] [ 22.05.18 12:34 ] [ 
+ R !,"MANAGER CODE ( <=5 ): ",MGR
+ R !!,"PASSWORD ( <=8 ) : ",PSW
+ W !!,"RES: "_$$ENCR(MGR,PSW),!
+ Q
+ ;
+ENCR(MGR,PSW) ;
+ S DOP=$E("8888888888",1,$$BGPSW^W4PRM)
+ S MGR=$TR($J(MGR,5)," ",0)
+ S PSW=$TR($J(PSW,8)," ",0)
+ S PSW1=MGR_PSW      
+ S PSW2=DOP
+ F J=1:1:$L(PSW1) S PSW2=PSW2_$S($E(PSW1,J)=9:0,1:$E(PSW1,J)+1)
+ S PSW2=PSW2_DOP
+ Q PSW2
+ ;
+DESCR ;
+ R !,"CARD CODE : ",CARD
+ S CARD=$E(CARD,$$BGPSW^W4PRM+1,$$BGPSW^W4PRM+13)
+ S CARD1=""
+ F J=1:1:$L(CARD) S CARD1=CARD1_$S($E(CARD,J)=0:9,1:$E(CARD,J)-1)
+ S MGR=$E(CARD1,1,5)
+ S PSW=$E(CARD1,6,13)
+ W !!,"MGR : "_MGR_"    PSW : "_PSW,!
+ Q
+ 
+ 

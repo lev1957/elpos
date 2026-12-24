@@ -1,0 +1,80 @@
+W4HZHL ; [ 04.01.22 14:29 ] [ 03.08.20 16:49 ] [ 11.08.19 12:47 ] 
+ S $ZT="S zr=$R X ^ZT  ZG "_$ZL_":ERWB^%L1X"
+ Q:'$D(JB)
+ K @$$^%W1GLPRM
+ S @$$^%W1GLPRM@("BEGIN")=1
+ S %REPN="HZHL"
+ S @$$^%W1GLPRM@("REPN")=%REPN
+ K @$$^W4MAIN("MMM")
+ ;;D PUT^%W1PRM("HRFREP","w4dpars.jsp?JB="_JB)
+ Q
+ ;
+DT ;
+ I DT<METRH S OK=0 Q
+ I DT>ADTRH S OK=0 Q
+ S TRH=$$^%L1DC(DT,1)
+ Q
+ ;
+HB ;
+ S OK=2
+ N ST,STA,OKHB
+ S ST=$G(@$$^W4GL("P1HB2")@(HB)) Q:ST=""
+ S HZM=$P(ST,"\") Q:HZM=""
+ S SUGORD=$S($$HZM^W4MSL(HZM):2,1:1)
+ I ADSUGORD,SUGORD<MESUGORD!(SUGORD>ADSUGORD) Q
+ S SUGORD1=""
+ I SUGORD S SUGORD1=$G(@$$^W4GL("W4SUGORD")@(SUGORD))
+ S OKHB=0
+ F J=1:1:$L($G(@$$^W4ORD("P1HZ")@(HZM,"ETHB2")),",") I $P($G(^("ETHB2")),",",J)=HB S OKHB=1 Q
+ S LKH1=""
+ I 'OKHB S LKH=$P(ST,"\",4),LKHR=LKH,LKHR1="",x2="",x4=$P(ST,"\",5)
+ I OKHB D
+ .S STA=$G(@$$^W4ORD("P1HZ")@(HZM,"CB","ASR",J))
+ .S LKH=$P(STA,"*")
+ .S LKH1=$P(STA,"*",12)
+ .I LKH1="" S LKH1=$$LKH^W4L(LKH)
+ .S LKHR=$P(STA,"*",6)
+ .S LKHR1=$P(STA,"*",13)
+ .I LKHR1="" S LKHR1=$$LKH^W4L(LKHR)
+ .S LKHN=LKH I $L(LKHR) S LKHN=LKHR
+ .S x2=$P(STA,"*",3) ;-- LKHNH
+ .S x4=$P(STA,"*",4) ;-- ASR
+ ;
+ I 'LKHR,LKH,$D(@$$^W4GL("P1EZLI")@(LKH))>9 S LKHR=LKH
+ ;
+ S SUGL=$$SUGL^W4L(LKHN)
+ N HRAED S HRAED=$$HRAED^W4HZMST(HZM)
+ S ASM=$P($P(HRAED,"mley ",2)," ")
+ ;
+ I MESUGL,SUGL<MESUGL S OK=0 Q
+ I ADSUGL,SUGL>ADSUGL S OK=0 Q
+ I MELKH,LKH<MELKH S OK=0 Q
+ I ADLKH,LKH>ADLKH S OK=0 Q
+ I MELKHR,LKHR<MELKHR S OK=0 Q
+ I ADLKHR,LKHR>ADLKHR S OK=0 Q
+ ;
+ D
+ .N SH
+ .S SH=$O(^AA1(HZM,999),-1)+1
+ ;
+ S OK=1
+ S x3=0 ; -- DMSH
+ I '$D(@$$^W4MAIN("MMM")@(HZM)) D
+ .S x3=$$DMSH^W4HZMST(HZM)
+ .S (@$$^W4MAIN("MMM")@(HZM))=""
+ S x1=x4+x2-x3
+ Q
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

@@ -1,0 +1,14 @@
+W4VLDAI(SH) ; [ 30.08.14 13:48 ] [ 29.08.14 18:33 ] [ 28.08.14 16:13 ]
+ N (JB,%ARG,%REM,SH)
+ S OK=""
+ S CD=$$CDST^W3HZMST(JB,SH)
+ S COL=$$QNST^W3HZMST(JB,SH)
+ ;
+ S N="" F  S N=$O(@$$^W4TMPORD@(N)) Q:N=""  I N,N'=SH D
+ .S A=$G(^(N))
+ .I $$LVST^W3HZMST(JB,N) Q
+ .I '$$NOMOD^W3HZMST(JB,N) Q
+ .S NOMS=$$^W4BDAI(CD,COL,N)
+ .I NOMS S OK=$S($L(OK):OK_",",1:"")_NOMS
+ ;
+ Q OK

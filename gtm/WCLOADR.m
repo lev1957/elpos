@@ -1,0 +1,24 @@
+WCLOADR(STAM) ; LOAD REPORTS ; [ 08.09.10 14:09 ] [ 29.08.10 08:30 ] [
+ N STR,RES,MSG,A,MCD,MSG,WCM,N
+ D ^%L1TS
+ S STR=@$$^WCG@("PID")
+ S STR="REP"_$L(STR)_"~"_STR
+ S RES=$$^WCCON(STR)
+ I RES'=WCC("OK") Q WCC("NOCON")
+ S OK=0
+CYC ;
+ D GA I RES'=WCC("OK") Q WCC("GENERR")
+ I $G(WCM(0))="ERR" Q WCC("GENERR")
+ K @$$^WCREP
+ S N="" F  S N=$O(WCM(N)) Q:N=""  D
+ .S MSG=WCM(N)
+ .S RCD=$TR($$FUNC^%UCASE($P(MSG,"|")),TSS,TS0)
+ .N NM S NM=$E(RCD,3,120)
+ .S RCD=$E(RCD,1,2)
+ .S RCD=+$TR(RCD," ","")
+ .I RCD S @$$^WCREP@(RCD)=$$SPA^%L1FRM(NM)
+END Q WCC("OK")
+ ;
+GA ;
+ D ^WCGETANS
+ Q

@@ -1,0 +1,58 @@
+<html>
+<head>
+<%@ taglib uri="http://cav.co.il/taglibs/mumps" prefix="m" %>
+<m:session namespace="USER">
+
+<m:exec expr='D ^%W1ARG S JBOLD=$G(JB) K JB' />
+<m:setSessionId expr='$$^%W1SsID("W3ORD")' />
+<m:exec expr='I $G(JBOLD),$D(^[$$^%W1UCI(JB)]W3PRM("COLOR",JBOLD)) S ^[$$^%W1UCI(JB)]W3PRM("COLOR",JB)=^[$$^%W1UCI(JB)]W3PRM("COLOR",JBOLD) K JBOLD' />
+<m:exec expr='K MSD,W3CSS D KILL^%W1PRM("MSD") D ^W3CSS' />
+<m:exec expr='D ^%W1ENTCN("W3SITE",$G(%REM,"UNKNOWN"))' />
+
+<%@ include file="w800.jsp" %>
+
+<script>
+
+<%@ include file="w1proc.jsp" %>
+
+function ToDemo()
+{
+ ToMenu("99999")
+}
+
+function OnUnload()
+ {
+ }
+
+function OnLoad()
+ {
+  <m:if expr='$D(%ARG("MAIN"))=0&($G(^[$$^W3MAIN]W3MAIN("WEB"))[".2order.")'>
+    self.location.replace("http://www.2order.org")
+  </m:if>
+ }
+</script>
+</head>
+
+<body onLoad="OnLoad()" onUnload="OnUnload()">
+<m:if expr="'$D(JB)" >
+ <m:setSessionId expr='$$^%W1SsID("W3ORD")' />
+</m:if>
+<%@ include file="w1jbarg.jsp" %>
+<m:exec expr='D ^%L1WEBHD("LEVONLINE")' />
+<br>
+<div align="center">
+<table dir="<m:out expr='$$^%W1DIR' />" border="0" width="80%" style="font-size:<m:out expr='$$^W3FSZ(16)' />">
+<tr>
+ <td width="15%"><a href="#C1"><m:out expr='$$^%W1DICT("ABOUTUS")' /></a>&nbsp;&nbsp;&nbsp;&nbsp;|</span></td>
+ <td width="18%"><a href="#C2"><m:out expr='$$^%W1DICT("ABOUTPRODUCT")' /></a>&nbsp;&nbsp;&nbsp;&nbsp;|</td>
+ <td width="12%"><a href="#C3"><m:out expr='$$^%W1DICT("DEMO")' /></a>&nbsp;&nbsp;&nbsp;&nbsp;|</td>
+ <td width="30%"><a href="#C4"><m:out expr='$$^%W1DICT("FAQ")' /></a>&nbsp;&nbsp;&nbsp;&nbsp;|</td>
+ <td><a href="#C5"><m:out expr='$$^%W1DICT("CONTACTUS")' /></a></td>
+</tr>
+</table>
+</div>
+<br>
+<m:exec expr='D ^W3SITE' />
+</m:session>
+</body>
+</html>

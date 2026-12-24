@@ -1,0 +1,87 @@
+W4DTM ; DOCH TM [ 23.10.14 10:00 ] [ 12.09.13 07:15 ] [ 27.01.11 14:55 ]
+ N (JB,%ARG,%REM)
+ Q:$G(%ARG("SHOW"))=0
+ D PUT^%W1PRM("VD","TM")
+ D ^W4IN
+ D ^%W1ARG
+ I '$G(MELKH) S MELKH=""
+ I '$G(ADLKH) S ADLKH=99999999999
+ ;
+ D GET
+ ;
+ S %SCRN=$$SCRN
+ D PCPRM^W4DMANY(%SCRN)
+ Q
+ ;
+GET ;
+ N KLIN S KLIN=$$^W4GL("KLIN")
+ N CODDOC S CODDOC=$$CODDOC
+ N TMPREP S TMPREP=$$^W4MAIN("TMPREP")
+ K @TMPREP
+ K @$$^W4MAIN("TMPREPB")
+ ;
+ S I=0
+ S (SUMTM,SLMAM,SMAM,SAH)=0
+ ;
+ S N="" F  S N=$O(@KLIN@(CODDOC,N)) Q:N=""  D
+ .S LK=$$LK^W4STRING(CODDOC,N)
+ .I $TR(LK,"-","")<$TR(MELKH,"-","") Q
+ .I $TR(LK,"-","")>$TR(ADLKH,"-","") Q
+ .D LINETM(N,LK)
+ Q
+ ;
+LINETM(N,LK) ;
+ D ^W4HSBGET(N,"TM") Q:$D(W4HSB)<10
+ ;
+ Q:'$G(W4HSB("TODATE"))
+ ;
+ I $$^%L1DC(W4HSB("TODATE"),3)<$$^%L1DC(DAT1,3) Q
+ I $$^%L1DC(W4HSB("TODATE"),3)>$$^%L1DC(DAT2,3) Q
+ ;
+ I $G(%ARG("MESUM")),W4HSB("TOT")<%ARG("MESUM") Q
+ I $G(%ARG("ADSUM")),W4HSB("TOT")>%ARG("ADSUM") Q
+ ;
+ I $G(%ARG("MENOM")),N<%ARG("MENOM") Q
+ I $G(%ARG("ADNOM")),N>%ARG("ADNOM") Q
+ ;
+ S I=I+1
+ S @TMPREP@("G",I)=N_"\"_W4HSB("TODATE")_"\"_LK_"\"_$$LKH^W4L(LK)
+ S @TMPREP@("G",I)=@TMPREP@("G",I)_"\"_$J(W4HSB("LMAM"),2,2)_"\"_$J(W4HSB("MAM"),2,2)_"\"_$J(W4HSB("TOT"),2,2)
+ S SUMTM=SUMTM+1
+ S SLMAM=SLMAM+W4HSB("LMAM")
+ S SMAM=SMAM+W4HSB("MAM")
+ S SAH=SAH+W4HSB("TOT")
+ Q
+ ;
+CHKPRM(STAM) ;
+ D PUT^%W3DEB("W4DTM-CHKPRM","MELKH=MELKH & ADLKH=ADLKH & DAT1=DAT1 & DAT2=DAT2")
+ I '$$DATVLD(DAT1) Q "0;DATENOTVALID;;DAT1ID"_$$DATVLD(DAT1)
+ I '$$DATVLD(DAT2) Q "0;DATENOTVALID;;DAT2ID"_$$DATVLD(DAT2)
+ I $$^%L1DC(DAT2,3)<$$^%L1DC(DAT1,3) Q "0;RANGENOTVALID;;DAT1IDdd"
+ I MELKH>ADLKH Q "0;RANGENOTVALID;;MELKH"
+ Q 1
+ ;
+DATVLD(DAT) ;
+ Q $$DATVLD^W4REPSCR(DAT)
+ ;
+SCRN(STAM) Q "W4DTM"
+ ;
+TR ;
+ N A S A=$G(@$$^W4MAIN("TMPREP")@("G",BG))
+ N TM S TM=$$TMG(A)
+ W " style=""cursor:pointer;color:black;font-size:"_$$^W3FSZ(11)
+ W """"
+ N CODDOC S CODDOC=$$CODDOC
+ N LK S LK=$$LK^W4STRING(CODDOC,TM)
+ W " onClick=""ShowItemsInvoice('"_TM_"T','"_LK_"','ifr')"""
+ Q
+ ;
+TD ;
+ Q
+LKG(A) ;
+ Q $P(A,"\",3)
+ ;
+TMG(A) ;
+ Q $P(A,"\")
+ ;
+CODDOC(STAM) Q "TM"

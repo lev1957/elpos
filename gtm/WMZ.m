@@ -1,0 +1,4 @@
+WMZ ; [ 24.08.15 03:17 ] [ 24.04.08 14:01 ] [
+ N Z S Z=$G(@$$^W4GL("Z"))
+ S RES=$$^WMTRANS("ZED",$$ZED^WMPREPSN(Z))
+ Q

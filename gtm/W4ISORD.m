@@ -1,0 +1,4 @@
+W4ISORD(HZM) ; [ 22.04.16 18:24 ] [ 
+ I $G(HZM)>0 Q 1
+ I $$^W4ISPART(HZM) Q 1
+ Q 0

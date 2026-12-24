@@ -1,0 +1,14 @@
+W4SDPAR(HZM) ;      [ 10.11.08 18:24 ] [ 29.06.06 09:46 ] [ 29.06.04 14:35 ]
+ Q:$G(HZM)=""
+ N NMB S NMB=$P($G(@$$^W4ORD@(HZM)),"\") Q:'NMB
+ I $$^W4PPG=4,$$SUGS^W4L(NMB)'=1 Q
+ N A,I,PAR,KP S KP=0 I '$D(HZSCR) D ^W4IN
+ F I=1:1 Q:'$D(@$$^W4ORD@(HZM,I))  D
+ .S A=$G(^(I))
+ .S PAR=$P(A,"\") I $$SUG^W4P(PAR)=1 S KP=KP+$P(A,"\",5)
+ .I $$^W4PPG=4!($$^W4PPG=6),$$SUG^W4P(PAR)=2 S KP=KP+$P(A,"\",5)
+ .I $$^W4PPG=3,$$SUG^W4P(PAR)=2!($$SUG^W4P(PAR)=16)!($$SUG^W4P(PAR)=20)!($$SUG^W4P(PAR)=19) S KP=KP+$P(A,"\",5)
+ ;
+ S SOAD=KP D P1^%L1SCSAY("SOAD")
+ D PUT^W4SCREF($$^W4ORD_"(HZM)",HZSCR,1,"SOAD")
+ Q

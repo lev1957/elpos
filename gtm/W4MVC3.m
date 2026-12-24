@@ -1,0 +1,41 @@
+W4MVC3 ; [ 11.04.24 05:24 ] [ 19.01.24 07:40 ] [ 26.06.23 13:22 ] 
+GET ;
+ N GL,TMP D GL,TMP K @TMP
+ N N,A S N="",I=0
+ M @TMP=@GL
+ Q
+ ;
+SAVEND ;
+ N GL,TMP D GL,TMP K @GL
+ M @GL=@TMP
+ K @TMP
+ Q
+ ;
+GL S GL=$$^W4GL("W4MVC3")
+ Q
+TMP S TMP=$$^W4MAIN("TMPMVC")
+ Q
+ ;
+VLD(PRM) ;
+ D PRS^%L1FRM(PRM,"MVC;MVCN;SET;QNMVC;SETM;MHM;MEDAT;ADDAT",";")
+ I QNMVC'>0 Q "QNNOTVALID;name"_MVC_"dop2"
+ ;;S ^AA("W4MVC3-VLD","MEDAT")=MEDAT
+ ;;S ^AA("W4MVC3-VLD","ADDAT")=ADDAT
+ I $$^%L1DC(MEDAT,3)>$$^%L1DC(ADDAT,3) Q "RANGENOTVALID;name"_MVC_"dop5IDdd"
+ Q 1
+ ;
+VLDDT() ;
+ N OK S OK=0
+ N GL D GL
+ N N S N="" F  S N=$O(@GL@(N)) Q:N=""  D
+ .N A S A=$G(^(N,1))
+ .N MEDAT,ADDAT,MEDT,ADDT
+ .S MEDAT=$P(A,"\",5),MEDT=$$^%L1DC(MEDAT,3)
+ .S ADDAT=$P(A,"\",6),ADDT=$$^%L1DC(ADDAT,3)
+ .N DZ S DZ=$$^W4DZ
+ .I DZ'<MEDT,DZ'>ADDT S OK=1
+ Q OK
+ 
+ 
+ 
+ 

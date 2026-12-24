@@ -1,0 +1,68 @@
+%L3SHAP ;  [ 14.01.06 18:55 ] [ 13.01.06 11:57 ] [ 17.05.04 18:54 ]
+ ;INPUT: %L1PC("SHP","KOD") - HEADER'S CODE
+ ;       %L1PC("SHP","SC") -  LINE'S COUNTER
+ ;       %L1PC("SHP","SM") - OFFSET
+ ;       %L1PC("SHP","SL") - PAGE'S COUNTER
+ ;       %L1PC("SHP","PAGE") - IF $D - START FROM NEW PAGE
+ ;       %L1PC("SHP","PRPC") - PRINT LINE
+ ;       USTR - 0,3
+ ;OUTPUT:
+ ;       PEND1  - LAST COLUMN
+ ;       RLIST - GODEL DAF
+ ;       CHERTA - KAV TAHAT KOTERET
+ ;       MPOZ ,NSP
+ N %NEXTS,%LENGTH,%STRS,%K,%POZ,%IND,%NEXTS,%I,%HBRY
+ N KOD,SC,SM,SL,L1PAGE,PRPC,USTR0
+ S USTR0=$G(USTR) N USTR S USTR=USTR0
+ Q:'$D(%L1PC("SHP","KOD"))
+ I '$$^%L1DISP(USTR) S %DEV="USTR" D ^%L1LPT Q:%EROP
+ I $G(%L1PC("SHP","PROG"))'="" X %L1PC("SHP","PROG")
+ S KOD=%L1PC("SHP","KOD")
+ ;S SC=+$G(%L1PC("SHP","SC"))
+ S SM=$G(%L1PC("SHP","SM"),1)
+ S SL=$G(%L1PC("SHP","SL"),1)
+ S PRPC=$G(%L1PC("SHP","PRPC"),1)
+ I $$^%L1DISP(USTR) W %HBR S %HBRY=""
+ S %SS="&" S:'$D(SM) SM=1 S:'$D(SC) SC=0 S:'$D(SL) SL=1 S:'$D(PRPC) PRPC=1
+ I PRPC,'$D(USTR) U 0 W !,*7,"*** DEVICE ISN'T DEFINED (USTR) !" H 2 Q
+ I '$D(^SHP(KOD)) U 0 W !,"***  COD HEADER ISN'T GOOD: ",KOD," !" H 2 Q
+ S %NEXTS=^SHP(KOD,1)
+ ;;O USTR::2 E  U 0 W *7 S %SAY=" dqetz zqtcn " X %XMSGV(1) Q
+ U USTR
+ I $$^%L1DISP(USTR) U $P:(NOECHO:NOWRAP)
+ I PRPC U USTR W:$D(%L1PC("SHP","PAGE"))&USTR # X:$D(%L1PC("SHP","PAGE"))&(USTR=0!(USTR=$P)) %chista W:$D(%L1PC("SHP","PAGE"))&(USTR=0!(USTR=$P))&(%TYPCRT="PC") ! W:'$D(%L1PC("SHP","PAGE")) !
+ D FSHAP S RLIST=66-%I ;S PEND1=$L(^(%I-2))+SM-3
+ ;S CHERTA=^(%I-1)
+ S %L1PC("SHP","SC")=SC+1
+ S %L1PC("SHP","SL")=SL
+ K %NEXTS,%LENGTH,%STRS,%K,%POZ,%IND,%NEXTS Q
+FSHAP ;
+ N %STRS
+ F %I=1:1 Q:'$D(^SHP(KOD,%I))#10  Q:$E(^(%I))?1N  S %STRS=^(%I),%POZ=0 D PSK D:PRPC PCS S SC=SC+1 I SC>68 S SC=0,SL=SL+1
+ S:'$D(RAZD) RAZD=":"
+ I $D(^(%I)) K MPOZ F J1=%I:1 Q:'$D(^(J1))  D DO1
+ G EN1
+DO1 ;
+ N SHPZ
+ S %POZ=1,SHPZ=0 F J2=1:1 S %POZ=$F(^(J1),RAZD,%POZ) Q:'%POZ  S SHPZ=SHPZ+1,MPOZ($E(^(J1)),SHPZ)=%POZ+SM-1
+ S %CPOZ=SHPZ
+ Q
+EN1 ;
+ Q
+PCS I '$D(TS0)!'$D(TSS) D ^%L1TS
+ N %II,%W1 S %STRS=$TR($TR(%STRS,%TES1,%TES2),%TEN,%THB)
+ W ?SM,$S(USTR=0!(USTR=$P):$P(%STRS,"#"),1:$TR($P(%STRS,"#"),TS0,TSS)) S %W1=0
+ F %II=2:1:$L(%STRS,"#") D
+ .S $X=0 S %W1='%W1
+ .I '$$^%L1DISP(USTR) W %L1OUT("MDP",$S(%W1:"B",1:"N")) W $TR($P(%STRS,"#",%II),TS0,TSS)
+ .I $$^%L1DISP(USTR) W:%W1 %ENG,%CLI,%HBR W $P(%STRS,"#",%II) U $P X %XCL
+ I '$$^%L1DISP(USTR),%W1=1 W *27,%L1OUT("MDP","N")
+ W !
+ Q
+DEFL N %K I $D(^("P"_%IND)) S %LENGTH=^("P"_%IND) Q
+ F %K=%POZ+2:1 Q:$E(%STRS,%K)'=" "
+ S %LENGTH=%K-%POZ+1 K %K S ^("P"_%IND)=%LENGTH
+ Q
+PSK ;
+ F %J=%POZ:0 S %POZ=$F(%STRS,%SS,%POZ) Q:%POZ<1  S %IND=+$E(%STRS,%POZ,%POZ+1) D DEFL S %NST=$S($D(MAS(%IND)):$E(MAS(%IND),1,%LENGTH),1:""),%STRS=$E(%STRS,1,%POZ-2)_%NST_$J("",%LENGTH-$L(%NST))_$E(%STRS,%POZ+%LENGTH-1,255)
+ Q

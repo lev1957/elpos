@@ -1,0 +1,10 @@
+W3ORDRCV ; [ 31.12.17 08:13 ] [ 02.05.10 18:25 ] [ 15.04.10 21:30 ] 
+ N I,A,B,COUP
+ N $ZT S $ZT="S zr=$R X ^ZT  ZG "_$ZL_":SVER^%L1X"
+ S JB=$$^%W1SsID("W3ORDRCV")
+ ;
+ D PUT^%W3DEB("W3ORDRCV","ARG=[%ARG")
+ I $G(%ARG("PSTART"))["V1.START" D ^W3CPHONE Q
+ ;
+ Q
+ 

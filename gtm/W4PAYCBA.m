@@ -1,0 +1,127 @@
+W4PAYCBA(STRING) ; [ 03.08.26 06:26 ] [ 01.04.26 08:30 ] [ 31.03.26 16:49 ] 
+ ; -- KABALAT K-A LE KABALA
+ ; ---- OUTPUT: S21 --> PUT^%W1PRM("S21") --> W4LCBCR -> ^KLF(STRING,"CBV",...
+ N (JB,%REM,STRING)
+ D PUT^%W3DEB("W4PAYCBA","STRING=STRING")
+ S %REM=$$GET^%W1PRM("REM")
+ ;
+ S SUMCA=$$GET^W4TMPPAY(3,"SUM")
+ D STRIN(SUMCA)
+ ;
+ ;;I $L($G(STRIN)),$$DBLIN(STRIN) Q "DOUBLE;987;"
+ ;
+TV ;
+ ;
+ S A=$$INOUT^W4PAYCA(STRIN,$G(UIDBIT))
+ ;
+ S ER=$P(A,"~"),STA=$P(A,"~",2),S21=""
+ S MSGER=$P(A,"~",3)
+ S SOUT=$P(A,"~",4),TRAN=$P(A,"~",5)
+ S UID=$P(A,"~",6)
+ ;
+ ;;S ^LV("W4PAYCBA","SOUT")=SOUT
+ D PUT^%W1PRM("S21",S21)
+ ;
+ D PUT^%W3DEB("W4PAYCBA","A=A& STA=STA & SOUT=SOUT & TRAN=TRAN")
+ ;
+ I $E(ER,1,2)'="OK" Q ER
+ I STA["-" S STA="-"_$P(STA,"-",2)
+ ;;S STA="003" ; ***
+ ;
+ I STA'="000" D  Q MSG
+ .N TEL S TEL=""
+ .I +STA=3 D
+ ..N MSG,VTS S VTS=$E(SOUT,25) Q:'VTS
+ ..;;S ^LV("W4PAYCBA","VTS")=VTS
+ ..S TEL=$$TELCA^W4OPT(VTS)
+ ..;;S ^LV("W4PAYCBA","TEL")=TEL
+ .S MSG="OK;"_STA_";;"_MSGER_";"_TEL
+ .;;S ^LV("W4PAYCBA","MSG")=MSG
+ ;
+ I $$DBLOU(SOUT) Q "DOUBLE;987;"
+ ;
+ D
+ .N IND S IND=$O(@$$^W4GIO@(99999999),-1)+1
+ .S @$$^W4GIO@(IND,"IN")=STRIN
+ .S @$$^W4GIO@(IND,"OU")=A
+ ;
+ D PUT^%W1PRM("STRIN",STRIN)
+ D PUT^%W1PRM("UID",$G(UID))
+ ;
+ S S21=$$^W4TRAN(SOUT,TRAN)
+ ;
+TV1 ;
+ D PUT^%W3DEB("W4PAYCBA","S21=S21")
+ D PUT^%W1PRM("S21",S21)
+ ;
+ Q "OK;000"
+ ;
+ ;
+STRIN(SUMCA) ;
+ D STRIN^W4PAYCA(SUMCA)
+ Q
+ ;
+BIT(STRIN,UIDBIT) ;
+ S STRIN=$$STRINBIT^W4PAYCA(STRIN)
+ G TV
+ ;
+DBLOU(SOUT) ;
+ N OK S OK=0
+ N TMPCB S TMPCB=$$^W4MAIN("TMPCB")
+ N N S N="" F  S N=$O(@TMPCB@("S21",N)) Q:N=""  D  Q:OK
+ .S OU=$G(^(N,"SOUT"))
+ .I $$^W4CAEQ(OU,SOUT) S OK=1
+ Q OK
+ ;
+ N A,N,OU,OK I '$D(P1DZ) S P1DZ=$$^W4DZ
+ N LAST S LAST=$O(^[$$^W3MAIN]W4INOUT(P1DZ,99999),-1)
+ ;
+ I LAST<11 S N=""
+ E  S N=LAST-5
+ S OK=0
+ ;
+ F  S N=$O(^[$$^W3MAIN]W4INOUT(P1DZ,N)) Q:N=""  D  Q:OK
+ .S A=$G(^(N,"OU")) Q:A=""
+ .S OU=$P(A,"~",4)
+ .I $$^W4CAEQ(OU,STROU) S OK=1
+ ;
+ Q OK
+ ;
+PRZ(S) ; 
+ Q $P(S,"*",1,2)_"*"_$P(S,"*",4,7) 
+ ;
+DBLIN(STRIN) ;
+ N DZ S DZ=+$$^W4DZ
+ I $$EMV^W4PRM,$L(STRIN),$D(@$$^W4GL("W4STRIN")@("CB",DZ,JB,STRIN)) D  Q 1
+ .N SH S SH=$O(@$$^W4GL("W4STRIN")@("CBDB",DZ,JB,9999),-1)+1
+ .S @$$^W4GL("W4STRIN")@("CBDB",DZ,JB,SH)=$H_"\"_STRIN
+ ;
+ I $$EMV^W4PRM,$L(STRIN) S @$$^W4GL("W4STRIN")@("CB",DZ,JB,STRIN)=$H
+ Q 0 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

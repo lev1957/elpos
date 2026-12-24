@@ -1,0 +1,511 @@
+W4OPT(SO) ; [ 25.06.25 14:46 ] [ 19.06.25 12:25 ] [ 10.06.25 11:03 ] 
+ N (JB,%ARG,NMB,CODE,%REM,SO)
+ N $ZT S $ZT="S zr=$R X ^ZT  ZG "_$ZL_":SVER^%L1X"
+ D KILL^%W3DEB("W4OPT")
+ D NOSELECT^%W1JS
+ ;
+ Q:'$G(JB)
+ S COLX=5,COLY=6
+ I $$^W4TABLET=1 S COLY=4
+ I SO="WVPOP" S COLX=6
+ I $$^W4TABLET=2 S COLY=8,COLX=5
+ S KOT="",TOP="",HG=""
+ ;
+BG ;
+ S $ZT="S zr=$R X ^ZT  ZG "_$ZL_":ERWB^%L1X"
+ D HEAD
+ I SO="POPSH"!(SO="POPBO") D
+ .I $$MGR^W4HZGSH S COLY=$S(SO="POPBO":6,1:7)
+ .S COLX=7 S KOT=$$KOTTIME^W4HZGMLZ($$^W3MSDG($$GETP^%W1PRM("MSD"))_" : "_$$^W4KOTMLZ)
+ I SO="WVPOP" D
+ .S KOT=$$^%W1DICT("VALIOCARDMENU")
+BGI ;
+ ;
+M S SH=1
+ ;
+ D BODY
+ ;
+ I $L(EXITNAME) D
+ .K MFUNC
+ .S MFUNC(0)=""
+ .S MFUNC("EXIT")=EXITNAME
+ .I $L(EXITTO) S MFUNC("EXIT","TO")=EXITTO
+ ;
+H D VIEW
+ ;
+ Q
+ ;
+ ;
+BODY ;
+ N I,K,L,N0 S K=1,L=0 K MTXT
+ S N="" F  S N=$O(^[$$^W3MAIN]W4OPT(SO,N)) Q:N=""  D  Q:K>COLY
+ .N A S A=$G(^(N))
+ .N US S US=$P(A,";")
+ .I US=0 Q
+ .I $L(US),US'?1N.N N B S @("B="_US) I 'B Q
+ .S L=L+1 I L>COLX S L=1,K=K+1 Q:K>COLY
+ .N BGR,FGR S BGR=$P(A,";",4),FGR=$P(A,";",5)
+ .I '$L(BGR) S BGR="darkgreen"
+ .I '$L(FGR) S FGR="yellow"
+ .N TX S TX="<table style=""width:100%;height:100%;background-color:"_BGR_";color:"_FGR_";text-align:center;font-weight:bold"">"
+ .S TX=TX_"  <tr>"
+ .S N0=N
+ .S NMOPT=$P(A,";",2)
+ .S OPT=$P(A,";",3)
+ .N FSZ S FSZ=12 I $$1700^W4WDSCR!($$^W4TABLET=1) S FSZ=14
+ .S TX=TX_"<td style=""font-size:"_$$^W3FSZ(FSZ)_""" "
+ .S TX=TX_">"_$$^%W1DICT(NMOPT)_"</td>"
+ .
+ .S TX=TX_"</tr></table>"
+ .
+ .S MTXT(K,L)=TX
+ .S MTXT(K,L,"TO")=OPT
+ .S MTXT(K,L,"BG")="white"
+ .
+ ;
+ Q
+ ;
+ ;
+VIEW ;
+ S %ARG("GRAD")="#EFEFEF<>#FFFFFF"
+ D ^W4SHEET(KOT,"","",TOP,HG)
+ Q
+ ;
+HEAD ;
+ N KOTG S KOTG=$G(^[$$^W3MAIN]W4OPT(SO))
+ S KOT=$P(KOTG,";")
+ I $L(KOT) S KOT=$$^%W1DICT(KOT)_"<ALGN=center"
+ N COLX1,COLY1,TOP1,HG1
+ S COLX1=$P(KOTG,";",2) I COLX1 S COLX=COLX1 I $$^W4TABLET=2,COLX>5 S COLX=5
+ S COLY1=$P(KOTG,";",3) I COLY1 S COLY=COLY1
+ S TOP1=$P(KOTG,";",4) I TOP1 S TOP=TOP1
+ S HG1=$P(KOTG,";",5) I HG1 S HG=HG1
+ S EXITNAME=$P(KOTG,";",6)
+ S EXITTO=$P(KOTG,";",7)
+ Q
+ ;
+FEED ;
+ D ^W4MDPPC Q:'$D(%MDP("P"))
+ S @$$^W4PC@(PRINT,$O(@$$^W4PC@(PRINT,99999),-1)+1)=%MDP("PRG")
+ Q
+ ;
+CUT ;
+ D ^W4MDPPC Q:'$D(%MDP("CUT"))
+ D ^W4CUT(PRINT,%MDP("CUT"))
+ Q
+ ;
+OPENDRAW ;
+ D ^W4MDPPC Q:'$D(%MDP("P"))
+ N P1DZ S P1DZ=$$^W4DZ
+ S @$$^W4GL("P1MG")@(P1DZ)=$G(@$$^W4GL("P1MG")@(P1DZ))+1
+ S @$$^W4PC@(PRINT,$O(@$$^W4PC@(PRINT,99999),-1)+1)=%MDP("P")
+ Q
+ ;
+ERSTBL(PRM) ;
+ N MSL,CLS S MSL=$P(PRM,";",2),CLS=$P(PRM,";",3)
+ S MSL=$$SPA^%L1FRM(MSL)
+ S CLS=$$SPA^%L1FRM(CLS)
+ ;
+ S PRM=$P(PRM,";")
+ I '$G(PRM),'MSL Q "NOTTABLE"
+ I '$G(PRM),MSL Q "NOTCUSTNUMBER"
+ I '$$^W4MSD(PRM),'MSL Q "WRONGTABLENUMBER"
+ I '$$^W4MSL(PRM),MSL Q "WRONGCUSTNUMBER"
+ ;
+ I 'CLS,'$D(@$$^W4GL("FLAG")@(PRM)),'MSL Q "TABLENOTBUSY"
+ I 'CLS,'$D(@$$^W4GL("FLAG")@(PRM)),MSL Q "NOTORDERWITHTHISCUSTNUMBER"
+ I 'CLS K @$$^W4GL("FLAG")@(PRM)
+ ;
+ N HZ S HZ=$$^W4HZFR(PRM)
+ I CLS,HZ=0 Q "TABLEISCLOSED"
+ ;
+ I HZ<1 D  Q 1
+ .I HZ<0 D
+ ..K @$$^W4GL("P1HL")@(PRM,"ycg")
+ ..K @$$^W4GL("P1HL")@(PRM,"NEW")
+ ;
+ I CLS,HZ>0,$$ITRA^W4HZMST(HZ) Q "PAIDORDER"
+ ;
+ I HZ>0,'$$MSL^W4MSL(HZ)!$$DLV^W4CLOSE(HZ)!CLS D
+ .I '$$ITRA^W4HZMST(HZ),$$MSL^W4MSL(HZ) D SGPSL^W4DLVORD(HZ,-1) Q
+ .D SETCLOSE^W4HZMST(HZ)
+ ;
+ I CLS K @$$^W4GL("FLAG")@(PRM)
+ Q 1
+ ;
+INIT ;
+ I '$$^W4TABLET D KILL^%W1PRM("W4BO")
+ D KILL^%W1PRM("ZERONAME"),KILL^%W1PRM("ZEROPRICE"),KILL^%W1PRM("ABC"),KILL^%W1PRM("W4ABC")
+ D KILL^%W1PRM("VPLOAD"),KILL^%W1PRM("VZLOAD"),KILL^%W1PRM("S21")
+ D KILL^%W1PRM("TIPMZIND"),KILL^%W1PRM("TIPMZWAITER"),KILL^%W1PRM("TIPMZCSR")
+ Q
+ ;
+RESTHZM ;
+ N HZM,HREFO,HZMO,GL
+ S HZM=$$GET^%W1PRM("HZM")
+ I '$$^W4ISORD(HZM) D KILL^%W1PRM("HZM") K @$$^W4ORD@(HZM)
+ S HZMO=$$GET^%W1PRM("HZMO")
+ I $$^W4ISORD(HZMO) D PUT^%W1PRM("HZM",HZMO)
+ D KILL^%W1PRM("HZMO")
+ S HREFO=$$GET^%W1PRM("HREFO")
+ D KILL^%W1PRM("HREF")
+ D KILL^%W1PRM("HREFO")
+ ;
+ D REST^W4TMPORD
+ ;
+ D KILL^%W1PRM("VPLOAD"),KILL^%W1PRM("VZLOAD"),KILL^%W1PRM("S21")
+ D GL^W4TMPANS
+ K @GL
+ D GL^W4TMPPAY
+ K @GL
+ D KILL^WBPARAM
+ Q
+ ;
+FIRE(STAM) ;
+ ;;I '$$BONSCR^W4PRM,'$$POS^W4MTAW,'$G(@$$^W4PRM@("NOFIRE")) Q 1
+ I '$$POS^W4MTAW,'$G(@$$^W4PRM@("NOFIRE")) Q 1
+ Q 0
+ ;
+PRINTFIRE(PRM) ;
+ N HZM S HZM=$$GETP^%W1PRM("HZM")
+ N NOFIRE S NOFIRE=+$$GET^%W1PRM("NOFIRE")
+ D KILL^%W1PRM("NOFIRE")
+ D SNDFIRE(HZM,PRM,NOFIRE)
+ Q
+ ;
+SNDFIRE(HZM,PRM,NOFIRE)
+ ;
+ N I,PRN F I=1:1:$L(PRM,"&") D
+ .S PRN=$P(PRM,"&",I)
+ .I PRN'="" D
+ ..D ^W4FIRE(HZM,PRN,NOFIRE)
+ Q
+ ;
+NOSHOWFIRE(STAM) ;
+ N OK S OK=0
+ N N S N="" F  S N=$O(@$$^W4PRM@("MDP",N)) Q:N=""  D  Q:OK
+ .I $$FIRE^W4MDP(N) S OK=1
+ I OK&'$G(@$$^W4PRM@("MDP")) Q 1
+ Q 0
+ ;
+SEND2FIRE(FIRE)
+ N HZM S HZM=$$GETP^%W1PRM("HZM")
+ N NMB S NMB=$$GETP^%W1PRM("NMB")
+ I 'HZM,NMB S HZM=$$^W4HZFR(NMB)
+ Q:'HZM
+ N PRNLIST S PRNLIST=""
+ N N S N="" F  S N=$O(@$$^W4PRM@("MDP",N)) Q:N=""  D
+ .I $$FIRE^W4MDP(N) S PRNLIST=PRNLIST_N_"&"
+ S PRNLIST=$E(PRNLIST,1,$L(PRNLIST)-1)
+ ;
+ D SNDFIRE(HZM,PRNLIST,'FIRE)
+ Q
+ ;
+SENDFIREVW(FIRE) ;
+ N HZM S HZM=$$GETP^%W1PRM("HZM")
+ N NMB S NMB=$$GETP^%W1PRM("NMB")
+ I 'HZM,NMB S HZM=$$^W4HZFR(NMB)
+ Q:'HZM
+ N A S A=$$^W4GETHZ(HZM)
+ Q:'A
+ D SEND2FIRE(FIRE)
+ S A=$$^W4NEWHZ(JB,HZM,1)
+ Q
+ ;
+SENDFIREVWL(PRM) ;
+ N NOFIRE S NOFIRE=+$$GETP^%W1PRM("NOFIRE")
+ D KILL^%W1PRM("NOFIRE")
+ N HZM S HZM=$$GETP^%W1PRM("HZM")
+ N NMB S NMB=$$GETP^%W1PRM("NMB")
+ I 'HZM,NMB S HZM=$$^W4HZFR(NMB)
+ Q:'HZM
+ N A S A=$$^W4GETHZ(HZM)
+ Q:'A
+ D SNDFIRE(HZM,PRM,NOFIRE)
+ S A=$$^W4NEWHZ(JB,HZM,1)
+ Q
+ ;
+MGR(STAM) ;
+ ;;I $$MGR^W4KOTMLZ Q 1
+ ;;I $$GETP^%W1PRM("W4BO") Q 1
+ N MYDVN S MYDVN=$$^W4MYDVN
+ N A S A=$G(@$$^W4DEV@(MYDVN,"H"))
+ S A=$P(A,"\")
+ I A="lev"!(A="LEV")!(A="al") Q 1
+ I A="dima"!(A="DIMA")!(A="dnic") Q 1
+ I A="dkinz"!(A="TMIHA") Q 1
+ S A=$TR(A,".","")
+ I A="VIP"!(A="vip") Q 1
+ I $$GETP^%W1PRM("SISALL")>1 Q 1
+ Q 0
+ ;
+MGR1(STAM) ;
+ I $$MGR^W4KOTMLZ!$$MGR Q 1
+ Q 0
+ ;
+PSWDRG(OPT) ;
+ N N,A,DRG S DRG=0
+ S N="" F  S N=$O(@$$^W4GL("W4OPT")@("BO",N)) Q:N=""  D  Q:DRG
+ .S A=$G(^(N)) Q:$P(A,";",2)'=OPT
+ .S DRG=$G(@$$^W4GL("W4OPT")@("BO",N,"PSWLVL"))
+ Q DRG
+ ;
+ ;
+TLMTNPRT(PRM) ;
+ N HZM S HZM=+$$GETP^%W1PRM("HZM")
+ N VP S VP=$$VP
+ N CD S CD=$$GCOUPIT^W4PRM I CD="" Q "GCOUPITEMNOTDEFINED"
+ ;
+ N OK S OK=0
+ I $$GETP^%W1PRM("TLDFLT") D  Q:'OK -4
+ .N NMB
+ .N NMB S NMB=+$$GETP^%W1PRM("NMB")
+ .I $$^W4HZFR(NMB),'$D(@$$^W4TMPORD@(1)) K @$$^W4TMPORD S NMB=0 D KILL^%W1PRM("NMB")
+ .S MLZR=$$MLZRDFLT
+ .I MLZR D PUT^%W1PRM("MLZR",MLZR)
+ .S $P(@$$^W4TMPORD,"~",18)=MLZR
+ .D KILL^%W1PRM("HZM") S HZM=0
+ .S OK=NMB
+ .I 'NMB D
+ ..S OK=0
+ ..N I F I=1:1:999 D  Q:OK
+ ...I $$SUGLMTN(I),'$$^W4HZFR(I),$G(@$$^W4GL("FLAG")@(I))=""!($G(@$$^W4GL("FLAG")@(I))=$$^W4MYDVN) S OK=I Q
+ ..;
+ ..I 'OK Q
+ ..D PUT^%W1PRM("NMB",OK)
+ ..S $P(@$$^W4TMPORD,"~")=OK
+ ..D PUTDFLT^W4TMPPAY(7,"SUM",$$ITRA^W4HZMST(HZM))
+ ..D PUTDFLT^W4TMPPAY(7,"CARDNUMBER",$$GET^W4TMPANS(VP,"PAYERTEL"))
+ ;
+ ;;D KILL^%W1PRM("TLDFLT")
+ ;
+ N MH S MH=$J($$GET^W4TMPANS(VP,"SUM"),2,2)
+ N PAYERNAME S PAYERNAME=$$GET^W4TMPANS(VP,"PAYERNAME")
+ N PAYERTEL S PAYERTEL=$$GET^W4TMPANS(VP,"PAYERTEL")
+ N RCPNAME S RCPNAME=$$GET^W4TMPANS(VP,"RECIPIENTNAME")
+ ;
+ S @$$^W4TMPORD@(1)="0~"_CD_"~"_$$SHEM^W4P(CD)_"~"_MH_"~1"
+ S @$$^W4TMPORD@(2)="1~"_CD_"-C0~dpzn yelz"
+ ;
+ D PUT^W3HZMST(JB,"TSHL",MH)
+ M @$$^W4TMPORD@("GCOUP")=@$$^W4TMPANS@(VP)
+ S @$$^W4TMPORD@("GCOUP","TLM")=$G(@$$^W4TMPANS@(VP,"COUPNUMBER"))
+ K @$$^W4TMPANS@(VP)
+ K @$$^W4TMPORD@("GCOUP","COUPNUMBER")
+ ;
+ N RES S RES=$$^W4NEWHZ(JB,HZM,1)
+ I RES>0 D PUT^%W1PRM("HZM",RES) Q 1
+ Q RES
+ ;
+VP(STAM) ;
+ Q $$VP^W4GCOUP
+ ;
+SUGLMTN(NMB) ;
+ I $$SUGL1^W4L(NMB)["pzn" Q 1
+ I $$SUGL1^W4L(NMB)["GIFT" Q 1
+ Q 0
+ ;
+GETPARAM(STAM) ;
+ N FL,RES
+ D HEAD^W4STRINW("GetParam")
+ W "   </GetParam>",!
+ W "  </soap:Body>",!
+ W "</soap:Envelope>",!
+ C FL
+ ;
+ S RES=$P($$^W4SHVCON("GetParam"),"~",2)
+ ;
+ I RES=0!(RES="000") Q "PARAMETERSRECEIVED"
+ I RES=250 Q "IDENTIFYERROR"
+ Q "ERROR "_RES
+ ;
+ ;
+GETTEL(STAM) ;
+ N FL,RES1,RES2
+ D HEAD^W4STRINW("GetTerminalData")
+ W "   </GetTerminalData>",!
+ W "  </soap:Body>",!
+ W "</soap:Envelope>",!
+ C FL
+ ;
+ N A S A=$$^W4SHVCON("GetTerminalData")
+ ;
+ S RES1=$P(A,"~")
+ S RES2=$P(A,"~",2)
+ ;
+ I RES1="OK",RES2=0!(RES2="000") Q A
+ I RES2=250 Q "IDENTIFYERROR"
+ Q "ERROR "_RES2
+ ;
+TELCA(PRM) 
+ N PRM1,M
+ S M(1)="ISRACARD"
+ S M(2)="CAL"
+ S M(3)="AMEX"
+ S M(4)="DINERS"
+ S M(6)="LEUMICARD"
+ S PRM1=$G(M(PRM)) I PRM1="" Q ""
+ N A S A=$$GETTEL
+ I $P(A,"~")'="OK" Q "" 
+ S A=$$RPL^%L1FRM(A,"&gt;",">")
+ S A=$$RPL^%L1FRM(A,"&lt;","<")
+ Q $$GETVL^W4SHVCON(A,PRM1_"_TEL")_"^"_$$GETVL^W4SHVCON(A,PRM1_"_SAPAK")
+ ;
+ISRATEL(STAM)
+ Q $$TELCA(1) 
+ ;
+CALTEL(STAM) ; 
+ Q $$TELCA(2) 
+ ;
+AMEXTEL(STAM) ;
+ Q $$TELCA(3) 
+ ;
+DINERSTEL(STAM) ;
+ Q $$TELCA(4) 
+ ;
+LEUMITEL(STAM) ;
+ Q $$TELCA(6) 
+ ;
+ERSSHV(STAM) ; 
+ N CMD S CMD="/opt/Modularity/SPI/bin/./SPIShell  --reset-sharedmem" ZSY CMD
+ Q $ZSY
+ ;
+MLZRDFLT(STAM) ; 
+ N MLZR S MLZR=$$GETP^%W1PRM("MLZR") 
+ I 'MLZR S MLZR=$$MKBL^W3HZMST(JB)
+ I 'MLZR S MLZR=$$MLZRDFLT^W4PRM 
+ Q MLZR 
+ ;
+USRESTEMV(STAM)
+ I $$EMV^W4PRM<4 Q 0
+ S HZM=$$GETP^%W1PRM("HZM") I HZM<1 Q 0
+ Q $$USRESTEMV1(HZM)
+ ;
+USRESTEMV1(HZM)
+ I '$$ITRA^W4HZMST(HZM) Q 0
+ I $$^W4CLOSE(HZM) Q 0
+ I $D(@$$^W4ORD@(HZM,"EMVP"))<10 Q 0
+ N OK S OK=0
+ N N S N="" F  S N=$O(@$$^W4ORD@(HZM,"EMVP",N)) Q:N=""  D
+ .I '$D(@$$^W4ORD@(HZM,"CB","V",N)) S OK=1
+ Q OK
+ ;
+RESTEMV(HZM) ; 
+ N (JB,%ARG,%REM,HZM) 
+ I $G(HZM) D PUT^%W1PRM("HZM",HZM)
+ S HZM=$$GETP^%W1PRM("HZM")
+ I 'HZM Q "NOTORDER"  
+ I '$$USRESTEMV1(HZM) Q "PAIDED"
+ ;
+ S A=$$RESTEMV^W4PAY(HZM) 
+ S @$$^W4ORD@(HZM,"RESTEMV")=$H
+ ;
+ I $P(A,"~")'="OK" Q A
+ S ER=$$TVA^W4PAYCA(HZM,A) 
+ S STA=$P(ER,";",2) I STA G ENDREST
+ S STA=+STA
+ D ^W4CBOLD(HZM)
+ D KILL^%W1PRM("S21")
+ D CLEAR^W4PAYKB
+ENDREST D PUT^%W1PRM("ER",ER) Q:$G(STA) "STA="_STA
+ Q 0
+ ;
+ASKHBMDP() ;
+ I ($$^W4TABLET=1)&$$ASKHBMDP^W4PRM Q 1
+ Q 0 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

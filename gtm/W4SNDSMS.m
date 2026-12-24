@@ -1,0 +1,120 @@
+W4SNDSMS ; [ 03.12.25 03:53 ] [ 28.10.25 08:56 ] [ 27.10.25 18:59 ] 
+ Q
+ ;
+ ;
+MAIL2SMS(JB,HZ,PRM,HD,NOBR) ;
+ ;; -- PRM - PARAMETERD V STAND SOOBSHENIE
+ N (JB,%ARG,%REM,HZ,PRM,HD,NOBR)
+ S HD=$G(HD)
+ N HZMLAK S HZMLAK=$$HZMLAK^W3HZMST(HZ)
+ N WEBORD S WEBORD=+$E(HZMLAK,2,20)
+ N NMBKSK S NMBKSK=$TR($$NMBKSK^W4KIOSKO,"-","")
+ ;
+ D
+ .I WEBORD,$D(@$$^W4GL("W3ORDA")@(WEBORD)) D  Q
+ ..S TO0=$$TELB^W3HZMST(WEBORD)
+ ..I TO0=""!($E(TO0,1,2)'="05") S TO0=$$PELE^W3HZMST(WEBORD)
+ ..S TO0=$TR(TO0,"-","")
+ .
+ .S TO0=$$TELB^W4HZMST(HZ)
+ .I $E(TO0,1,2)'="05",$E($$PELE^W4HZMST(HZ),1,2)="05"!(TO0=NMBKSK) D
+ ..N MAIL2SMS S MAIL2SMS=""
+ ..S TO0=$$PELE^W4HZMST(HZ)
+ .S TO0=$TR(TO0,"-","")
+ ;
+ I TO0=NMBKSK!(TO0=$$TELB^W4L(NMBKSK))!(TO0=$$PELE^W4L(NMBKSK))!(TO0="") Q
+ ;
+ S TXT=$G(@$$^W4PRM@("SMSCONT"))
+ I $$TAKEAWAY^W4HZMST(HZ) S TXT=$G(@$$^W4PRM@("SMSTAW"))
+ S TXT=$$SPA^%L1FRM(TXT)
+ Q:'$L(TXT)
+ ;
+ I $$PAPJ^W4PRM D
+ .N NM S NM=$$NAME^W4HZMST(HZ)
+ .S TXT=$$TVTXT^%W1DICT(TXT,NM_"<>"_HZ)
+ ;
+ I $G(PRM)="" D
+ .S PRM=$$NAME^W4HZMST(HZ)
+ ;
+ D SNDSMS(TO0,TXT,$G(PRM),$G(HD),$G(NOBR))
+ Q
+ ;
+ ;
+SNDSMS(TO0,TXT,PRM,HD,NOBR) ;
+ ;; -- TO0 - TELEPHOME FOR SMS
+ N (JB,%ARG,TO0,TXT,PRM,HD,NOBR)
+ Q:$G(TO0)=""
+ S HD=$G(HD),PRM=$G(PRM)
+ S TO=$G(@$$^W4PRM@("SMSMAIL")) Q:TO=""
+ S:$E(TO)'="@" TO="@"_TO 
+ S TO=TO0_TO
+ D 
+ .I '$G(NOBR) S TXT=$$RPL^%L1FRM(TXT,"_",$C(10)) Q
+ .S TXT=$$RPL^%L1FRM(TXT,"_","") Q
+ ;
+ D CHPRM^%W1DICT
+ ;
+ D ^%L1TS
+ D
+ .I TXT["<E>" D  Q
+ ..N TX,TX1 S TX="" S TX1=$P(TXT,"<E>",3)
+ ..S TX=$$HB(TX1) ;;$TR($$INVH^%L1FRM(TX1),TS0,TS1)
+ ..S TX=TX_$P(TXT,"<E>",2)
+ ..S TX1=$P(TXT,"<E>",1)
+ ..I $L(TX1) S TX=TX_$$HB(TX1) ;;$TR($$INVH^%L1FRM(TX1),TS0,TS1)
+ ..S TXT=TX
+ .
+ .S TXT=$$HB(TXT) ;;$TR($$INVH^%L1FRM(TXT),TS0,TS1)
+ ;
+ S RES=$$^W4MAIL(TXT,HD,TO)
+ Q
+ ;
+ ;
+SMSTIME(JB,HZ,PRM,HD,NOBR,DLY) ;
+ N START S START=$P($H,",",2)\60+DLY
+ I START>(24*60) S START=START-(24*60)
+ S PRM=$G(PRM)
+ S HD=$G(HD)
+ S NOBR=$G(NOBR)
+ S DLY=$G(DLY)
+CYC ; 
+ N MIN S MIN=$P($H,",",2)\60
+ I MIN'<START D MAIL2SMS(JB,HZ,PRM,HD,NOBR) Q
+ H 10 G CYC
+ ;
+ ; 
+HB(TXT) ; 
+ ;;Q $$INVH^%L1FRM(TXT)
+ Q $TR($$INVH^%L1FRM(TXT),TS0,TS1)
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

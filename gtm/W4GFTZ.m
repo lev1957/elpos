@@ -1,0 +1,124 @@
+W4GFTZ ; [ 16.12.26 02:43 ] [ 25.06.26 07:11 ] [ 27.01.26 10:46 ] 
+ N (JB,%ARG,%REM)
+ S DZ=$$^W4DZ
+ S HZW=$$^%W1SsID("W4GFTZ")
+ ;
+ S MLK(51)="A1"
+ S MLK(52)="A2"
+ S MLK(53)="A3"
+ ;
+ K @$$^W3TMPORD@(HZW)
+ N NZ S NZ=$G(@$$^W4GL("Z"))+1
+ I $G(@$$^W4GL("W4GFTZ")@(DZ,NZ)) Q
+ ; 
+ S TMPORD=$$^W3TMPORD_"("_HZW_")"
+ N TSH,SUM S (TSH,SUM)=0
+ ;
+ S N="" F  S N=$O(@$$^W4REF@(DZ,N)) Q:N=""  D
+ .S A=$G(^(N))
+ .I A[",^" K @$$^W3TMPORD@(HZW)
+ .I $$HZM^W4MSD(N) Q
+ .S N1="" F  S N1=$O(@$$^W4ORD@(N,"CB","V",N1)) Q:N1=""  I N1 D
+ ..S ST=$G(^(N1)) Q:ST=""
+ ..Q:'$$GIFT^W4VT(ST)
+ ..S VT=$$VT^W4VT(ST)
+ ..S MH=$P(ST,"*",7)*.2
+ ..S QN=-1
+ ..S SUM=QN*MH,TSH=TSH+SUM
+ ..D CRCD(VT,QN,N,MH)
+ .
+ .S HZMS=$$^W4NEWHZ(HZW,-1,1)
+ .
+ .S @$$^W4ORD@(HZMS,"ASR")=TSH
+ .D ASR^W4TSAUTO(HZMS)
+ ;
+ S @$$^W4GL("W4GFTZ")@(DZ,NZ)=$H
+END K @$$^W3TMPORD@(HZW)
+ Q
+ ;
+ ;
+CRCD(VT,QN,HZMKR,MH) ;
+ N (JB,VT,QN,HZMKR,MH)
+ ;
+ I '$D(@TMPORD) D
+ .S $P(HD,"~",1)=MLK(VT)
+ .S $P(HD,"~",3)="aegx"
+ .S $P(HD,"~",15)=1
+ .S $P(HD,"~",9)="0!"
+ .S $P(HD,"~",31)="xir"
+ .S $P(HD,"~",4)=$ZD($H,"DD.MM.YY  24:60")
+ .S $P(HD,"~",5)=$ZD($H,"DD.MM.YY")
+ .S $P(HD,"~",6)=$ZD($H,"24:60")
+ .S $P(HD,"~",27)="" ; ***
+ .S $P(HD,"~",18)=$G(@$$^W4PRM@("WEB","MKBL"))
+ .S $P(HD,"~",21)=4
+ .S $P(HD,"~",51)=60
+ .S $P(HD,"~",80)=1
+ .S @TMPORD=HD
+ ;
+ S CD=$$MVT(VT)
+ ;
+ S NM=$$SHEM^W4P(VT)
+ S ST="0~"_CD_"~"_NM_"~"_MH_"~"_QN
+ S CMST="" I $G(HZMKR) S CMST="FROM "_HZMKR
+ S $P(ST,"~",7)=CMST
+ S SH=$O(@TMPORD@(99999),-1)+1
+ S @TMPORD@(SH)=ST
+ Q
+ ;
+ ;
+MVT(VT) ; 
+ Q VT 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+
+
+
+
+
+
+

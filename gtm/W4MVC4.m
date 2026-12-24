@@ -1,0 +1,55 @@
+W4MVC4 ; [ 17.06.26 10:56 ] [ 24.07.24 14:34 ] [ 11.04.24 05:24 ] 
+GET ;
+ N GL,TMP D GL,TMP K @TMP
+ N N,A S N="",I=0
+ M @TMP=@GL
+ Q
+ ;
+GETMAX(PRT) ;
+ N MAX S MAX=$P($G(@$$^W4GL("W4MVC4")@(PRT)),"\",1)
+ Q MAX
+ ;
+GETMEDAT(PRT) ;
+ N MEDAT S MEDAT=$P($G(@$$^W4GL("W4MVC4")@(PRT)),"\",2)
+ Q MEDAT
+ ;
+GETADDAT(PRT) ;
+ N ADDAT S ADDAT=$P($G(@$$^W4GL("W4MVC4")@(PRT)),"\",3)
+ Q ADDAT
+ ;
+ ;
+SAVE(PRM)
+ N CD,MAX,MEDAT,ADDAT
+ S CD=$P(PRM,";") Q:CD=""
+ S MAX=$P(PRM,";",3)
+ S MEDAT=$P(PRM,";",4)
+ S ADDAT=$P(PRM,";",5)
+ S @$$^W4GL("W4MVC4")@(CD)=MAX_"\"_MEDAT_"\"_ADDAT
+ Q
+ ;
+ ;
+GL S GL=$$^W4GL("W4MVC4")
+ Q
+TMP S TMP=$$^W4MAIN("TMPMVC")
+ Q
+ ;
+VLD(PRM) ;
+ D PRS^%L1FRM(PRM,"PRT;PRT1;QNMAX;MEDAT;ADDAT",";")
+ I QNMAX'>0 Q "QNNOTVALID;name"_MVC_"dop2"
+ ;;S ^AA("W4MVC4-VLD","MEDAT")=MEDAT
+ ;;S ^AA("W4MVC4-VLD","ADDAT")=ADDAT
+ I $$^%L1DC(MEDAT,3)>$$^%L1DC(ADDAT,3) Q "RANGENOTVALID;name"_MVC_"dop5IDdd"
+ Q 1
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

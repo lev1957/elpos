@@ -1,0 +1,136 @@
+%W1PC(%REPN) ;                                [ 12.06.09 09:41 ] [ 11.06.09 21:12 ] [ 10.06.09 16:40 ]
+ ;INPUT :%REPN - REPORT CODE
+ ;       %REPN(... - REPORT PARAMETERS
+ ;
+ ;       %L1PC("SHEIL") - PROG FOR SHEILTA
+ ;       %L1PC("SHEIL1") - DOP. ZAPROSY
+ ;
+ ;       ^rep(%REPN,"MIUN","PROG") - PROGR. VMESTO PROC. MIUN ( -> ^TREPK(%L3MYDVN))
+ ;       ^rep(%REPN,"SIX") - GORIZ. COMM. FOR SIKUMIM
+ ;
+ ; I $D(^rep(%REPN,0,A,"OUT")),$D(^rep(%REPN,0,A,"M2")) X ^("M2") S OUTFL=@^rep(%REPN,0,A,"OUT") D SAVFL Q
+ ; I $D(^rep(%REPN,0,A,"OUT")),$D(^rep(%REPN,0,A,"FILE")) D  Q
+ ; .N FILE S FILE=^rep(%REPN,0,A,"FILE") S OUTFL=$G(@FILE@(INFL)) D SAVFL
+ ;-------------------------------------------------------------------
+BG ;
+ K (%REPN,%L1PC,MAS,JB,%ARG,%REM)
+ I %REPN["m" S %REPN=$P(%REPN,"m")
+ Q
+ ;
+ISQUERY(STAM) ;
+ I '$D(%REPN) S %REPN=$G(@$$^%W1GLPRM("REPN"))
+ D GLREP
+ I $D(@GLREP@("QUERY")),$O(@GLREP@("QUERY",$O(@GLREP@("QUERY",""))))'="" Q 1
+ Q 0
+ ;
+QUERYMN ;
+ N GLREP D GLREP
+ K MN N N,I S I=0
+ S I=I+1,MN(I)=$$^%W1DICT("BACK")
+ S MA(I)=$$GET^%W1PRM("REPBACK")
+ S N="" F  S N=$O(@GLREP@("QUERY",N)) Q:N=""  D
+ .S I=I+1,MN(I)=N
+ .S MA(I)="w1query.jsp?JB="_JB_"&QUERY="_$$CLWEB^%L1FRM(N)_"&FIRST=1"
+ ;
+ D WMN^%W1WEBMN(.MN,.MA,"",1)
+ Q
+ ;
+SETPRMQ(QUERY) ;
+ M %REPN=@$$^%W1GLPRM@("REPN")
+ D GLREP
+ N I F I="MIUN","SIK0","CT","FLD0" D
+ .S @GLREP@(I)=$G(@GLREP@("QUERY",QUERY,I))
+ Q
+ ;
+V0 ;
+ D ^%W1PCIN
+ D SHEIL ; ----- VISV. SHEIL.
+ D SAVE^%W1PCIN(JB)
+ Q
+ ;
+ ;
+Z(STAM) N (%ARG,JB,%REM)
+ D GLREP
+ I $D(%L1PC("SHEIL")) G S0
+ ;
+S D SHEIL1^%W1PCS K %L1GET ; ---- VERXN. SHEILTA
+ ;
+S0 S MM=0,ER=0
+ F I=1:1:MAXMIUN I $G(MIUN(I))>MM,$G(MIUN(I))<MAXMIUN S MM=+$G(MIUN(I))
+ ;
+S1 F I=1:1:MAXMIUN I +$G(MIUN(I))=0 S MM=MM+1,MIUN(I)=MM G S1
+ ;
+ F IJK=1:1:MAXMIUN I MIUN(IJK)>MAXMIUN S ER="-1;SORTTOOBIG" Q
+ I ER<0 Q ER
+ ;
+ F I=1:1:MAXMIUN F J=I+1:1:MAXMIUN I +MIUN(I),+MIUN(I)=+MIUN(J) S ER="-3;DOUBLESORT" Q
+ I ER<0 Q ER
+ ;
+S3 D SHEIL31^%W1PCS
+ ;
+S31 S SIKUM=""
+S2 ;
+ F IJK=MAXMIUN+1:1:$L(%L1PC("FLD"),"*") D
+ .S COD=$P(%L1PC("FLD"),"*",IJK) K @("ME"_COD),@("AD"_COD)
+ ;
+ S %SRKM=0 G:SIKUM M1
+ ; ---------- HITUHIM NOSAFIM --------
+ S %L1GET="" D SHEIL2 K %L1GET D SHEIL2
+ ;
+M1 ;
+  S J=0 F I=1:1:MAXMIUN D
+  .S J=J+1
+M2 .I $P($G(@GLREP@("FLD0")),"*",J)="-" S J=J+1 G M2
+ .N K F K="MIUN","SIK0","CT" D
+ ..S:$P($G(@GLREP@(K)),"*",J)'=$S(K="SIK0":SIK(I),1:@K@(I)) FLMODIF=FLMODIF+1
+ ..S $P(@GLREP@(K),"*",J)=$S(K="SIK0":SIK(I),1:@K@(I))
+ ;
+ZU K %L1PC("L1PCPRM")
+ I $$^%L1MRK=1000,$$ADSL^%L1PORT D ^%W1PCSND G:'$G(%L1PCOK) BG I %L1PCOK=1 S %L1PC("L1PCPRM")=""
+ ;
+ S %GETIN=0
+ ;
+ I '$D(%L1PC("L1PCPRM")) D ^%W1PCP
+ ;
+ S KOTNUM=1
+ I '$D(@$$^W4MAIN("TREPK")) Q "-3;NODATA"
+ ;
+ALDSP S %L1PC("FILE")=$$^W4MAIN("TREPK")
+ D ^%W1PC1
+END K @$$^W4MAIN("TREP"),@$$^W4MAIN("TREPK"),@$$^W4MAIN("TREPK0")
+ Q 1
+ ;
+KAV S %STRING=""
+ F JJ=1:1:3 S %STRING=%STRING_"-----------------------------------*"
+ D SAVST S PRSUM=1
+ Q
+ ;
+SHEIL D SHEIL^%W1PCS
+ Q
+ ;
+LPT ;
+  S %EROP=0 I $$^%L1DISP(USTR) Q
+  S %DEV="USTR" D ^%L1LPT
+  Q
+ ;
+SHEIL2 D SHEIL2^%W1PCS ;
+ Q
+SHEIL3 D SHEIL3^%W1PCS
+ Q
+ ;
+SAVST S MONE=$O(@$$^W4MAIN("TREPK")@(999999),-1)+1
+ S @$$^W4MAIN("TREPK")@(MONE)=%STRING
+ S @$$^W4MAIN("TREPK")=MONE
+ Q
+GLREP ;
+ S GLREP=$$^%W1GLREP
+ Q
+INIT ;
+ K @$$^%W1GLPRM
+ K @$$^W4MAIN("TREP")
+ K @$$^W4MAIN("TREPK")
+ K %L1PC
+ K MAXMIUN
+ K COLG,COLGM,SIK,CT,MIUN,QUERY
+ K GLOB1,GLOB2
+ Q

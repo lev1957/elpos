@@ -1,0 +1,357 @@
+W3SORD(RESTID) ; [ 10.11.15 14:48 ] [ 29.04.15 09:49 ] [ 10.02.15 18:46 ]
+ N (%ARG,%REM,M,RESTID)
+ D ^%L1TS
+ ;
+ S GLMENU="^[$$^W3MAIN]TMPMENU($J)"
+ D GETMENU(RESTID)
+ I $D(@GLMENU)<10 Q
+ ;
+ D GL^W3SOCON
+ K @GL
+ D GETORDS^W3SOFUNC(RESTID)
+ ;
+ S GLTMP="^[$$^W3MAIN]TMPSORD($J)"
+ S GLHD="^[$$^W3MAIN]TMPSOHD($J)"
+ I $G(SOER) G END  ; D SENDOK(RESTID,9999999,"","ERROR "_SOER) G END
+ ;
+ S GL0=GL,PTR=" ",IDORD="",I=0
+ ;
+ K @GLTMP,@GLHD,PTRID
+ ;
+ S URORD="",ENDORD=0
+ F  S GL0=$Q(@GL0) Q:GL0=""  Q:$P($P(GL0,","),"(",2)'=$J  D  Q:ENDORD
+ .S UR=$L(GL0,",")
+ .I URORD,UR'>URORD S IDORD=""
+ .F U=UR+1:1:11 K PTRID(U)
+ .S GL00=$P(GL0,",",1,$L(GL0,",")-1)_")"
+ .S PTR=$P($G(@GL00),",") S:PTR="" PTR=" "
+ .S A=$G(@GL0)
+ .I A["=" S PTRID(UR)=$P(A,"=")
+ .
+ .I UR=3 S IDORD="" D GETHDORD(A) I IDORD S URORD=3 D KILL
+ .I 'IDORD,UR=5 D GETHDORD(A) S URORD=5 D KILL
+ .I UR>5,'IDORD D KILL Q
+ .
+ .I IDORD,UR=(URORD+1)!(UR=(URORD+2))!(UR=(URORD+3)),'$$ITEM(A) D GETRKV(IDORD,A,UR) S PTR=$P(A,",")
+ .
+ .I UR=(URORD+2)!(UR=(URORD+5))!(UR=(URORD+8)),$$ITEM(A) D  Q
+ ..N MAIN S MAIN=0 I UR=(URORD+2) S MAIN=1 K MAINQN
+ ..I A["=" S A=$P(A,"=",2,200)
+ ..S CD=$$GET(A,"itemId") Q:CD=""
+ ..S CDR=$S($G(@GLMENU@(CD,"EXT")):^("EXT"),1:"0-"_CD)
+ ..S NAME=$TR($G(@GLMENU@(CD)),"()","")
+ ..S NAME=$TR(NAME,"\~*","/-X")
+ ..S PRC=$$GET(A,"price")
+ ..S CMNT=$$GET(A,"comment")
+ ..S QN=$$GET(A,"count") I 'QN S QN=$S(MAIN:1,$G(MAINQN):MAINQN,1:1)
+ ..I MAIN S MAINQN=QN
+ ..S ST=$S(MAIN:"0",1:1)_"~"_CDR_"~"_NAME_"~"_$J(PRC*.01,2,2)_"~"_QN
+ ..S $P(ST,"~",7)=CMNT
+ ..;;W "GL0:",GL0_" = "_$G(@GL0),!
+ ..;;W "I="_I_"  ST="_ST,!!
+ ..I IDORD S I=I+1,@GLTMP@(IDORD,I)=ST
+ .
+ D ZAP
+ ;
+ I $D(@GL@(1,1,1))>9 D
+ .N GLA S GLA="^[$$^W3MAIN]W3SOA(+$H,"
+ .N COUNT S COUNT=$O(^[$$^W3MAIN]W3SOA(+$H,99999),-1)+1
+ .S GLA=GLA_COUNT_")"
+ .M @GLA=@GL
+ .S @GLA=$H
+ .M ^[$$^W3MAIN]W3SOM(RESTID,+$H,COUNT)=@GLMENU
+ ;
+END K @GL,@GLTMP,@GLMENU,@GLHD ; *** 11/09
+ Q
+ ;
+ ;
+GETRKV(PTR,A,UR) ;
+ N T S T=""
+ I A["=" S T=$$CLRQ($P(A,"=")),A=$P(A,"=",2,40)
+ I T="",$G(PTRID(UR))'="" S T=$$CLRQ(PTRID(UR))
+ S A=$$CLRZPT(A)
+ N J F J=1:1:$L(A,",") D
+ .S COUPLE=$P(A,",",J) Q:COUPLE=""  Q:COUPLE'[":"
+ .S IND=$P(COUPLE,":") Q:IND=""
+ .S IND=$$CLRQ(IND)
+ .S PTR=$$CLRQ(PTR)
+ .S:PTR="" PTR=" " Q:IND=""
+ .S CONT=$P(COUPLE,":",2)
+ .S CONT=$$FUNC^%UCASE(CONT)
+ .S CONT=$$CLRQ(CONT)
+ .I T'="" S IND=T_"="_IND
+ .I $D(@GLHD@(PTR,IND)) D
+ ..N J1 F J1=1:1 Q:'$D(@GLHD@(PTR,$P(IND,"-")_"-"_J1))
+ ..S IND=$P(IND,"-")_"-"_J1
+ .S @GLHD@(PTR,IND)=CONT
+ Q
+ ;
+GET(A,RKV) ;
+ N COUPLE,IND,CONT,OK,BG S OK=0
+ S A=$$CLRZPT(A)
+ N J,J1 F J=1:1:$L(A,",") D  Q:OK
+ .S COUPLE=$P(A,",",J) Q:COUPLE=""  Q:COUPLE'[":"
+ .S IND=$P(COUPLE,":") Q:IND=""
+ .S BG=$F(A,IND)
+ .S IND=$$CLRQ(IND)
+ .Q:IND=""
+ .I IND=RKV S OK=1 S CONT=$P(COUPLE,":",2)
+ .E  I $P(IND,"=",2)=RKV S OK=1 S CONT=$P(COUPLE,":",2)
+ I OK Q $$CLRQ($$FUNC^%UCASE(CONT))
+ Q ""
+ ;
+ITEM(A) ;
+ I $TR($P($P(A,","),":"),"""","")["itemId" Q 1
+ Q 0
+ ;
+CLRQ(TXT) ;
+ S:$E(TXT)="""" TXT=$TR(TXT,"""","")
+ I TXT[$C(215) S TXT=$$W2L(TXT)
+ S TXT=$TR(TXT,"\~*","/-X")
+ Q TXT
+ ;
+W2L(TXT) ;
+ N OU S OU=""
+ N J S J=0
+W2LC ;
+ S J=J+1 I J>$L(TXT) G W2LCE
+ I $A(TXT,J)=215 D  G W2LC
+ .N SMB S SMB=$A(TXT,J+1)
+ .D
+ ..I SMB>186 S SMB=SMB-155 Q
+ ..I SMB=153 S SMB=105 Q  ;39 Q
+ ..I SMB>79 S SMB=SMB-48
+ .S OU=OU_$C(SMB) S J=J+1
+ ;
+ S OU=OU_$E(TXT,J) G W2LC
+W2LCE
+ S OU=$$RPL^%L1FRM(OU,$C(194,128,153),"i")
+ Q $$^%W1H2U(OU)
+ ;
+ ;
+ZAP ;
+ N ORD,I,JB
+ S ORD="" F  S ORD=$O(@GLHD@(ORD)) Q:ORD=""  D
+ .S JB=$$^%W1SsID("TMPSO")
+ .K ^[$$^W3MAIN]TMPORD(JB) S I=0
+ .N N S N="" F  S N=$O(@GLTMP@(ORD,N)) Q:N=""  D
+ ..S I=I+1 M ^[$$^W3MAIN]TMPORD(JB,I)=@GLTMP@(ORD,N)
+ .K @GLTMP@(ORD)
+ .D ZAPHD(ORD) K @GLHD@(ORD)
+ .;;W "ORD:"_ORD_" OK="_OK,!
+ Q
+ ;
+ZAPHD(ORD) ;
+ N (JB,%ARG,ORD,GLHD,OK,RESTID) S OK=0
+ S REST=$G(@GLHD@(ORD,"id-rest")) Q:REST=""
+ S REST=$$FUNC^%LCASE(REST)
+ ;
+ Q:REST'=RESTID
+ S MSD=$G(^[$$^W3MAIN]W3SOR2M(REST)) Q:MSD=""
+ S ^[$$^W3MAIN]TMPORD(JB,"MSD")=MSD
+ S CITY=$G(@GLHD@(ORD,"address=city"))
+ S DLVMETHOD=$G(@GLHD@(ORD,"delivery=type"))
+ S NAME=$G(@GLHD@(ORD,"contact=lastName"))_" "_$G(@GLHD@(ORD,"contact=firstName"))
+ S PHONE01=$G(@GLHD@(ORD,"contact=phone"))
+ S PHONE01=$$RPL^%L1FRM(PHONE01,"+972",0)
+ S PHONE02=""
+ S CODE=$S(PHONE01:PHONE01,1:1111111)
+ D PUT^%W1PRM("CODE",CODE)
+ S ZMANK=$ZD($H,"DD.MM.YY  24:60")
+ S ASM=ORD
+ ;
+ S DMSH=$G(@GLHD@(ORD,"delivery=charge"))*.01
+ S HNH=-$G(@GLHD@(ORD,"charges=amount"))*.01
+ S AHUZ="" ;;-$G(@GLHD@(ORD,"charges=amountRule"))*.01
+ S TOTIME=$G(@GLHD@(ORD,"delivery=time"))
+ I TOTIME?10N.N S TOTIME=$$SPA^%L1FRM($$EPOH2T^%L1DC(TOTIME))
+ S TIMERCV=$G(@GLHD@(ORD,"log=timestamp"))
+ I TIMERCV?10N.N S TIMERCV=$$SPA^%L1FRM($$EPOH2T^%L1DC(TIMERCV))
+ ;
+ D
+ .S DAT=$ZD($H,"DD.MM.YY"),SHAA=""
+ .I TOTIME?.E2N1"/"2N1"/"4N1" "2N1":"2N.E D  Q
+ ..S DAT=$P(TOTIME," ")
+ ..S DAT=$E(DAT,1,2)_"."_$E(DAT,4,5)_"."_$E(DAT,9,10)
+ ..S SHAA=$P($P(TOTIME," ",2),":",1,2)
+ .I TOTIME?.E2N1":"2N.E D
+ ..S DAT=$ZD($H,"DD.MM.YY")
+ ..S SHAA=$P(TOTIME,":",1,2)
+ ..I TIMERCV?.E1N1":"2N.E S SHAA=SHAA_":-"_TIMERCV
+ ;
+ I DAT=$ZD($H,"DD.MM.YY"),SHAA*3600+($P(SHAA,":",2)*60)-$P($H,",",2)<1800,DLVMETHOD'="TAKEOUT" D
+ .S SHAA=$$TM^W3TIME($H,CITY)_":!"_SHAA
+ ;
+ N SHAA0 S SHAA0=$S(SHAA["-":$P(SHAA,"-",2),1:SHAA)
+ I DAT=$ZD($H,"DD.MM.YY"),$H>82000,SHAA0<3 S DAT=$ZD($H+1,"DD.MM.YY")
+ ;
+ S TOPAY=0
+ S TOPAY=$G(@GLHD@(ORD,"id-price"))
+ ;
+ I TOPAY D
+ .D PUT^W3HZMST(JB,"TSHL",$G(TOPAY))
+ ;
+ D PUT^W3HZMST(JB,"NAME",NAME)
+ D PUT^W3HZMST(JB,"NMB",CODE)
+ D PUT^W3HZMST(JB,"CODE",CODE)
+ D PUT^W3HZMST(JB,"PELE",PHONE01)
+ D PUT^W3HZMST(JB,"DAT",DAT)
+ D PUT^W3HZMST(JB,"SHAA",SHAA)
+ D PUT^W3HZMST(JB,"DATCB",ZMANK)
+ D PUT^W3HZMST(JB,"HZMLAK",ASM)
+ D PUT^W3HZMST(JB,"MKR","15") ; SOI
+ D PUT^W3HZMST(JB,"DMSH",$G(DMSH))
+ D PUT^W3HZMST(JB,"HNH",$G(HNH))
+ D PUT^W3HZMST(JB,"AHUZ",$G(AHUZ))
+ ;
+ S HOME=$G(@GLHD@(ORD,"address=number"))
+ S STREET=$G(@GLHD@(ORD,"address=street"))
+ I DLVMETHOD="TAKEOUT" S STREET="TAKEAWAY"
+ S COMMENT=$G(@GLHD@(ORD,"address=comment"))
+ S CMHD=$G(@GLHD@(ORD,"id-comment"))
+ S FLAT=$G(@GLHD@(ORD,"address=apt"))
+ S COMP=""
+ S ENTRANCE=$G(@GLHD@(ORD,"address=entrance"))
+ S FLOOR=$G(@GLHD@(ORD,"address=floor"))
+ ;
+ D PUT^W3HZMST(JB,"CITY",CITY)
+ D PUT^W3HZMST(JB,"STREET",STREET)
+ D PUT^W3HZMST(JB,"COMMENT",COMMENT)
+ D PUT^W3HZMST(JB,"HOME",HOME)
+ D PUT^W3HZMST(JB,"FLAT",FLAT)
+ D PUT^W3HZMST(JB,"FLOOR",FLOOR)
+ D PUT^W3HZMST(JB,"ENTRANCE",ENTRANCE)
+ D PUT^W3HZMST(JB,"COMP",COMP)
+ D PUT^W3HZMST(JB,"CMHD",ASM_":SO "_CMHD)
+ ;
+ S CASH=0
+ S PYTYPE(0)=$G(@GLHD@(ORD,"payments=type"))
+ S AMOUNT(0)=$G(@GLHD@(ORD,"payments=amount"))*.01
+ I PYTYPE(0)="CASH",AMOUNT(0) S CASH=1
+ S CARD(CASH)=$G(@GLHD@(ORD,"card=number"))
+ I CASH,CARD(CASH) S PYTYPE(CASH)="CREDIT"
+ S CVV(CASH)=$G(@GLHD@(ORD,"card=csc"))
+ S MM(CASH)=$G(@GLHD@(ORD,"card=expireMonth"))
+ S YY(CASH)=$G(@GLHD@(ORD,"card=expireYear"))
+ S TZ(CASH)=$G(@GLHD@(ORD,"card=holderId"))
+ ;
+ S EJ=0,CLRX=0
+ ;
+ I PYTYPE(0)["CELLARIX",AMOUNT(0) S CLRX=1
+ ;
+ F J=1:1:10 D  Q:EJ
+ .S PYTYPE(J+CASH)=$G(@GLHD@(ORD,"payments=type-"_J))
+ .I PYTYPE(J+CASH)="CASH" S CASH=1
+ .I $G(PYTYPE(J+CASH))="" D  S EJ=1 K PYTYPE(J+CASH) Q
+ ..S AMOUNT(J)=$G(@GLHD@(ORD,"payments=amount-"_J))*.01
+ .S CARD(J+CASH)=$G(@GLHD@(ORD,"card=number-"_J))
+ .S CVV(J+CASH)=$G(@GLHD@(ORD,"card=csc-"_J))
+ .S AMOUNT(J)=$G(@GLHD@(ORD,"payments=amount-"_J))*.01
+ .S MM(J+CASH)=$G(@GLHD@(ORD,"card=expireMonth-"_J))
+ .S YY(J+CASH)=$G(@GLHD@(ORD,"card=expireYear-"_J))
+ .S TZ(J+CASH)=$G(@GLHD@(ORD,"card=holderId-"_J))
+ ;
+ S CI=0,CREDCARD="",CREDSUM="",CREDMMYY="",CREDTZ="",CREDCVV=""
+ F J=0:1 Q:'$D(PYTYPE(J))  D
+ .I PYTYPE(J)="CREDIT"!(PYTYPE(J)["IL.CO.BITSOFGOLD") D
+ ..S CI=CI+1
+ ..S CREDCARD=CREDCARD_$$^W3ENCR(JB_";"_$G(CARD(J)))_"^"
+ ..S CREDSUM=CREDSUM_$G(AMOUNT(J))_";"
+ ..S CREDMMYY=CREDMMYY_$TR($J($G(MM(J)),2)," ",0)_$E($G(YY(J)),3,4)_";"
+ ..S CREDTZ=CREDTZ_$$^W3ENCR(JB_";"_$G(TZ(J)))_"^"
+ ..S CREDCVV=CREDCVV_$G(CVV(J))_";"
+ ;
+ I CREDSUM D
+ .D PUT^W3HZMST(JB,"CREDCARD",$E(CREDCARD,1,$L(CREDCARD)-1))
+ .D PUT^W3HZMST(JB,"CREDSUM",$E(CREDSUM,1,$L(CREDSUM)-1))
+ .D PUT^W3HZMST(JB,"CREDMMYY",$E(CREDMMYY,1,$L(CREDMMYY)-1))
+ .D PUT^W3HZMST(JB,"CREDTZ",$E(CREDTZ,1,$L(CREDTZ)-1))
+ .D PUT^W3HZMST(JB,"CREDCVV2",$E(CREDCVV,1,$L(CREDCVV)-1))
+ ;
+ N CODTS S CODTS=$S(CASH:1,CLRX:11,1:3)
+ D PUT^W3HZMST(JB,"CODTS",CODTS)
+ ;
+ ;
+ I $D(^[$$^W3MAIN]W3SO(RESTID,ORD)) K ^[$$^W3MAIN]TMPORD(JB) D  G EZ
+ .D SENDOK(RESTID,ORD,"","DOUBLE ORDER")
+ ;
+ D NEWHZ
+ S ^[$$^W3MAIN]W3SO(RESTID,ORD)=$H
+ I $G(OK)=1 D SENDOK(RESTID,ORD,"accepted","")
+ I $G(OK)'=1 D SENDOK(RESTID,ORD,"",OK)
+EZ Q
+ ;
+SENDOK(RESTID,ORD,STAT,CMNT) ;
+ D CHORDSTA^W3SOFUNC(RESTID,ORD,"accepted",$G(CMNT))
+ Q
+ ;
+NEWHZ ;
+ D TERM^W3ORDVW ; -- OK=1
+ K ^[$$^W3MAIN]TMPORD(JB)
+ Q
+ ;
+CLRZPT(A) ;
+ N J,QU
+ S A=$$CLRKV(A)
+ S J=0,QU=0
+CLRZPTC
+ S J=J+1 I J>$L(A) G CLRZPTE
+ I $E(A,J)="""" S QU='QU G CLRZPTC
+ I $E(A,J)=",",QU S $E(A,J)=" " G CLRZPTC
+ I $E(A,J)=":",QU S $E(A,J)="-" G CLRZPTC
+ G CLRZPTC
+CLRZPTE Q A
+ ;
+CLRKV(A) ;
+ N J
+ F J=1:1:$L(A) D
+ .I $E(A,J)="""",$E(A,J-1)="\" S $E(A,J-1)="'" S $E(A,J)="'"
+ Q A
+ ;
+TOMENU ;
+ N LASTIND S (LASTD,LASTIND)=""
+LAST S LASTD=$O(^[$$^W3MAIN]W3SOM(RESTID,LASTD),-1) Q:LASTD=""
+ S LASTIND=$O(^[$$^W3MAIN]W3SOM(RESTID,LASTD,LASTIND),-1) Q:LASTIND=""
+ I $D(^[$$^W3MAIN]W3SOM(RESTID,LASTD,LASTIND))<10 G LAST
+ M @GLMENU=^[$$^W3MAIN]W3SOM(RESTID,LASTD,LASTIND)
+ I $D(@GLMENU)>9,LASTD<$H D
+ .M ^[$$^W3MAIN]W3SOM(RESTID,+$H,1)=@GLMENU
+ Q
+ ;
+GETHDORD(A) ;
+ I A["=" S A=$P(A,"=",2,200)
+ S IDORD=$$GET(A,"id") Q:IDORD=""
+ S @GLHD@(IDORD,"id-comment")=$$GET(A,"comment")
+ S @GLHD@(IDORD,"id-status")=$$GET(A,"status")
+ S @GLHD@(IDORD,"id-price")=$$GET(A,"price")
+ S @GLHD@(IDORD,"id-rest")=$$GET(A,"restaurantId")
+ Q
+ ;
+KILL ;
+ Q
+ K @GLTMP,@GLHD
+ Q
+ ;
+GETMENU(RESTID) ;
+ S GLMENU="^[$$^W3MAIN]TMPMENU($J)"
+ K @GLMENU
+ ;
+ S ^W3SOMSH(RESTID)=$G(^W3SOMSH(RESTID))+1
+ ;;I ^W3SOMSH(RESTID)#100 D TOMENU
+ ;
+ I $D(^[$$^W3MAIN]W3SOM(RESTID,+$H))>9,^W3SOMSH(RESTID)#10 D
+ .N COUNT
+ .S COUNT=$O(^[$$^W3MAIN]W3SOM(RESTID,+$H,999999),-1) Q:'COUNT
+ .K @GLMENU
+ .M @GLMENU=^[$$^W3MAIN]W3SOM(RESTID,+$H,COUNT)
+ ;
+ N OK,I S I=0
+ N N S N="" F  S N=$O(@GLMENU@(N)) Q:N=""  D
+ .I $G(^(N))?.P S I=I+1
+ I I>3 K @GLMENU
+ ;
+ I '(^W3SOMSH(RESTID)#40)!($D(@GLMENU)<10)!'$D(^[$$^W3MAIN]W3SOM(RESTID,+$H)) D
+ .D ^W3SOMENU(RESTID)
+ ;
+ I $D(@GLMENU)<10 D TOMENU
+ Q

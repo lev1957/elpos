@@ -1,0 +1,27 @@
+%W1PCSR(PRINT,TXT,SM) ; [ 27.04.14 09:36 ] [
+S1 ;
+ Q:$G(PRINT)<3
+ S %MDP("B")=$G(%MDP("B"))
+ S %MDP("N")=$G(%MDP("N"))
+ I '$G(%MDP("GWPC")) S %MDP("GWPC")=40
+ S TXT=$$RPL^%L1FRM(TXT,"<B>",%MDP("B"))
+ S TXT=$$RPL^%L1FRM(TXT,"<N>",%MDP("N"))
+ ;
+ S TXT=$$CLST^%L1FRM(TXT,%MDP("B"),%MDP("N"))
+ ;
+ I $$L^%L1FRM($$SPA^%L1FRM(TXT),%MDP("B"),%MDP("N"))>40,%MDP("GWPC")'>40 D
+ .S TXT=$$RPL^%L1FRM($$SPA^%L1FRM(TXT),%MDP("B"),"")
+ ;
+S11 Q:$G(PRINT)<3
+ S SM=+$G(SM)
+ L +@$$^W4PC@(PRINT):1
+ N PCN,ST S PCN=$ZP(@$$^W4PC@(PRINT,999999))+1
+ I '$D(TS0)!'$D(TSS) D ^%L1TS
+ S ST=%MDP("N")_$J("",SM)_$TR(TXT,TS0,TSS)
+ S ST=$$RPL^%L1FRM(ST,$TR(%MDP("B"),TS0,TSS),%MDP("B"))
+ S ST=$$RPL^%L1FRM(ST,$TR(%MDP("N"),TS0,TSS),%MDP("N"))
+S12 Q:$G(PRINT)<3  I PRINT=54,$$^%L1T2P(ST) G ES11
+ I '$D(PCN) S PCN=$ZP(@$$^W4PC@(PRINT,999999))+1
+ S @$$^W4PC@(PRINT,PCN)=ST
+ES11 K TXT L -@$$^W4PC@(PRINT)
+ Q

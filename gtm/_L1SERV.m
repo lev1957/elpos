@@ -1,0 +1,11 @@
+SERVMD ; [ 19.07.04 16:43 ] [
+ N CMD
+ S CMD=$ZCMD
+ I $P(CMD,":")="mly" D  H
+ .S $ZROUTINES=^UCI("MLR"),$ZGBLDIR=^UCI("MLG")
+ .D @$P(CMD,":",2)
+ .S $ZROUTINES=^UCI("MGR"),$ZGBLDIR=^UCI("MGG")
+ ;
+ S $ZROUTINES=^UCI("MGR"),$ZGBLDIR=^UCI("MGG")
+ D @$S(CMD[":":$P(CMD,":",2),1:CMD)
+ H

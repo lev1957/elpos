@@ -1,0 +1,207 @@
+W4PRT ; [ 28.03.23 19:51 ] [ 01.08.21 14:36 ] [ 01.07.21 19:25 ] 
+INP(STAM) ;
+ ;;I $$ONEGLPAR^W3PRM Q 0
+ I $G(%ARG("DOC"))="I" Q 1
+ I $E($$GETP^%W1PRM("DOC"))="I" Q 1
+ I $E($$GETP^%W1PRM("ELPOS"))&'$$GETP^%W1PRM("PRKUP") Q 1
+ Q 0
+ ;
+GLP(STAM) ;
+ N GLP
+ S GLP="PAR" I $$INP S GLP="MLPAR"
+ Q GLP
+ ;
+GETNAME(PRM) ;
+ I PRM=0!(PRM)="" Q ""
+ S PRM=$$FUNC^%UCASE(PRM)
+ I '$$INP Q $$SHEM^W4P(PRM)
+ Q $G(@$$^W4GL("MLPAR")@(PRM))
+ ;
+GET(PRM,NODSC) ;
+ N PAR
+ S PAR=$$FUNC^%UCASE($P(PRM,";"))
+ I PAR=0!(PAR="") Q ""
+ Q $$GETMH(PRM,NODSC)_";"_$$MLMAM^W4MLPRT(PAR)
+ ;
+GETMH(PRM,NODSC) ;
+ N PAR
+ S PAR=$$FUNC^%UCASE($P(PRM,";"))
+ N ORG S ORG="" I PAR["^" S ORG=$P(PAR,"^",2),PAR=$P(PAR,"^")
+ I PAR=0!(PAR="") Q ""
+ N EMHZ S EMHZ=$P(PRM,";",2) I EMHZ="" S EMHZ=1
+ N MH,KF S MH=0
+ ;
+ I '$$INP D  Q MH
+ .S MH=$$MH^W4P(PAR)
+ .S KF=$$MKDM^W4MLPRT(EMHZ_";1")
+ .S MH=MH*KF
+ ;
+ D 
+ .I $G(ORG) S MH=$G(@$$^W4GL("MLSPKMH")@(ORG,PAR)) Q:MH'=""
+ .N MHAL S MHAL=$$MHAL^W4MLPRT(PAR)
+ .I '$G(NODSC) S MH=MHAL
+ .I $G(NODSC) S MH=$$MHL^W4MLPRT(PAR) I 'MH,MHAL S MH=MHAL Q
+ N EMSFR S EMSFR=$$MLEMSFR^W4MLPRT(PAR)
+ S KF=$$MKDM^W4MLPRT(EMHZ_";"_EMSFR)
+ Q $J(MH*KF,6,6)
+ ;
+GETEMHZ(CODE)
+ Q $$MLEMHZM^W4MLPRT(CODE)
+ ;
+KF(CODE)
+ Q $$KF^W4MLPRT(CODE)
+ ;
+NEWKF(EM,EMO,CHK) ;
+ S EM=$$SPA^%L1FRM(EM)
+ S EMO=$$SPA^%L1FRM(EMO)
+ I '$G(EM)!'$G(EMO) G NEWKFER
+ I EM=EMO Q 1
+ N GL,END,KFN,KFO,KF
+ S GL=$$^W4GL("MLMKDM")
+ S END=0,KF=""
+ I $G(@GL@(EM,EMO)) Q @GL@(EM,EMO)
+ I $G(@GL@(EMO,EM)) Q $J(1/@GL@(EMO,EM),7,7)
+ ;
+ N N S N="" F  S N=$O(@GL@(EM,N)) Q:N=""  D  Q:END
+ .S KFN=$G(^(N))
+ .I $D(@GL@(EMO,N)) D
+ ..S KFO=$G(^(N))
+ ..I KFO S KF=KFN/KFO,END=1
+ ;
+ I KF="" G NEWKFER
+ Q KF
+ ;
+NEWKFER Q $S($G(CHK):"",1:1)
+ ;
+GETPRM(CODE)
+ S CODE=$$FUNC^%UCASE(CODE)
+ N KF S KF=$$KF(CODE)
+ I $$GETP^%W1PRM("PRKUP") S KF=1
+ ;
+ N ORG,CODP S ORG="",CODP=CODE
+ I CODE["^" S ORG=$P(CODE,"^",2),CODP=$P(CODE,"^")
+ ;
+ N MH S MH=$J($$GETMH(CODE,1)*KF,2,2)
+ N DISC S DISC=""
+ I $$INP S DISC=$$DISC^W4MLPRT(CODP) ; --- ??? -> CODE
+ Q $$CLWEB^%L1FRM($$GETNAME(CODP))_";"_MH_";"_$$GETEMHZ(CODP)_";"_KF_";"_DISC
+ ;
+SETNAME(PRM) ;
+ N PAR,NAME
+ S PAR=$$FUNC^%UCASE($P(PRM,";"))
+ S NAME=$P(PRM,";",2)
+ I PAR=0!(PAR="") Q
+ N NM S NM=$$INVH^%L1FRM($$CNWEB^%L1FRM(NAME))
+ I $$GLP="PAR" D PUT^W4P(PAR,"NAME",NM) D  Q
+ .I $$ONEGLPAR^W3PRM S @$$^W4GL("MLPAR")@(PAR)=NM
+ S @$$^W4GL("MLPAR")@(PAR)=NM
+ Q
+ ;
+SETMH(PRM) ;
+ ;;S ^AA("W4PRT","SETMH","PRM")=PRM
+ N PAR,MH,EM,SPK,VD,NUMBER,DAT
+ S PAR=$$FUNC^%UCASE($P(PRM,";"))
+ S MH=$P(PRM,";",2)
+ S EMHZ=$P(PRM,";",3) S:EMHZ="" EMHZ=1
+ S VD=$P(PRM,";",4)
+ S NUMBER=$P(PRM,";",5)
+ S DAT=$P(PRM,";",6)
+ I 'DAT D
+ .S DAT=$$DAT^W4DOC($$NOM^W4DOC(NUMBER))
+ ;
+ ;;I 'DAT S DAT=$ZD($H,"DD.MM.YY")
+ S DT=$$^%L1DC(DAT,3)
+ Q:'DT
+ ;
+ I PAR=0!(PAR="") Q
+ ;
+ I $$GLP="PAR" D PUT^W4P(PAR,"MH",$J(MH,6,6))
+ ;
+ N SPK S SPK=$$GETP^%W1PRM("SPK") Q:'SPK
+ N EMSFR S EMSFR=$$EMSFR^W4PRT(PAR)
+ I EMSFR="" S EMSFR=$$EM^W4SETMLY(EMHZ)
+ N KF S KF=$$MKDM^W4MLPRT(EMHZ_";"_EMSFR) S:'KF KF=1
+ S MH=MH/KF
+ ;;S ^AA("W4PRT","SETMH","MH")=MH
+ D SETSPKMH^W4SPKMH(SPK,PAR,DT,$J(MH,6,6),VD,NUMBER)
+ Q
+ ;
+TRCODE(PRM) ;
+ N SPK S SPK=$P(PRM,";",2)
+ S CODE=$P(PRM,";")
+ S CODE=$$FUNC^%UCASE($TR(CODE," ",""))
+ ;
+ I $D(@$$GLMLPAR@(SPK_"-"_CODE)) S CODE=SPK_"-"_CODE
+ ;
+ I $E(CODE)="=",SPK D
+ .S CODE=$E(CODE,2,255) Q:CODE=""
+ .I $L($G(@$$GLSPKMHS^W4SPKMH@(SPK,CODE))) S CODE=$G(^(CODE))
+ ;
+ I $E(CODE,$L(CODE))="=",SPK D
+ .S CODE=$E(CODE,1,$L(CODE)-1) Q:CODE=""
+ .I $L($G(@$$GLSPKMHS^W4SPKMH@(SPK,CODE))) S CODE=$G(^(CODE))
+ ;
+ Q CODE
+ ;
+ ;
+EMSFR(PRT) ;
+ I $G(PRT)="" Q ""
+ Q $P($G(@$$GLMLPAR@(PRT,1)),"\",3)
+ ;
+EMSFR1(PRT) ;
+ I $G(PRT)="" Q ""
+ N EMSFR S EMSFR=$$EMSFR(PRT) I EMSFR="" Q ""
+ Q $G(@$$^W4GL("MLMIDA")@(EMSFR))
+ ;
+EMHZ(PRT) ;
+ I $G(PRT)="" Q ""
+ Q $P($G(@$$GLMLPAR@(PRT,1)),"\",2)
+ ;
+EMHZ1(PRT) ;
+ I $G(PRT)="" Q ""
+ N EMHZ S EMHZ=$$EMHZ(PRT) I EMHZ="" Q ""
+ Q $G(@$$^W4GL("MLMIDA")@(EMHZ))
+ ;
+GLMLPAR(STAM) ;
+ Q $$^W4GL("MLPAR")
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

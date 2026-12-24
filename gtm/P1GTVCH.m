@@ -1,0 +1,19 @@
+P1GTVCH(GLBL,SUG) ;       [ 15.07.09 15:54 ] [ 16.12.05 11:01 ] [ 06.04.05 16:35 ]
+  ; GLBL - DIRECT REFERENCE
+  ; 1   2    3     4    5    6    7  8  9  10 11   12     13     14    15    16     17    18    19    20    21    22   23   24   25     27
+V ;VTS*NCA*NISKA*SUG21*SUG1*CAVT*CAV*P1*PN*PC*FLP*AUTHNO*MIAUTH*TKFCA*SIBA*OFENCA*SUGMTB*KHVCA*HUZCA*SHEMCA*MOAD*SUGI*ASHTZ*CVV2*CVV4**TIPCA
+CH ;CHS*NCHECK*TZ*BSN*HESH*DATP*TIPCH****FLP
+HRA ;HRA
+    ; 1    2     3    4   5    6    7      8    9    11   12    13     14    15     16     17     18     19    20
+ASR ;LKHN*LKAH*LKHNH*ASR*HRA1*LKHR*HZMLK*TLUSH*KMTL**FLP*LKHN1*LKHR1*CIBVT*CIBCARD*CIBCID*CIBUID*CIBUIC*TSFMH*TIPAS*
+ N I,ST S ST=$P($T(@SUG),";",2)
+ F I=1:1:$L(ST,"*") I $L($P(ST,"*",I)) S @$P(ST,"*",I)=$P(GLBL,"*",I)
+ Q
+TL ;MSPTL*TLL
+ N I,ST S ST=$P($T(@SUG),";",2)
+ F I=1:1:$L(ST,"*") I $L($P(ST,"*",I)) S @$P(ST,"*",I)=$P(GLBL,"*",I)
+ Q
+PUT(GLBL,SUG) ;--- GLBL - INDIRECT REFERECE
+ N I,ST S ST=$P($T(@SUG),";",2)
+ F I=1:1:$L(ST,"*") I $L($P(ST,"*",I)) S $P(@GLBL,"*",I)=$G(@$P(ST,"*",I))
+ Q

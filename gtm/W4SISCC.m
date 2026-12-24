@@ -1,0 +1,23 @@
+W4SISCC ; [ 19.10.17 07:54 ] [ 27.10.15 12:32 ] [ 26.07.15 11:10 ] 
+SAVE(PRM) ;
+ D PUT^%W3DEB("W4SISCC","PRM=PRM")
+ D ^%W1GETPR(PRM)
+ ;
+ S @$$^W4GL("W3PRM")@("PSW")=$G(PSWBO)
+ N MSDR S MSDR=$$MSDR^W4PRM
+ I MSDR D
+ .S $P(^[$$^W3MAIN]W3MSDR(MSDR),"\",4)=PSWBO
+ ;
+ S @$$^W4PRM@("PSW2")=$G(PSW2)
+ S @$$^W4PRM@("NOPSW0")='NOPSW0
+ Q
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

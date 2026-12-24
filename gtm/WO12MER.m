@@ -1,0 +1,3 @@
+WO1MER ; [ 13.08.09 18:38 ] [ 06.07.08 14:21 ] [
+ I $ZV["GT.M" D  Q
+ .S $ZROUTINES=^UCI("MGR"),$ZGBLDIR=^UCI("MGG")

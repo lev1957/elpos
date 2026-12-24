@@ -1,0 +1,3 @@
+%S1LH ; [ 11.01.02  7:46 AM ] [
+ I $$TERMINAL^%HOSTCMD("C:\LOADHEB")
+ Q

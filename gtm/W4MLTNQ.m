@@ -1,0 +1,169 @@
+W4MLTNQ(MEDAT,ADDAT) ; DOCH HESBONIOT    [ 09.04.26 12:51 ] [ 16.11.23 16:31 ] [ 17.09.23 10:46 ] 
+ N (JB,%ARG,%REM,MEDAT,ADDAT)
+ S $ZT="S zr=$R X ^ZT  ZG "_$ZL_":ERWB^%L1X"
+ Q:'$G(JB)
+ D ^W4IN K %L1PC S SHL=""
+ D ^%W1ARG
+ K %L1PC
+ ;
+ D GET(MEDAT,ADDAT)
+ ;
+ S %REPN("PRTN")=$$^%W1JB
+ S %REPN("MEDAT")=MEDAT,%REPN("ADDAT")=ADDAT
+ S %REPN("MEDT")=$$^%L1DC(MEDAT,3),%REPN("ADDT")=$$^%L1DC(ADDAT,3)
+ S %REPN("DAT","NM")=$$TV^%W1DICT($$^%W1LNG,"DATE")
+ S %REPN("PRTN")=$$^%W1JB
+ S %REPN="W4MLTNQ"
+ ;
+ K @$$^%W1GLPRM
+ M @$$^%W1GLPRM@("REPN")=%REPN
+ D PUT^%W1PRM("HRFREP","w4mltnq.jsp?JB="_JB_"&REPN="_%REPN)
+ Q
+ ;
+ ;
+GET(MEDAT,ADDAT) ;
+ N MLY S MLY=$$^W4GL("W4MLY")
+ N MLSP S MLSP=$$^W4GL("W4MLSP")
+ S MEDT=$$^%L1DC(MEDAT,3)
+ S ADDT=$$^%L1DC(ADDAT,3)
+ ;
+ N DT,PAR,DEP,A
+ N VRM S VRM=$$^W4MAIN("VRM") K @VRM
+ ;
+ I '$G(SPK) D
+ .S DT=MEDT-1 F  S DT=$O(@MLY@(DT)) Q:DT=""  Q:DT>ADDT  D
+ ..S PAR="" F  S PAR=$O(@MLY@(DT,PAR)) Q:PAR=""  D
+ ...S A=$G(^(PAR))
+ ...I '$$VIB(PAR,"") Q
+ ...D FRM(PAR,A)
+ ;
+ I $G(SPK) D
+ .S DT=MEDT-1 F  S DT=$O(@MLSP@(SPK,"D",DT)) Q:DT=""  Q:DT>ADDT  D
+ ..S PAR="" F  S PAR=$O(@MLSP@(SPK,"D",DT,PAR)) Q:PAR=""  D
+ ...I '$$VIB(PAR,SPK) Q
+ ...S A=$$GETMLY^W4SETMLY(DT,PAR,"","I",SPK)
+ ...D FRM(PAR,A)
+ Q
+ ;
+ ;
+PAR ;
+ S PAR1=$$SHEM(PAR)
+ S x1=$$EM1(PAR)
+ S x2=$$MH^W4P(PAR)
+ S MEDT=$$^%L1DC(MEDAT,3)
+ S x3=$$^W4GETMLY(PAR,MEDT-1)
+ N A S A=$G(@GLOB) 
+ S DEP=$$DEP(PAR)
+ I DEP<MEDEP!(DEP>ADDEP) S OK=0 Q
+ S DEP1=$$MLDEP^W4MLPRT(PAR)
+ ;
+ S SUG=$$KVZ(PAR)
+ S SUG1=""
+ I SUG S SUG1=$G(@$$GLSUGP^W4MLPRT@(SUG))
+ ;
+ S x4=$P(A,"*")+$P(A,"*",4)
+ S x5=$P(A,"*",3)
+ S x6=$P(A,"*",2)
+ S x7=x3+x4+x5-x6
+ Q
+ ;
+ ;
+SHEM(PAR)
+ I $G(PAR)="" Q ""
+ N SHEM,SHEMOU
+ I $$KP^W4PK(PAR) Q $$SHEM^W4P($E(PAR,2,20))
+ I $G(OU) Q $$SHEM^W4P(PAR)
+ S SHEM=$$MLNAME^W4MLPRT(PAR)
+ Q SHEM
+ ;
+FRM(PAR,A) ;
+ N J
+ I '$$VL(A) Q
+ F J=1:1:4 D
+ .S $P(@VRM@(PAR),"*",J)=$P($G(@VRM@(PAR)),"*",J)+$P(A,"*",J)
+ Q
+ ;
+CHKPRM(STAM) ;
+ D PUT^%W3DEB("W4MLTNQ-CHKPRM","MEDEP=MEDEP & ADDEP=ADDEP & MEDAT=MEDAT & ADDAT=ADDAT")
+ I '$$DATVLD(MEDAT) Q "0;DATENOTVALID;;MEDATID"_$$DATVLD(MEDAT)
+ I '$$DATVLD(ADDAT) Q "0;DATENOTVALID;;ADDATID"_$$DATVLD(ADDAT)
+ I $$^%L1DC(ADDAT,3)<$$^%L1DC(MEDAT,3) Q "0;RANGENOTVALID;;MEDATIDdd"
+ I MEDEP>ADDEP Q "0;RANGENOTVALID;;MEDEP"
+ I MEKVZ>ADKVZ Q "0;RANGENOTVALID;;MEKVZ"
+ Q 1
+ ;
+DATVLD(DAT) ;
+ Q $$DATVLD^W4REPSCR(DAT)
+ ;
+SCRN(STAM) Q "W4MLTNQ"
+ ;
+TR ;
+ N A S A=$G(@$$^W4MAIN("TMPREP")@("G",BG))
+ N PAR S PAR=$P(A,"\",1)
+ W " style=""cursor:pointer;color:black;font-size:"_$$^W3FSZ(11)
+ W """"
+ W " onClick=""ShowItemReport('"_PAR_"','"_$G(%ARG("MEDAT"))_"','"_$G(%ARG("ADDAT"))_"','ifr')"""
+ Q
+ ;
+TD ;
+ Q
+ ;
+SPK(PAR,SPK) ;
+ I $D(@$$^W4GL("W4MLSP")@(SPK,"P",PAR)) Q 1
+ Q 0
+ ;
+DEP(PAR) ;
+ Q $$MLDEP^W4MLPRT(PAR)
+ ;
+KVZ(PAR) ;
+ Q $$MLSUGP^W4MLPRT(PAR)
+ ;
+EM(PAR) ;
+ N EM S EM=$$MLEMSFR^W4MLPRT(PAR)
+ I EM="" S EM=1
+ Q EM
+ ;
+EM1(PAR) ;
+ N EM S EM=$$EM(PAR)
+ N EM1 S EM1=$G(@$$^W4GL("MLMIDA")@(EM))
+ I EM1="" S EM1="dcigi"
+ Q EM1
+ ;
+SUM(A) ;
+ Q $P(A,"*")+$P(A,"*",4)-$P(A,"*",2)-$P(A,"*",3)
+ ;
+VL(A) ;
+ N OK S OK=0
+ N J F J=1:1:4 I $P(A,"*",J) S OK=1
+ Q OK
+ ;
+VIB(PAR,SPK) ;
+ N KVZ,DEP
+ I $G(MEPAR),PAR<MEPAR Q 0
+ I $G(ADPAR),PAR>ADPAR Q 0
+ I $G(@$$^W3PRM@("NOVWCLS")),$$MLMAZAV^W4MLPRT(PAR) Q 0
+ I '$$PRKUP,$$KP^W4PK(PAR) Q 0
+ Q 1
+ ;
+PRKUP(STAM) ;
+ I $G(%ARG("PRKUP")) Q 1
+ Q 0
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

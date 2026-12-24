@@ -1,0 +1,672 @@
+W4PAYCA(HZM) ; [ 16.12.26 14:09 ] [ 29.09.26 15:49 ] [ 02.09.26 18:22 ] 
+ ; -- TASHLUM B K-A LE HAZMANA ( LE KABALA - W4PAYCBA )
+ ; ------------------------------------------------------
+ N (HZM,JB,%ARG,%REM,PRBIT)
+ N $ZT S $ZT="S zr=$R X ^ZT  ZG "_$ZL_":SVER^%L1X"
+ D ^W4IN
+ D GLORD
+ S %REM=$$GET^%W1PRM("REM")
+ ;
+ I $G(HZM)>0,$$MSL^W4MSL(HZM) D
+ .D PUT^W3HZMST(JB,"CODTS",3)
+ .D PUT^W4HZMST(HZM,"CODTS",3)
+ ;
+ S SSHUL=$$SSHUL^W4HZMST(HZM)+$$SHULA^W4HZMST(HZM)
+ S TSHL=$$TSHL^W4HZMST(HZM)
+ S TIP=$$TIP^W4HZMST(HZM)
+ ;;I SSHUL'<(TSHL+TIP)&(TSHL>0)!(SSHUL<(TSHL+TIP)&(TSHL<0))!($J(SSHUL,2,2)=$J(TSHL,2,2)),'$$NOCLDLVZ^W4PRM Q "PAIDED"  ; ***
+ S SUMCA=$$GET^W4TMPPAY(3,"SUM")
+ I SSHUL'<(TSHL+TIP)&(TSHL>0)!($J(SSHUL,2,2)=$J(TSHL,2,2)),'$$NOCLDLVZ^W4PRM,SUMCA>0 Q "PAIDED"  ; ***
+ ;
+ S VIZ=$$GET^W4TMPPAY(3,"CREDITCARDNUMBER")
+ ;;I +VIZ="4580160015012117" Q "CALL2PROGRAMMER"
+ ;
+ D KILL^%W1PRM("STRIN")
+ D STRIN(SUMCA)
+ ;
+TV ;
+ D GLORD
+ ;;I $$DBL(STRIN) Q "DOUBLE;987"
+ ;
+ N STRIN0 S STRIN0=STRIN
+ ;
+ S A=$$INOUT(STRIN,$G(UIDBIT)) ; ----------- !!!!!!!!!!!!! ----------
+ ;
+ G TVA1
+TVA(HZM,A) ;
+TVA1 ;
+ S ^LV(+$H,$P($H,",",2),"W4PAYCA-INOUT",+$G(HZM))=A
+ S ER=$P(A,"~"),STA=$P(A,"~",2),S21=""
+ S MSG=$P(STA,"~",3)
+ S SOUT=$P(A,"~",4),TRAN=$P(A,"~",5)
+ S UID=$P(A,"~",6)
+ S VUID=$P(A,"~",7)
+ ;
+ I STA="0" S STA="000"
+ ;
+ I STA["-" S STA="-"_$P(STA,"-",2)
+ ;
+ I $$^W4AUTHCD(STA),'$$EMV^W4PRM D
+ .N TEL,MSG,VTS S VTS=$E(SOUT,25) Q:'VTS
+ .S TEL=$$TELCA^W4OPT(VTS)
+ .S $P(A,"~",3)=TEL
+ ;
+ N STRES
+ I STA'="000" D  S STRES=ER_";"_STA_";"_TRAN_";"_$$CLWEB^%L1FRM($P(A,"~",3))_";~"_$G(STRIN)_"~"_$G(SOUT) S ^LV(+$H,$P($H,",",2),"W4PAYCA-STRES",+$G(HZM))=STRES Q STRES
+ .N STRIN S STRIN=$$GETP^%W1PRM("STRIN") Q:$L(STRIN)=0
+ .K @$$^W4GL("W4STRIN")@(HZM,"IN",STRIN)
+ .D KILL^%W1PRM("STRIN")
+ ;
+ ;
+ S S21=""
+ S TRAN("IN")=$G(STRIN)
+ ;
+ S TIPCA=0
+ ;
+ I $$GET^W4TMPPAY(3,"SUM"),$$GET^W4TMPPAY(3,"TOPAY") D
+ .N TOPAY S TOPAY=$$GET^W4TMPPAY(3,"TOPAY")
+ .S TIPCA=$$GET^W4TMPPAY(3,"SUM")-TOPAY
+ .I TIPCA<0&(TOPAY>0)!(TIPCA>0&(TOPAY<0)) S TIPCA=0
+ ;
+ I $G(TIPBIT) S TIPCA=-TIPBIT K TIPBIT
+ ;
+ S S21=$$^W4TRAN(SOUT,TRAN,TIPCA)
+ ;
+ N A S A=$$GETP^%W1PRM("BITZICRES")
+ ;
+ I A,$G(HZMBIT),$G(NOM) D
+ .S $P(@$$^W4ORD@(HZMBIT,"CB","V",NOM),"*",34)=$P(A,"~",6) ; -- ZIC
+ ;
+ S ^LV(+$H,$P($H,",",2),"W4PAYCA-S21",+$G(HZM))=S21
+ ;
+ I $G(HZM),$$^W4MSL($$NMB^W4HZMST(HZM)) D
+ .N STRING S STRING=$$NMB^W4HZMST(HZM)
+ .N GL D GL^W4L
+ .
+ .I STRING,$D(@GL@(STRING))=11 D
+ ..N VIZ S VIZ=$P(S21,"*",2)
+ ..
+ ..I $$CADFLT^W4PRM D
+ ...N A S A=$$CADETS^W4L(STRING)
+ ...N MM,YY S MM=$E($P(S21,"*",14),1,2)
+ ...S YY=$E($P(S21,"*",14),3,4)
+ ...N CVV2 S CVV2=$G(ASHCVV2)
+ ...N TZ S TZ=$G(ASHTZ)
+ ...I VIZ="" S VIZ=$P(A,"^") 
+ ...I MM="" S MM=$P(A,"^",2)
+ ...I YY="" S YY=$P(A,"^",3)
+ ...I CVV2="" S CVV2=$P(A,"^",4)
+ ...I TZ="" S TZ=$P(A,"^",5)
+ ...N VL S VL=VIZ_"^"_MM_"^"_YY_"^"_CVV2_"^"_TZ
+ ...D PUT^W4L(STRING,VL,"CADFLT")
+ ;
+TV1 ;
+ N HZM0 S HZM0=$G(HZM) N HZM
+ S HZM=HZM0
+ ;
+ I $G(VUID),$$EMV^W4PRM<4 D
+ .S HZ=+$E(VUID,1,10)
+ .I HZ,HZ'=HZM S HZM=HZ
+ ;
+ I $G(VUID),$$EMV^W4PRM=4 D
+ .S HZ=$P(VUID,"_",4)
+ .I HZ,HZ'=HZM S HZM=HZ
+ ;
+ I '$G(HZM) S HZM=$$GETP^%W1PRM("HZM")
+ I '$G(HZM) G OKEND
+ I $$^W4CLOSE(HZM) G OKEND
+ ;
+ I $G(UID),$G(HZM),$$EMV^W4PRM'=4 S @$$^W4GL("W4EMVUID")@(UID)=HZM
+ I $G(VUID),$G(HZM),$$EMV^W4PRM=4 S @$$^W4GL("W4EMVUID")@(VUID)=HZM
+ ;
+ D GLORD
+ S SUMT=$P(S21,"*",7)
+ S INDV=$O(@GLORD@("CB","V",999),-1)+1
+ S @GLORD@("CB","V",INDV)=S21
+ D SETPOS^W4HZMST(HZM,"V",INDV)
+ S @GLORD@("CB","V",INDV,"STRIN")=$G(STRIN)
+ S @GLORD@("CB","V",INDV,"STROU")=$G(SOUT)
+ S @GLORD@("CB","V",INDV,"UID")=$G(UID)
+ S @GLORD@("CB","V",INDV,"VUID")=$G(VUID)
+ ;
+ N OKOU S OKOU=0
+ I $G(SOUT)'="",$E(S21,1,3)="$V ",$P(S21,"*",4)=3 D
+ .N N1 S N1="" F  S N1=$O(@GLORD@("CB","V",N1)) Q:N1=""  Q:N1'<INDV  D:N1  Q:OKOU
+ ..N A S A=$G(^(N1))
+ ..N NCA S NCA=$P(A,"*",2)
+ ..I $$EMV^W4PRM'=4,$G(UID),$G(@GLORD@("CB","V",N1,"UID"))=UID,N1'=INDV D
+ ...S $P(@GLORD@("CB","V",INDV),"*")=$P(@GLORD@("CB","V",N1),"*") S OKOU=1
+ ..I $$EMV^W4PRM=4,$G(VUID),$G(@GLORD@("CB","V",N1,"VUID"))=VUID,N1'=INDV D
+ ...S $P(@GLORD@("CB","V",INDV),"*")=$P(@GLORD@("CB","V",N1),"*") S OKOU=1
+ ;
+ I $$GETP^%W1PRM("NOCAPC") D
+ .S @GLORD@("CB","V",INDV,"NOCAPC")=1
+ .D KILL^%W1PRM("NOCAPC")
+ ;
+ N MYDVN S MYDVN=$$^W4MYDVN
+ S PORTDISP=$$DISP^W4PLUK(MYDVN)
+ ;
+ I PORTDISP D
+ .N TX1,TX2 S TX2=""
+ .S TX1=$J($$ITRA^W4HZMST(HZM),2,2)_" : melyzl" 
+ .S TX2="i`xy` "_$J(SUMT,2,2)_" mley"
+ .D ^W4TX2DSP(PORTDISP,TX1,TX2)
+ ;
+ D
+ .N TIP S TIP=$$STIP^W4HZMST(HZM)
+ .D PUT^W4HZMST(HZM,"TIP",TIP)
+ ;
+ S P1HZHB51($O(P1HZHB51(9999),-1)+1)=SUMT_","_3
+ ;
+ D ^W4T(HZM,1)
+ ;
+ I $G(PRBIT),'$D(PRBIT("BIT")) D ^W4SGNDEL(HZM,"V",PRBIT)
+ ;
+OKEND ;
+ N STA S STA="000"
+ I $$DBLCARD(HZM),'$P($G(STRIN),"B",2) S STA="987"
+ Q "OK;"_STA_";;"_$G(MSG)_"~"_$G(STRIN)_"~"_$G(SOUT)
+ ;
+ ;
+GLORD D GLORD^W4HZMST
+ Q
+ ;
+STRIN(SUMCA) ;
+ S:'$D(MG) MG=""
+ S KUP=901
+ ;;S SUMCA=$$GET^W4TMPPAY(3,"SUM")
+ S PAY=$S(SUMCA<0:-SUMCA,1:SUMCA)*100
+ S SUGIS=+$$GET^W4TMPPAY(3,"SI")
+ I SUGIS<1 S SUGIS=1
+ S SUGIS1=SUGIS
+ S SUGAS=+$$GET^W4TMPPAY(3,"SA")
+ I SUGAS<1 S SUGAS=1
+ S SUGMTB=+$$GET^W4TMPPAY(3,"MB")
+ I SUGMTB<1 S SUGMTB=1
+ S KOHAV=+$$GET^W4TMPPAY(3,"DISCAST")
+ S SUGMRB=1
+ S AUTHNO=$$GET^W4TMPPAY(3,"AUTHNO")
+ I 'AUTHNO S AUTHNO="0000000" ;; I SUMCA<0 S AUTHNO=1111111
+ S (P1,PC,PN)=0
+ S P1=$$GET^W4TMPPAY(3,"P1")*100
+ S PC=$$GET^W4TMPPAY(3,"PC")*100
+ S PN=+$$GET^W4TMPPAY(3,"PN")
+ I 'PN S PN=+$$GET^W4TMPPAY(3,"PN1")
+ ;
+ S (PF,PG,PH)=0
+ S SUGBC=51
+ S YYMM=$$GET^W4TMPPAY(3,"YY")_$$GET^W4TMPPAY(3,"MM")
+ S ASHCVV2=$$GET^W4TMPPAY(3,"CVV")
+ S ASHTZ=$$GET^W4TMPPAY(3,"IDNUMBER")
+ S ASH4=$$GET^W4TMPPAY(3,"ASH4")
+ S VIZ=$$GET^W4TMPPAY(3,"CREDITCARDNUMBER")
+ I $$^W4MG(VIZ) S MG=VIZ
+ ;
+ D ^W4STRIN
+ I SUMCA<0 S STRIN=$$STRINBIT(STRIN)
+ Q
+ ;
+BITLAST()
+ N HZM S HZM=+$$GETP^%W1PRM("HZM")
+ I HZM<1 Q "ORDERNUMWRONG"
+ N LAST S LAST=$O(@$$^W4ORD@(HZM,"CB","V",9999),-1)
+ I 'LAST Q "NOCARD2DELETE"
+ Q $$BIT(HZM,LAST)
+ ;
+ ;
+BIT(HZM,NOM) ;
+ N (HZM,JB,%REM,NOM)
+ D ^W4IN
+ S PRBIT=NOM
+ S %REM=$$GET^%W1PRM("REM")
+ ;
+ N NCA S NCA=$$GET^W4GTVCH(HZM,NOM,"V","NCA")
+ ;
+ I 'NCA!(NCA?1N) D  G TV1
+ .S S21=$$BITCAJ(HZM,NOM)
+ ;
+ D STRBIT(HZM,NOM) I $L(ER) Q ER
+ G TV
+ ;
+ ;
+BITV(HZMBIT,HZM,NOM,SUMCA) ;
+ N (HZMBIT,HZM,JB,%ARG,%REM,NOM,SUMCA,IVZ)
+ D KILL^%W1PRM("BITZICRES")
+ D ^W4IN
+ S PRBIT=NOM
+ I HZMBIT'=HZM S PRBIT("BIT")=""
+ ;
+ I '$G(SUMCA) S SUMCA=$P($G(@$$^W4ORD@(HZMBIT,"CB","V",NOM)),"*",7)
+ ;
+ I $G(NOM) S UIDBIT=$$GETUIDBIT(HZMBIT,NOM)
+ ;
+ D PUT^%W1PRM("STOUTBIT",$G(@$$^W4ORD@(HZMBIT,"CB","V",NOM,"STROU")))
+ ;
+ D BDKTKFUID(HZMBIT,NOM)
+ ;
+ S NCA=$$GET^W4GTVCH(HZMBIT,NOM,"V","NCA")
+ I $$NOBITCAJ(HZMBIT,NOM) Q "ER;"_HZMBIT_";NOBITCAJ"
+ ;
+ I 'NCA!($L(NCA)<7) D  G TV1
+ .S S21=$$BITCAJ(HZMBIT,NOM,SUMCA)
+ ;
+ S %REM=$$GET^%W1PRM("REM")
+ D STRBIT(HZMBIT,NOM,SUMCA) I $L(ER) Q ER
+ D GLORD
+ D PUT^%W1PRM("HZM",HZM)
+ G TV
+ ;
+ ;
+STRBIT(HZM,NOM,SUMCA) ;
+ S ER=""
+ S STRIN=$G(@$$^W4ORD@(HZM,"CB","V",NOM,"STRIN"))
+ I $G(NOM) S UIDBIT=$$GETUIDBIT(HZM,NOM)
+ D BDKTKFUID(HZM,NOM)
+ I $$EMV^W4PRM=1,$D(UIDBIT),UIDBIT="" G STRBIT1
+ ;
+ S UIDBIT=$G(UIDBIT)
+ ;
+STRBIT1 ;
+ I $$EMV^W4PRM,'$P($P(STRIN,"B",2),"C") D
+ .N STOU,VIZ
+ .S STOU=$G(@$$^W4ORD@(HZM,"CB","V",NOM,"STROU"))
+ .S VIZ=$E(STOU,5,23)
+ .S STRIN=$P(STRIN,"B")_"B"_VIZ_"C"_$P(STRIN,"C",2,100)
+ ;
+ S TIPBIT=$$GET^W4GTVCH(HZM,NOM,"V","TIPCA")
+ S STRIN=$$STRINBIT(STRIN)
+ I STRIN?1U.U S ER=STRIN,STRIN=""
+ Q
+ ;
+ ;
+STRINBIT(STRIN) ;
+ N ER
+ I STRIN="" S ER="NOSTRIN" Q ER
+ S STRIN=$$PUTCA(STRIN,"F",0)
+ S STRIN=$$PUTCA(STRIN,"G",0)
+ S STRIN=$$PUTCA(STRIN,"H",0)
+ S STRIN=$$PUTCA(STRIN,"D",5111,1,4)
+ ;
+ I $G(%ARG("J5")) S STRIN=$$PUTCA(STRIN,"J",5)
+ ;
+ I $$FCTISHZC^W4PRM,'$$GETCA(STRIN,"E") D  ; -- FICT ISHUR
+ .S STRIN=$$PUTCA(STRIN,"E","1736425")
+ ;
+ N SUM S SUM=$P($$GETCA(STRIN,"C"),"*")
+ I $G(SUMCA) S SUM=SUMCA*100 I SUM<0 S SUM=-SUM
+ S STRIN=$$PUTCA(STRIN,"C",SUM)
+ Q STRIN
+ ;
+ ;
+GETCA(ST,LET)
+ N A,A1,J S A=$P(ST,LET,2)
+ S A1=""
+ F J=1:1:$L(A) Q:$E(A,J)?1U  S A1=A1_$E(A,J)
+ Q A1
+ ;
+PUTCA(ST,LET,VL,FROM,TO)
+ N A,A1,PREF,POST,VLN S A=$P(ST,LET,2)
+ S PREF=$P(ST,LET,1)
+ S VLN="" F J=1:1:$L(A) Q:$E(A,J)?1U  S VLN=VLN_$E(A,J)
+ S POST=$E(A,J,255)
+ I $G(FROM),$G(TO) S $E(VLN,FROM,TO)=VL
+ E  S VLN=VL
+ S A1=PREF_LET_VLN_POST
+ Q A1
+ ;
+INOUT(STRIN,UIDBIT) ;
+ N A S A=""
+ S A=$$^W4STRINW(STRIN,$G(UIDBIT)) ; --- STRIN+HIYUV
+ Q A
+ ;
+ ;
+DBL(STRIN) ;
+ I '$G(HZM) Q 0
+ ;
+ I $$NOCHKDBL Q 0
+ ;
+ I $$GET^W4TMPPAY(3,"SUM")<0 Q 0
+ ;
+ N OK S OK=0
+ N N S N="" F  S N=$O(@$$^W4ORD@(HZM,"CB","V",N)) Q:N=""  D  Q:OK
+ .I $E($G(^(N,"STRIN")),1,65)=$E(STRIN,1,65),STRIN'["BC" S OK=1,@$$^W4ORD@(HZM,"DBLIN")=STRIN_"\"_$H_"\"_$$^W4MYDVN
+ Q OK
+ ;
+ ;
+DBLOU(STROU) ;
+ I $$GET^W4TMPPAY(3,"SUM")<0 Q 0
+ I '$G(HZM) Q 0
+ I $$EMV^W4PRM Q 0
+ I $$NOCHKDBL Q 0
+ ;
+ N OK S OK=0
+ N N S N="" F  S N=$O(@$$^W4ORD@(HZM,"CB","V",N)) Q:N=""  D  Q:OK
+ .N STRPREV S STRPREV=$G(^(N,"STROU"))
+ .I $$^W4CAEQ(STRPREV,STROU) D
+ ..S OK=1,@$$^W4ORD@(HZM,"DBLOU")=STROU_"\"_$H_"\"_$$^W4MYDVN
+ ;
+ Q OK
+ ;
+ ;
+BITCAJ(HZM,N1,SUMCA) ;
+ N A S A=$G(@$$^W4ORD@(HZM,"CB","V",N1)) Q:A="" ""
+ N A1 S A1=A
+ S $P(A1,"*",6)=$S($G(SUMCA):-SUMCA,1:-$P(A1,"*",6))
+ S $P(A1,"*",7)=$S($G(SUMCA):-SUMCA,1:-$P(A1,"*",7))
+ N TIP S TIP=$P(A1,"*",27)
+ I $G(IVZ)>1 S TIP=0
+ S $P(A1,"*",27)=-TIP
+ ;
+ N BITL,SIBA1,MNL,NAME
+ S (SIBA1,MNL,NAME)=""
+ S BITL=$O(@$$^W4ORD@(HZM,"BIT",99999),-1)
+ ;
+ I BITL D
+ .S SIBA1=$$SIBA1^W4HZMST(HZM,BITL)
+ .S MNL=$$WHODEL^W4HZMST(HZM,BITL)
+ .S NAME=$$WHODEL1^W4HZMST(HZM,BITL)
+ ;
+ N TRID S TRID=$$GET^W4GTVCH(HZM,N1,"V","TRID")
+ ;
+ I TRID'?.P D
+ .N ZIC S ZIC=$$GET^W4GTVCH(HZM,N1,"V","ZIC")
+ .N OTB S OTB=$$ZIC2SITE(HZM,HZM,"V",N1,TRID,SUMCA-ZIC,SIBA1,MNL,NAME)
+ .I OTB D  ; -- OK
+ ..N REFID S REFID=$P(OTB,"~",4)
+ ..S $P(A1,"*",34)=$P(A1,"*",34)+SUMCA-ZIC
+ ..S $P(A1,"*",35)=REFID
+ ;
+ Q A1
+ ;
+ ;
+NOCHKDBL(STAM) ; 
+ ;;I $$EMV^W4PRM=1 Q 1
+ I $$NODOUBLE^W4PRM Q 1
+ Q 0 
+ ;
+ ;
+DBLCARD(HZM) ; 
+ N DBL S DBL=0
+ N LAST,A S LAST=$O(@$$^W4ORD@(HZM,"CB","V",9999),-1) I 'LAST Q 0
+ N A S A=$G(@$$^W4ORD@(HZM,"CB","V",LAST))
+ N LASTCA S LASTCA=$P(A,"*",2)
+ N LASTSUM S LASTSUM=$P(A,"*",7) I LASTSUM<0 Q 0
+ N N,CAPREV,SUM
+ S N="" F  S N=$O(@$$^W4ORD@(HZM,"CB","V",N)) Q:N=""  S SUM=$P($G(^(N)),"*",7) I N,N<LAST,SUM>0 D  Q:DBL
+ .S A=$G(^(N)) 
+ .S CAPREV=$P(A,"*",2) Q:'CAPREV
+ .I CAPREV=LASTCA S DBL=1 
+ Q DBL
+ ;
+GETUIDBIT(HZ,NOM) ;
+ N UIDBIT
+ S UIDBIT=$G(@$$^W4ORD@(HZ,"CB","V",NOM,"UID"))
+ I $$EMV^W4PRM=4 S UIDBIT=$G(@$$^W4ORD@(HZ,"CB","V",NOM,"VUID"))
+ Q UIDBIT
+ ;
+NOBITCAJ(HZMBIT,NOM)
+ N VIZ
+ S VIZ=$$GET^W4GTVCH(HZMBIT,NOM,"V","NCA") I VIZ,$L(VIZ)>6 Q 0
+ I $G(@$$^W4PRM@("NOBITCAJ")) Q 1
+ Q 0 
+ ;
+BDKTKFUID(HZMBIT,NOM)
+ I $$EMV^W4PRM<3 D
+ .N TMHZ S TMHZ=$P($G(@$$^W4ORD@(HZMBIT,"CB","V",NOM)),"*",29)
+ .I $$^W4WASSND(TMHZ) S UIDBIT=""
+ ;
+ I $$EMV^W4PRM=3,UIDBIT D
+ .Q  ; -- 05/12/25
+ .N OK S OK=0
+ .N N S N="" F  S N=$O(@$$^W4GL("W4TRAN")@(901,N)) Q:N=""  D  Q:OK
+ ..I $G(^(N,"UID"))=UIDBIT S OK=1
+ .I 'OK S UIDBIT=""
+ ;
+ I $$EMV^W4PRM=4,UIDBIT D  ; -- 13.08.24
+ .N DATCB S DATCB=$$DATCB^W4HZMST(HZMBIT)
+ .N DTCB S DTCB=$$^%L1DC($P(DATCB," "),3)
+ .N TMCB S TMCB=$P(DATCB,"  ",2)
+ .I TMCB<$$SHAAZ^W4PRM S DTCB=DTCB-1
+ .I DTCB<$$^W4DZ S UIDBIT=""
+ Q
+ ;
+ ;
+ZIC2SITE(HZM,HZMN,SUGT,NOM,TRID,SUM,SIBA1,MNL,NAME)
+ S NAME=$G(NAME)
+ I MNL,NAME="" D
+ .S NAME=$$^W4NAME(MNL)
+ ;
+ I '$G(BIT) S BIT=1
+ N A S A=$G(@$$^W4ORD@(HZM,"CB",SUGT,NOM))
+ N ORD S ORD=$$HZLAKNOM^W4HZMST(HZM) 
+ I SUM'>0 Q "0~~SUMZICZERO" ; - !!!
+ N NCA,BITL
+ ;
+ I BIT D
+ .S BITL=$O(@$$^W4ORD@(HZM,"BIT",99999),-1) I 'BITL Q
+ .S SIBA1=$$SIBA1^W4HZMST(HZM,BITL)
+ .S MNL=$$WHODEL^W4HZMST(HZM,BITL)
+ .S NAME=$$WHODEL1^W4HZMST(HZM,BITL)
+ ;
+ S RESST=$$^W4ZICSND(HZM,HZMN,"V",NOM,ORD,TRID,SUM,SIBA1,MNL,NAME)
+ I 'RESST D
+ .S @$$^W4ORD@(HZM,"ZICER")=1
+ .S @$$^W4ORD@(HZM,"ZICER","V",NOM)=RESST
+ ;
+ D PUT^%W1PRM("BITZICRES",RESST)
+ Q RESST
+ ;
+ ;
+HB(TX) ;
+ I $G(TX)="" Q ""
+ Q $$D2U^%L1CNV(TX) ; -- 21/7/26
+ I '$D(TS1) D ^%L1TS
+ Q $TR(TX,TS0,TS1)
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

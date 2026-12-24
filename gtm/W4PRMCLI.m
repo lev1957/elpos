@@ -1,0 +1,11 @@
+W4PRMCLI ; [ 23.07.26 10:40 ] [ 
+SAVE(PRM) ;
+ D ^%W1GETPR(PRM)
+ S @$$^W4PRM@("CLICK","URL")=URL
+ S @$$^W4PRM@("CLICK","TERM")=TERM
+ S @$$^W4PRM@("CLICK","USER")=USER
+ S @$$^W4PRM@("CLICK","PSW")=PSW
+ Q 1
+ 
+ 
+ 

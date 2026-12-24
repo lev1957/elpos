@@ -1,0 +1,24 @@
+W1PC(UID,OID,SUM,SUME,CNAME,CNC) ; [ 03.09.10 12:01 ] [
+ Q
+ N (JB,%ARG,%REM,OID,UID,SUM,SUME,CNAME,CNC,WCC)
+ D ^%L1TS,^W4MDPPC
+ S MKR=1
+PC ;
+ S MAS(1)=MKR
+ S MAS(5)=$S(MKR:" xewn",1:"gewll wzrd")
+ S MAS(7)="" I CNC="Y" S MAS(7)="dpnfd lehia"
+ S MAS(10)=$$^%L1DC($H,1)_" "_$$T^%L1TIME($P($H,",",2))
+ S MAS(15)=$G(@$$^WCG@("RSNAME"))
+ S MAS(20)=$G(@$$^WCG@("RSPHONE"))
+ S MAS(25)=UID
+ S MAS(30)=CNAME
+ S MAS(35)=901
+ S MAS(40)=OID
+ S MAS(50)=$J(SUM,2,2)
+ S MAS(55)=$J(SUME,2,2)
+ S MAS("EHAD")=""
+ S LAB="WCPC"
+ D ^W4CB
+ I MKR S MKR=0 G PC
+ I MKR,$G(WCG("RCOPY")) S MKR=0 G PC
+ Q

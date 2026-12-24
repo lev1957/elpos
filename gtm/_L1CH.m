@@ -1,0 +1,6 @@
+%L1CH ; CREATING PHON BEATIFUL [ 16.12.03 10:18 ] [ 14.12.03 16:43 ] [ 12.06.03 08:49 ]
+ N %ECHO X %chista Q:%TYPCRT'="PC"  D
+ .N %VD,I,J U $P:(NOECHO:NOWRAP)
+ .W $C(27),"[1;1;25;80w"
+ .F I=1:1:25 W $TR($J("",80)," ",$C(177))
+ Q

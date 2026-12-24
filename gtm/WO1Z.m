@@ -1,0 +1,17 @@
+WO1Z ; [ 25.10.10 12:50 ] [ 30.08.10 14:45 ] [ 14.11.09 19:30 ]
+ N STOU
+ S STOU="Z900"
+ S STOU=STOU_$$NP^WO1P
+ S STOU=STOU_$$HP^WO1P
+ S STOU=STOU_$$RN^WO1P
+ S STOU=STOU_$$VER^WO1P
+ S STOU=STOU_$TR($J($$NP^WO1P,15)," ",0)
+ S STOU=STOU_$TR($J("",50)," ","!")
+ ;
+ D ^WO1WR("BKMVDATA.TXT",STOU)
+ ;
+ N FL S FL=@$$^WOG@("DIR0")_@$$^WOG@("DIR")_"BKMVDATA"
+ ZSY "unix2dos "_FL_".TXT"
+ ;TV ;
+ ZSY "zip -j "_FL_" "_FL_".TXT"
+ Q

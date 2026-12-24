@@ -1,0 +1,13 @@
+W4MPCA(SUM) ; [ 29.04.16 12:42 ] [ 13.10.15 14:19 ] [ 12.10.15 17:17 ] [
+ N (JB,%ARG,SUM)
+ ;;Q 1
+ ;
+ S HZM=$$GETP^%W1PRM("HZM") I '$$^W4ISORD(HZM) Q 0
+ I $$ITRA^W4HZMST(HZM)'>0 Q 0
+ S VIZ=$$GET^W4TMPPAY(3,"CREDITCARDNUMBER") I 'VIZ Q 0
+ I '$G(@$$^WMG@("ONESWIPE")) Q 0
+ S OK=0
+ N N S N="" F  S N=$O(@$$^WMCA@(N)) Q:N=""  D  Q:OK
+ .I $E(VIZ,1,$L(N))=N S OK=1
+ Q OK
+ 

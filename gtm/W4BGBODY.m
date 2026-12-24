@@ -1,0 +1,125 @@
+W4BGBODY ; [ 09.09.26 05:46 ] [ 08.09.26 17:47 ] [ 07.09.26 12:36 ] 
+ ;;I $G(@$$^W4PRM@("ASH","MASOF"))=1411618,'$$GET^%W1PRM("W4BO") D PUT^%W1PRM("BODYURL","#000000") Q
+ I $$^W6 D PUT^%W1PRM("BODYURL",$$W6) Q
+ I $$CLRCSR'?1U.E D PUT^%W1PRM("BODYURL","w4bgbody.jpg") Q
+ N BGG,GRD S GRD=$$GRD
+ D PUT^%W1PRM("BODYURL",GRD)
+ Q
+ ;
+BG(STAM) ;
+ ;;I $G(@$$^W4PRM@("ASH","MASOF"))=1411618,'$$GETP^%W1PRM("W4BO") Q "#000000"
+ I $$^W6 Q $$GRD^W3CSS($$W6)
+ I $$CLRCSR'?1U.E Q "background-image:url('w4bgbody.jpg')"
+ ;
+ N GRD S GRD=$$GRD
+ I GRD["-" Q $$GRD^W3CSS(GRD)
+ Q "background-color:"_GRD
+ ;
+BG5(STAM) Q $$GRD^W3CSS("DARKGREY^LIGHTGREY")
+BG51(STAM) Q $$GRD^W3CSS("EFEFEF^FFFFFF")
+W6(STAM) Q "#C0C0C0-#EFEFEF"
+ ;
+GRD() ;
+ N BGG,GRD S BGG=$$GRD^W4PRM
+ I BGG["-",$L(BGG)>12 S GRD=BGG
+ E  I $TR(BGG,"#","")?6(.A.N) S GRD=BGG
+ E  S GRD="E0CFB5-FFFFFF"
+ Q GRD
+ ;
+HDORDBG() ;
+ N CLRCSR,BG S CLRCSR=$$CLRCSR
+ I CLRCSR?1U.E D  Q BG
+ .S BG=$G(@$$GLPRM@(CLRCSR,"HDORDBG"))
+ .I BG="" S BG="background-color:#990000" Q
+ .
+ .I $TR(BG,"#","")?6(.A.N)1"-"6(.A.N) S BG=$$GRD^W3CSS(BG) Q
+ .I BG[".jpg"!(BG[".png") S BG="background-image:url('"_BG_"')" Q
+ .S BG="background-color:"_BG
+ Q "background-image:url('w4bgkpvn.jpg')"
+ ;
+HDORDFG() ;
+ N FG
+ N CLRCSR S CLRCSR=$$CLRCSR
+ I CLRCSR?1U.E D
+ .S FG=$G(@$$GLPRM@(CLRCSR,"HDORDFG"))
+ I $G(FG)="" S FG="yellow"
+ Q FG
+ ;
+HDORDRKVBG() ;
+ N CLRCSR S CLRCSR=$$CLRCSR
+ I CLRCSR?1U.E Q $G(@$$GLPRM@(CLRCSR,"HDORDRKVBG"))
+ Q "#990000"
+ ;
+HDORDRKVFG() ;
+ N CLRCSR S CLRCSR=$$CLRCSR
+ I CLRCSR?1U.E Q $G(@$$GLPRM@(CLRCSR,"HDORDRKVFG"))
+ Q "white"
+ ;
+CLRCSR() 
+ Q $G(@$$GLPRM)
+ ;
+GLPRM() ; 
+ I $$GETP^%W1PRM("ELPOS") Q $$^W4GL("W4CLRCSR")
+ Q "^|$$^W3MAIN|W3COLOR"
+ ;
+IFRBG() ;
+ N CLRCSR S CLRCSR=$$CLRCSR
+ I CLRCSR?1U.E Q $G(@$$GLPRM@(CLRCSR,"IFRBG"))
+ Q "WHITE"
+ ;
+CLRCSRBG()
+ N CLRCSR S CLRCSR=$$CLRCSR
+ I CLRCSR'?1U.E Q $$BG
+ N BG S BG=$G(@$$GLPRM@(CLRCSR,"BG"))
+ I BG="" S BG=$$BG
+ Q BG
+ ; 
+CLRCSRBGBO()
+ N CLRCSR S CLRCSR=$$CLRCSR
+ I CLRCSR'?1U.E Q $$BG
+ N BGBO S BGBO=$G(@$$GLPRM@(CLRCSR,"BGBO"))
+ I BGBO="" Q "w4bgbody.jpg"
+ Q BGBO
+ ; 
+BRDCLR() ; 
+ N CLRCSR S CLRCSR=$$CLRCSR
+ I CLRCSR'?1U.E Q "#b54800"
+ N BDCLR S BDCLR=$G(@$$GLPRM@(CLRCSR,"BRDCLR"))
+ I BDCLR="" Q "#B54800"
+ Q BDCLR
+ ;
+BGHD() ; 
+ N CLRCSR S CLRCSR=$$CLRCSR
+ I CLRCSR'?1U.E Q "#990000"
+ N BGHD S BGHD=$G(@$$GLPRM@(CLRCSR,"BGHD"))
+ I BGHD="" Q "#990000"
+ Q BGHD
+ ;
+FGHD() ; 
+ N CLRCSR S CLRCSR=$$CLRCSR
+ I CLRCSR'?1U.E Q "yellow"
+ N FGHD S FGHD=$G(@$$GLPRM@(CLRCSR,"FGHD"))
+ I FGHD="" Q "YELLOW"
+ Q FGHD
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

@@ -1,0 +1,7 @@
+WMMESERR(A) ; [ 20.09.15 18:51 ] [ 16.09.15 10:23 ] [ 23.08.15 09:20 ]
+ N STR,N1,STPC S:A["=" A=$P(A,"=",2,255)
+ D ^WMPC(A,0)
+ S STR=""
+ S N1="" F  S N1=$O(STPC(N1)) Q:N1=""  S STR=STR_STPC(N1)_" "
+ S STR=$$INVH^%L1FRM(STR)
+ Q STR

@@ -1,0 +1,95 @@
+W4PCHB(HZM,MAKOR) ; [ 02.07.25 16:19 ] [ 02.01.25 15:00 ] [ 16.09.24 19:24 ] 
+ N (JB,%ARG,%REM,HZM,MAKOR,BLIPR,P1TNOPR,HSBENG,W4BONVW); -- BLIPR - BLI PERUT
+ Q:'$$^W4ISORD(HZM)
+ D ^W4IN
+ ;
+ I $$ITRA^W4HZMST(HZM)>.5,'$$^W4CLOSE(HZM) D  Q
+ .N A S A=$$PCHSB^W4MENUBT(HZM)
+ ;
+ ;;S ^AA("W4PCHB",HZM,$H)=1 ; ***
+ I '$G(MAKOR),'$$^W4CLOSE(HZM) Q
+ ;
+ I $$^W4CLOSE(HZM)!$D(W4BONVW),'$$SHUL^W4HZMST(HZM),$$SHULA^W4HZMST(HZM) D  Q
+ .N NOM S NOM=$O(@$$^W4ORD@(HZM,"CB","ASR",999),-1)
+ .I $G(MAKOR),NOM,$D(@$$^W4ORD@(HZM,"ETHB2",NOM,"PC")) Q  ; -- 19.04.23
+ .D ^W4PCHB2(HZM)
+ ;
+ S NCAB=$$NCAB^W4HZMST(HZM)
+ N LKHN
+ S %REM=$$GET^%W1PRM("REM")
+ S IET="ETHB",ITS=2,SHM="NCAB",P1HZHB="",SHET=1
+ ;
+ ;;I $G(MAKOR),$D(@$$^W4ORD@(HZM,IET,"PC")) Q  ; --- ??? 19.04.23
+ ;
+ ;;S ^AA("W4PCHB","W4HZTM")=1
+ D P1^W4HZTM
+ ;
+ I $$HB2LK^W4PRM,$$MULTYPAY(HZM) D
+ .D ^W4HB2LK(HZM)
+ ;
+ I '($D(@$$^W4ORD@(HZM,IET))#2) D
+ .I $$SHUL^W4HZMST(HZM) D
+ ..N PRCLS S PRCLS=0
+ ..I $$HZM^W4MSL(HZM),'$$DLV^W4CLOSE(HZM),'$$GETP^%W1PRM("CLSDAY"),'$$GETP^%W1PRM("CLSORD"),'$$CLSDLV^W4PRM!($$TSHL^W4HZMST(HZM)<0) D
+ ...D PUT^%W1PRM("CLSORD",1) S PRCLS=1
+ ..D ^W4SGHB(HZM)
+ ..I PRCLS D KILL^%W1PRM("CLSORD")
+ ;
+ I '$D(@$$^W4ORD@(HZM,IET,"PC")),$G(@$$^W4ORD@(HZM,IET)) S @$$^W4ORD@(HZM,IET,"PC")=$H
+ Q
+ ;
+ ;
+TV(DET) N HZM
+ N BLIPR I '$G(DET) S BLIPR=""
+ S HZM=$$GET^%W1PRM("HZM")
+ I 'HZM Q -1
+ I $D(@$$^W4ORD@(HZM))<11 Q -2
+ D W4PCHB(HZM)
+ Q 1
+ ;
+MULTYPAY(HZM) ; 
+ N VT,SH S SH=0
+ S VT="" F  S VT=$O(@$$^W4ORD@(HZM,"CB",VT)) Q:VT=""  D 
+ .N IND S IND="" F  S IND=$O(@$$^W4ORD@(HZM,"CB",VT,IND)) Q:IND=""  D 
+ ..S SH=SH+1
+ I SH>1 Q 1 
+ Q 0 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

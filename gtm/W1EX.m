@@ -1,0 +1,9 @@
+W1EX ; [ 08.02.26 18:53 ] [ 
+ N CMD
+ S CMD=$ZCMD
+ S ^AA("W1EX","CMD")=CMD
+ I CMD["CMD=" S CMD=$P(CMD,"CMD=",2,200)
+ D ^W1EXM(CMD)
+ Q
+ 
+ 

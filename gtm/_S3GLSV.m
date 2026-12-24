@@ -1,0 +1,57 @@
+%S3GLSV(MAC,FILE,PRM) ;     [ 04.02.26 16:21 ] [ 04.02.24 15:12 ] [ 
+ Q:$G(^S3NOGIB)=1
+ N $ZT S $ZT="S zr=$R X ^ZT  ZG "_$ZL_":ER^%S3GLSV"
+ S MAC=$$^%S1MCIND(MAC)
+ ;
+ N %PR,%MAC1,%MAC2,%ORD,%DEV,FLAG
+ N MSD0 S MSD0=$G(MSD) N MSD S MSD=MSD0
+ I '$G(MSD) S MSD=$$GET^%W1PRM("MSD")
+ N DIR S DIR=$P(FILE,"/",1,$L(FILE,"/")-1)
+ I $$^%L1ZOS(10,DIR)<0 D
+ .ZSY "mkdir -p "_DIR
+ ;
+ C FILE O FILE:(APPEND)
+ U FILE
+ I $G(PRM)="K" W "#K "_MAC,! G END
+ S %PR=0,FLAG=0
+ ;
+ I $D(@MAC)
+ S %MAC1=$R,%MAC2=$E($R,1,$L($R)-1)_$S(MAC["(":",",1:"")
+ ;
+ I ($D(@MAC)#10)'=0 S %PR=1 D
+ .W MAC,!,$G(@MAC),!
+ .D REM(MAC,@MAC)
+ ;
+ I $G(PRM)=1 G END
+ I %MAC1["(" S %MAC1=$E(%MAC1,1,$L(%MAC1)-1)_","""")"
+ I %MAC1'["(" S %MAC1=%MAC1_"("""")"
+ S %MAC1=$Q(@%MAC1) I %MAC1="" G END
+ ;
+PR F  Q:%MAC1'[%MAC2  Q:%MAC1=""  W %MAC1,!,$G(@%MAC1),! D REM(%MAC1,$G(@%MAC1)) S %MAC1=$Q(@%MAC1) Q:%MAC1=""
+ ;
+END C FILE
+ K %MAC1,%MAC2,%PR,%ZE,%IND,%IND1,%IND2 Q
+ ;
+ER D SVER^%L1X G END
+ ;
+REM(IND,TXT) ;
+ Q:'$G(@$$^W4PRM@("REMGIB"))
+ I '$D(MSD) S MSD=$$GET^%W1PRM("MSD") Q:'MSD
+ N REMGIB,DT S DT=$$^W4DZ
+ S REMGIB=$$REMGIB
+ L +@REMGIB@(MSD,DT):2
+ N SH S SH=$O(@REMGIB@(MSD,DT,9999999),-1)+1
+ S @REMGIB@(MSD,DT,SH)=IND
+ S @REMGIB@(MSD,DT,SH+1)=TXT
+ L -@REMGIB@(MSD,DT)
+ Q
+ ;
+REMGIB(STAM) Q "^|$$^W3MAIN|REMGIB"
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

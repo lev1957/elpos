@@ -1,0 +1,245 @@
+W4HZHC1 ; DOCH HAZMANOT;   [ 27.12.18 06:16 ] [ 26.12.18 12:51 ] [ 20.12.18 19:35 ] 
+ S $ZT="S zr=$R X ^ZT  ZG "_$ZL_":ERWB^%L1X"
+ Q:'$G(JB)
+ K ^D
+ I '$D(@$$^W4GL("P1IR")@(0)),$D(@$$^W4GL("P1IR"))>9 D
+ .S @$$^W4GL("P1IR")@(0)="TAKEAWAY"
+ ;
+ K @$$^%W1GLPRM
+ S @$$^%W1GLPRM@("BEGIN")=1
+ S @$$^%W1GLPRM@("REPN")=$G(%ARG("REPN"))
+ ;
+ S TMPIR=$$^W4MAIN("TMPIR") K @TMPIR
+ N IRS S IRS="" F  S IRS=$O(@$$^W4GL("P1IR")@(IRS)) Q:IRS=""  D
+ .N IR1 S IR1=$G(^(IRS)) I $L(IR1) S @TMPIR@(IR1)=IRS
+ Q
+ ;
+TRH ;
+ I DATH<(METRH-60) S OK=0 Q
+ I %REPN="HZHM",DATH<METRH S OK=0 Q
+ I DATH>ADTRH S OK=0 Q
+ Q
+ ;
+ ;
+HZM ;
+ S PRMSD=0,PRMSL=0
+ ;
+ S PRMSL=1
+ ;
+ S TMPIR=$$^W4MAIN("TMPIR")
+ S %SCRN=$S(PRMSL:"P1HZ",1:"P1HZMS")
+ ;
+ D GA^W4SCREF(%SCRN,$$^W4ORD_"(HZM)")
+ ;
+ S BAIT=$$BAIT^W4HZMST(HZM),DIRA=$$DIRA^W4HZMST(HZM)
+ I BAIT,DIRA S BAIT=BAIT_"/"_DIRA
+ S ADR=BAIT_" "_$$KTV^W4HZMST(HZM)
+ ;
+ S IR=$$IR^W4HZMST(HZM)
+ ;
+ S SOAD=$$^W4SOAD(HZM)
+ ;
+ I PRMSL D  S:$$^W4MSD(NMB) OK=0 Q:OK'=1  ; -- MISHLOHIM
+ .S SHAA=$P($P(SHAA,":",1,2)," ")
+ ;
+ I PRMSD D  S:$$^W4MSL(NMB) OK=0 Q:OK'=1  ; ---- MISSADA
+ .S TRH=$P(ZMANK,"  ")
+ .S SHAA=$P(ZMANK,"  ",2)
+ ;
+ N DTH S DTH=$$^%L1DC(TRH,3)
+ D D(.1)
+ I DTH<METRH S OK=0 Q
+ D D(.2)
+ I DTH>(ADTRH+1) S OK=0 Q
+ D D(.3)
+ I DTH=(ADTRH+1),SHAA'<$$SHAAZ^W4PRM!$$^W4SHAAZ S OK=0 Q
+ D D(.4)
+ ;
+ I $$^W4ISCDLK(LKHN) S NMB=LKHN
+ N NMB1 S NMB1=$TR(NMB,"-","")
+ D D(.5)
+ ;
+ D D(.6)
+ S SUGS=$$SUGL^W4L(NMB)
+ I $$TAW^W4DLPK(NMB) S SUGS=$$TAW
+ I $G(ADSUGS),SUGS<MESUGS!(SUGS>ADSUGS) S OK=0 Q
+ D D(.7)
+ S SUGS1=$$SUGL1^W4L(NMB)
+ D D(1)
+ I PRMSL,$G(MEPSL),PSL<MEPSL!(PSL>$G(ADPSL)) S OK=0 Q
+ ;
+ S IR=$$SPA^%L1FRM($G(IR))
+ I $$^W4MSL(NMB),IR="" S IR="TAKEAWAY"
+ I IR="eti aia` lz" S IR="aia` lz"
+ ;
+ I $$^W4MSL(NMB),$G(MEIR)=0,ADIR=0,'$$TAKEAWAY(IR) S OK=0 Q
+ I $G(MEIR)=1,$G(ADIR),ADIR=$O(@$$^W4GL("P1IR")@(999999),-1),'$$TAKEAWAY(IR) G VIBMKBL
+ I '$G(MEIR),$G(ADIR),ADIR=$O(@$$^W4GL("P1IR")@(999999),-1)!(ADIR>99999) G VIBMKBL
+ I $G(MEIR)?1N.N,$G(ADIR)?1N.N,$L(IR),$G(@TMPIR@(IR))<MEIR!($G(@TMPIR@(IR))>ADIR) S OK=0 Q
+ ;
+VIBMKBL ;
+ D D(2)
+ I $G(MEMKBL),$G(ADMKBL),MKBL<MEMKBL!(MKBL>ADMKBL) S OK=0 Q
+ ;
+ I ADSHAA>24,$$^W4SHAAZ,SHAA<$$SHAAZ^W4PRM,$$^%L1DC($P(ZMANK,"  "),3)=METRH S OK=0 Q
+ S SHAA1=$S($$^W4SHAAZ&(SHAA<$$SHAAZ^W4PRM)&(ADSHAA>24):SHAA+24,1:SHAA)
+ I SHAA1<MESHAA!(SHAA1'<ADSHAA) S OK=0 Q
+ D D(3)
+ ;
+ N STS,I D MVT
+ S QUERY=$G(QUERY)
+ I QUERY["melyz",QUERY["opkezn" S SUGT=CODTS D  G TS
+ .S SUGT1=$G(MVT(SUGT))
+ .S SUGT=SUGT_" "_SUGT1
+ ;
+ S SUGT="",STS=$G(@$$^W4ORD@(HZM,"CB"))
+ F I=2:1:5 I $P(STS,"\",I) S SUGT=SUGT_(I-1)_","
+ I $P(STS,"\",9) S SUGT=SUGT_"5,"
+ I SUGT'[4,$D(@$$^W4ORD@(HZM,"CB","ASR")) S SUGT=SUGT_"4,"
+ S SUGT=$E(SUGT,1,$L(SUGT)-1)
+ ;
+TS ;
+ S MESUGT=$G(MESUGT)
+ I '$G(ADSUGT) S ADSUGT=99999
+ ;
+ D D(5)
+ I MESUGT>0 S OK=0 F I=MESUGT:1:ADSUGT I SUGT[I S OK=1 Q
+ I MESUGT>0 Q:'OK
+ ;
+ D
+ .S SUGT1=""
+ .N I,S F I=1:1:$L(SUGT,",") S S=$P(SUGT,",",I),SUGT1=SUGT1_$G(MVT(S))_";"
+ S SUGT1=$E(SUGT1,1,$L(SUGT1)-1)
+ ;
+ D D(6)
+ S SHL=$G(%ARG("SHL"))
+ I SHL=1&(SHUL<TSHL)!(SHL=2&(SHUL'<TSHL)) S OK=0 Q
+ ;
+ S SHAASG=$ZD($$MKRTIME^W4HZMST(HZM),"24:60")
+ S TRLK=$$HRAED^W4HZMST(HZM)
+ ;
+ D D(7)
+ I PRMSL D  Q
+ .S x1=$S(TSHL<0:-1,1:1) Q
+ ;
+ S x1=-$$SBIT^W4HZMST(HZM),x2=-$$SHNHP^W4HZMST(HZM)
+ S x3=$$SHNH^W4HZMST(HZM)+$$IGUL^W4HZMST(HZM)
+ S x4=DMSH,x5=TSHL,x7=$G(SOAD)
+ ;
+ I TSHL+HNH,'$G(SOAD),$G(NMB),$$^W4MSD(NMB),$$^W4DLPK(NMB) D
+ .I $G(@$$^W4PRM@("MSPSD"))=1 S x7=1
+ ;
+ S x6=""
+ I x2+x3+TSHL'<1 S x6=$J((x2+x3/(TSHL+x2+x3))*100,2,2)
+ Q
+ ;
+ ;
+TAW(STAM) ;
+ N N,OK S N="",OK=0
+ F  S N=$O(@$$^W4GL("SUGS")@(N)) Q:N=""  D  Q:OK
+ .I $TR(^(N),". ","")="TAW"!($TR(^(N),". ","")="TAKEAWAY") S OK=1
+ Q N
+ ;
+ ;
+MVT ;
+ S MVT(1)="onefn"
+ S MVT(2)="wiy"
+ S MVT(3)="`-k"
+ S MVT(4)="dtwd"
+ S MVT(5)="yelz"
+ Q
+ ;
+ ;
+PRM ;
+ S MESUGS=$G(%ARG("MESUGS"))
+ S ADSUGS=$G(%ARG("ADSUGS")) I 'ADSUGS S ADSUGS=99999
+ S MEPSL=$G(%ARG("MEPSL"))
+ S ADPSL=$G(%ARG("ADPSL")) I 'ADPSL S ADPSL=9999
+ S MEMKBL=$G(%ARG("MEMKBL"))
+ S ADMKBL=$G(%ARG("ADMKBL")) I 'ADMKBL S ADMKBL=99999
+ S MESHAA=$G(%ARG("MESHAA"))
+ S ADSHAA=$G(%ARG("ADSHAA"))
+ I 'ADSHAA S ADSHAA=99
+ I ADSHAA<MESHAA S ADSHAA=ADSHAA+24
+ S MESUGT=$G(%ARG("MESUGT"))
+ S ADSUGT=$G(%ARG("ADSUGT")) I 'ADSUGT S ADSUGT=99
+ Q
+ ;
+TAKEAWAY(IR) ;
+ I $TR(IR," .","")'="TAKEAWAY",$TR(IR," .","")'="TAW" Q 0
+ Q 1
+ ;
+D(NOM) ; 
+ ;;S ^D(HZM)=NOM 
+ Q 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

@@ -1,0 +1,26 @@
+%L2SRV ; [ 09.12.05 21:48 ] [
+ N (%UPRCOD,%XMSG,%XMSGV,%XMSGN,%CV,%POSIC,%HBRY) N $ZT
+ S $ZT="S zr=$R X ^ZT  ZG "_$ZL_":ER^%L1X"
+0 K (%L2MN) D ^%L1C,^P1IN
+ S J=0 K MM F I=1:1 S T=$T(MENU+I) Q:T=""  Q:T["Q  ;"  I @$P(T,";",2) S J=J+1 S MM(J)=$P(T,";",3),MM1(J)=$P(T,";",4)
+ S MM(0)=" SERVER MANAGER "
+ S MAC="MM" D ^%L2MENU I %I=1 Q
+ D @MM1(%I) G 0
+1 ;
+ D SHOW
+ U 0:(NOWRAP:ECHO)
+ZP R !!," PORT NUMBER : ",PORTN Q:PORTN=""
+ I 'PORTN!(PORTN'?4N) W *7 G ZP
+ J single^%L2SRV1(PORTN,4)
+ H 2 D SHOW
+ Q
+2 ;
+ D ^%L2SRVS
+ Q
+3 D SHOW
+ U 0:(NOWRAP:ECHO)
+ZJ R !!," JOB NUMBER (ALL - '*'): ",JOBN Q:JOBN=""
+ I JOBN="*" S ^SCKSERV=-1 H 2 D SHOW Q
+ S ^SCKSERV(JOBN)=-1 H 2 S ^SCKSERV(JOBN)=-1
+ D SHOW
+ Q

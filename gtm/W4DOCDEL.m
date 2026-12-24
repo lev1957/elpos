@@ -1,0 +1,11 @@
+W4DOCDEL(VD,NOM) ; [ 27.12.15 19:01 ] [
+ I '$G(NOM) Q 0
+ I $G(VD)="" Q 0
+ I $D(@$$^W4GL("W4DOC")@(+NOM,VD,"DEL")) Q 1
+ I $D(@$$^W4GL("W4DOC")@(+NOM,VD,"DELETED")) Q 1
+ Q 0
+ ;
+DELETED(NUMBER) ;
+ N GL S GL=$$GL^W4DOC(NUMBER)
+ I $D(@GL@(+NUMBER,"DELETED")) Q 1
+ Q 0

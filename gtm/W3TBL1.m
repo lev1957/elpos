@@ -1,0 +1,25 @@
+W3TBL1(LNG,SCR) ; [ 29.12.21 07:12 ] [ 28.04.08 10:53 ] [
+ N (%UPRCOD,%XMSG,%XMSGV,%XMSGN,%CV,%POSIC,%HBRY,LNG,SCR) D ^%L1C
+ S GL="^"_SCR
+ D GET
+ S %SCRN=SCR
+SC S %SC("MOVE")="" D ^%L1SC
+ D IS3^%L1GET
+ I %S=1 G SC
+ I %S=0 G END
+ D SAVE
+END K ^TEMP(%L3MYDVN) Q
+ ;
+GET ;
+ K ^TEMP(%L3MYDVN)
+ S N="",I=0 F  S N=$O(@GL@(LNG,N)) Q:N=""  D
+ .S I=I+1,^TEMP(%L3MYDVN,I)=$G(@GL@(LNG,N))
+ Q
+ ;
+SAVE ;
+ K @GL
+ F I=1:1 Q:'$D(^TEMP(%L3MYDVN,I))  D
+ .S A=$G(^(I)) Q:A=""
+ .S @GL@(LNG,I)=A
+ Q
+ 

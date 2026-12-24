@@ -1,0 +1,27 @@
+WMGP(STAM) ; [ 18.07.17 11:08 ] [ 15.07.16 15:30 ] [ 20.09.15 18:59 ] 
+ Q $$^W4GL("WMGP")
+ ;
+SET(ST,SUG1,SUG2)
+ N $ZT
+ N BL S BL=1800
+ N H S H=$$^W4DZ
+ N NP S NP=$$NP
+ I '$D(TSS) D ^%L1TS
+ ;
+ I $G(SUG2)="" D  Q
+ .S @$$WMGP@(H,JB,NP,SUG1)=$TR($E(ST,1,BL),TSS,TS0)
+ .S @$$WMGP@(H,JB,NP,SUG1,"H")=$H
+ .I $L(ST)>BL D
+ ..S @$$WMGP@(H,JB,NP,SUG1_1)=$TR($E(ST,BL+1,2*BL),TSS,TS0)
+ ;
+ S @$$WMGP@(H,JB,NP,SUG1,SUG2)=$TR($E(ST,1,BL),TSS,TS0)
+ S @$$WMGP@(H,JB,NP,SUG1,SUG2,"H")=$H
+ I $L(ST)>BL D
+ .S @$$WMGP@(H,JB,NP,SUG1_1,SUG2)=$TR($E(ST,BL+1,2*BL),TSS,TS0)
+ Q
+ ;
+NP(STAM) ;
+ N H S H=+$H
+ Q $O(@$$WMGP@(H,JB,9999999),-1)+1
+ 
+ 

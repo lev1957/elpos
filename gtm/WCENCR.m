@@ -1,0 +1,9 @@
+WCENCR(IN) ; ENCRYPTION ; [ 29.08.10 07:07 ] [
+ N I,OUT,X S OUT=""
+ F I=1:1:$L(IN) D
+ .S X=$A(IN,I)
+ .D
+ ..I X>128 S X=2*(256-X) Q
+ ..I X<128 S X=2*X-1
+ .S OUT=OUT_$C(X)
+ Q OUT

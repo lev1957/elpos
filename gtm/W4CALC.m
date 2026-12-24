@@ -1,0 +1,159 @@
+W4CALC(HZM) ; [ 16.01.22 11:11 ] [ 30.11.21 12:06 ] [ 27.10.20 16:34 ] 
+ N (JB,%ARG,%REM,HZM,STNEW) D ^W4IN
+ I $G(HZM)<0 Q
+ I $G(HZM)="" Q
+ I '$$^W4HZFULL(HZM) Q
+ I $$^W4CLOSE(HZM) Q
+ N $ZT S $ZT="S zr=$R X ^ZT  ZG "_$ZL_":SVER^%L1X"
+ ;
+ S GLB=$$^W4ORD_"(HZM)",NMB=$$NMB^W4HZMST(HZM),PRMHNMB=NMB
+ S TSHL=$$TSHL^W4HZMST(HZM)
+ ;
+ N I,ST,TSF,PAR,PAR1,SUM1,KAM,MH,SUM,HRP,SUG,N,PROTH,PROTH0,TSFHN
+ ;
+ S:'$G(STNEW) STNEW=1
+ ;
+ S PROTH0=0 I $G(NMB),+$$AH^W4L(NMB)=100,$$^W4PRMAHP(NMB) S PROTH0=1
+ ;
+ F I=1:1 Q:'$D(@GLB@(I))  D
+ .S ST=$G(^(I))
+ .D G^W4SCV(HZSCR,ST)
+ .I $$NOMOD(ST),'STNEW Q  ;WAS '$$^W4OTH
+ .S TSF=0,TSFHN=0,STNEW=1,PROTH=0
+ .I $E(PAR) K TSF0
+ .
+ .I $L(PAR),$$^W4PRTBH(PAR),$P($G(@GLB@(I)),"\",2)'="*" D
+ ..S $P(@GLB@(I),"\",2)=$P($G(@GLB@(I)),"\",2)_"*"
+ .
+ .I $G(PAR),'$$^W4OTH(HRP),'$$^W4PRMAHP(NMB),$P(ST,"\",4)="" D  ; -- REST MH
+ ..S $P(@GLB@(I),"\",4)=$$MH^W4P(PAR)
+ ..S MH=$$MH^W4P(PAR)
+ .
+ .I $G(PAR),$P(ST,"\",5)<0,'$D(@GLB@("BIT",I)),TSHL'<0 D SETBIT(I) ; REST "BIT"
+ .
+ .I $E(PAR)="-",PAR["%",$G(SUM1) D  Q
+ ..N SUM0 S SUM0=SUM1
+ ..I $P(ST,"\",12) S SUM0=SUM0-$G(TSF0) ; -- BEZ TOSEF ESLI FLAG NE BRAT ANAHU S TSF
+ ..S $P(@GLB@(I),"\",7)=$J(SUM0*PAR*.01,2,2)
+ .
+ .N N S N="" F  S N=$O(@GLB@(I,N)) Q:N=""  D
+ ..I '($D(^(N))#2) D
+ ...S $P(@GLB@(I,N),"\")=$$SHEM^W4P(N)
+ ...S $P(@GLB@(I,N),"\",3)=1
+ ..I PROTH S $P(@GLB@(I,N),"\",2)=0
+ ..S STSF=$$SUMTSF(GLB,I,N)
+ ..S TSF=TSF+STSF I '$$^W4PRTBH(N) S TSFHN=TSFHN+STSF
+ .
+ .I PROTH0 S TSF=0
+ .S SUM1=KAM*MH+TSF
+ .S TSF0=TSF
+ .S $P(@GLB@(I),"\",6,7)=$J(TSF,2,2)_"\"_$J(SUM1,2,2)
+ .S SUM1=KAM*MH+TSFHN ;  -- FOR CALC DISC
+ ;
+ N SHNH S SHNH=$$SHNH^W4HZMST(HZM)
+ D PUT^W4HZMST(HZM,"HNH",SHNH)
+ N SHUL S SHUL=$$SSHUL^W4HZMST(HZM) ;;-$$SODEFMZ^W4HZMST(HZM) ; -- 27.10.20 -> COMMENT
+ D PUT^W4HZMST(HZM,"SHUL",SHUL)
+ D PUT^W4HZMST(HZM,"SHULA",$$SAS^W4HZMST(HZM))
+ D PUT^W4HZMST(HZM,"DMSH",$$TOTDMS^W4HZMST(HZM))
+ D PUT^W4HZMST(HZM,"TSHL",$$TOTORD^W4HZMST(HZM))
+ ;
+ D PARTIGUL(HZM)
+ ;
+ N MZM S MZM=$$SMZ^W4HZMST(HZM)-$$SODEFMZ^W4HZMST(HZM)
+ S $P(@$$^W4ORD@(HZM,"CB"),"\",2)=MZM
+ S $P(@$$^W4ORD@(HZM,"CB"),"\",3)=$$SCH^W4HZMST(HZM)
+ S $P(@$$^W4ORD@(HZM,"CB"),"\",4)=$$SCA^W4HZMST(HZM)
+ S $P(@$$^W4ORD@(HZM,"CB"),"\",5)=$$SAS^W4HZMST(HZM)
+ S $P(@$$^W4ORD@(HZM,"CB"),"\",9)=$$STL^W4HZMST(HZM)
+ S $P(@$$^W4ORD@(HZM,"CB"),"\",10)=$$STIP^W4HZMST(HZM)
+ ;
+ I $G(JB),$$D^W3TMPORD(JB)=11 D
+ .D PUT^W3HZMST(JB,"HNH",SHNH)
+ .D PUT^W3HZMST(JB,"SHUL",$$SSHUL^W4HZMST(HZM))
+ .D PUT^W3HZMST(JB,"SHULA",$$SAS^W4HZMST(HZM))
+ .D PUT^W3HZMST(JB,"DMSH",$$TOTDMS^W4HZMST(HZM))
+ .D PUT^W3HZMST(JB,"TSHL",$$TOTORD^W4HZMST(HZM))
+ ;
+ I $$MYCHECK^W4PRM,$G(JB) J SYNCORD^WMCHFUNC(HZM,JB)
+ Q
+ ;
+ ;
+SUMTSF(GLB,SH,PRT) ;--- PRT - CODP LEVEL 1
+ N ST0,SUM,PAR,CD,SUMHN
+ S PAR=$P($G(@GLB@(SH)),"\") ; -- MAIN
+ S COLP=$P($G(@GLB@(SH)),"\",5) ; QN MAIN
+ ;
+ S ST1=$P($G(@GLB@(SH,PRT)),"\",2,25) ;
+ ;
+ I $E(PRT,1,2)="A-" Q 0
+ ;
+ S SUM=0,SUMHN=0 ; -- SUMHN -- TOSAFOT SHE MAGIA LAHEM ANAHA
+ ;
+ I $D(@GLB@(SH,PRT))<10 D
+ .I '$P(ST1,"\",2),ST1["\+\" S SUM=$P(ST1,"\",6)*COLP
+ .E  S SUM=$P(ST1,"\")*$P(ST1,"\",2)
+ ;
+ N MIN S MIN=1
+ I $P($G(@GLB@(SH,PRT)),"\",3)<0 S MIN=-1
+ ;
+ I $L($G(PRT)),$L($G(PAR)) D
+ .N PRTSF,A,CD,QN3,MHT S PRTSF=""
+ .F  S PRTSF=$O(@GLB@(SH,PRT,PRTSF)) Q:PRTSF=""  D
+ ..S A=$G(^(PRTSF))
+ ..S CD=$P(A,"\")
+ ..S QN3=$P(A,"\",3) I QN3["*" S QN3=QN3*$P(QN3,"*",2)
+ ..S MHT=$P(A,"\",7)
+ ..;;I MIN<0,QN3>0 S QN3=-QN3
+ ..I CD D
+ ...N INDBIT S INDBIT=SH_"-"_PRT_"-"_PRTSF
+ ...I QN3<0,'$D(@GLB@("BIT",INDBIT)) D SETBIT(INDBIT)
+ ..
+ ..;;I '$G(QN3) S QN3=MIN
+ ..S SUM=SUM+($P(A,"\",7)*QN3)
+ ..;;W "A="_A_"  QN3="_QN3_"  SUM="_SUM,!
+ Q SUM
+ ;
+ ;
+NOMOD(ST)
+ I $P(ST,"\",$L(ST,"\"))["@@" Q 1
+ Q 0
+ ;
+SETBIT(I) ;
+ N DT,T,DATCB S DATCB=$$DATCB^W4HZMST(HZM)
+ S DT=$$^%L1DC($P(DATCB," "),3)
+ S T=$P(DATCB,"  ",2) S T=T*3600+($P(T,":",2)*60)
+ S @$$^W4ORD@(HZM,"BIT",I)="00000*00000*0**"_DT_","_T_"*-*"
+ Q
+ ;
+PARTIGUL(HZM) ;
+ I $D(@$$^W4ORD@(HZM,"PART"))<10 Q
+ N IGUL S IGUL=0
+ N N S N=""  F  S N=$O(@$$^W4ORD@(HZM,"PART",N)) Q:N=""  D
+ .S IGUL=IGUL+$P($G(^(N)),"~",19)
+ ;
+ D PUT^W4HZMST(HZM,"HNH2",IGUL)
+ Q
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

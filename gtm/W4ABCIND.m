@@ -1,0 +1,7 @@
+W4ABCIND(N,NM) ; [ 10.03.17 18:59 ] [ 28.02.17 07:25 ] [ 
+ S NM=$$SPA^%L1FRM(NM)
+ S NM=$$HBR^%L1FRM(NM,10)
+ S NM=$$INV^%L1FRM(NM)
+ Q NM_$TR($J(N,12)," ",0)
+ 
+ 

@@ -1,0 +1,122 @@
+W3CPHONE ; [ 21.03.10 18:09 ] [ 10.03.10 18:14 ] [ 03.03.10 17:41 ]
+ N (PRM,%REM)
+ ;
+ F K=2:1:$L(PRM,"PSTART=[") D
+ .S ORDER=$P(PRM,"PSTART=[",K)
+ .S ORDER=$P(ORDER,"V1.START",2)
+ .S ORDER=$P(ORDER,"&PEND=V1.END]")
+ .Q:ORDER?.P
+ .S JB=$$^%W1SsID("W3ORDRCV")
+ .D PARSEORD(ORDER)
+ Q
+ ;
+PARSEORD(ORDER) ;
+ N A,B,I,COUP K ARG
+ F I=1:1:$L(ORDER,"&") D
+ .S COUP=$P(ORDER,"&",I)
+ .S COUP=$$CNWEB^%L1FRM(COUP)
+ .S A=$P(COUP,"=")
+ .S B=$P(COUP,"=",2)
+ .S:$E(A)="?" A=$E(A,2,22)
+ .I $E(A)?1U S ARG(A)=B
+ ;
+ D PUT^%W3DEB("W3CPHONE-"_(K-1),"ARG=[ARG")
+ D ORD
+ Q
+ ;
+ORD ;
+ S REST=$G(ARG("RESTID")) Q:REST=""
+ S MSD=$G(^[$$^W3MAIN]W3CPM(REST)) Q:MSD=""
+ ;;I 'MSD D PUT^%W1PRM("ERR","NOMSD") Q
+ D PUT("ORDERID","HZMLAK")
+ D PUT("ORDERDATE","DAT")
+ D PUT("CLIENTNAME","NAME","H")
+ D PUT("CLPHONE","NMB")
+ D PUT("CLCELLULAR","PELE")
+ D PUT("CLFAX","FAX")
+ D PUT("CLEMAIL","EMAIL")
+ D PUT("COMPANY","COMP","H")
+ D PUT("CITY","CITY","H")
+ D PUT("STREET","STREET","H")
+ D PUT("HOMENUM","HOME")
+ D PUT("FLOOR","FLOOR","H")
+ D PUT("FLAT","FLAT","H")
+ D PUT("ENTRANCE","ENTRANCE","H")
+ D PUT("LCOMMENTS","COMMENT","H")
+ D PUT("ORDSUM","TSHL")
+ D PUT("DLVFEENIS","DMSH")
+ D PUT("DLVPERCDISC","AHUZ")
+ D PUT("DLVDISCNIS","HNH")
+ ;
+ S SH=0
+ D ORDITEMS($G(ARG("ORDITEMS")))
+ ;
+ Q
+ ;
+PUT(ARGNM,RKV,PR) ;
+ N A S A=$G(ARG(ARGNM))
+ S VL=A
+ I $TR(VL,"-","")?1N.N S VL=$TR(VL,"-","")
+ I VL="-1" S VL=""
+ ;
+ I $G(PR)="H" S VL=$$INVH^%L1FRM(VL)
+ ;
+ I ARGNM="ORDERID" D
+ .S VL=$E(VL,7,14)
+ ;
+ I ARGNM="ORDERDATE" D  Q
+ .D PUT^W3HZMST(JB,"DAT",$E(VL,7,8)_"."_$E(VL,5,6)_"."_$E(VL,3,4))
+ .D PUT^W3HZMST(JB,"SHAA",$E(VL,10,11)_":"_$E(VL,12,13))
+ ;
+ ;
+ D PUT^W3HZMST(JB,RKV,VL)
+ Q
+ ;
+ ;
+ORDITEMS(A) ;
+ S DLM="~"
+ S DLM1=" X "
+ S DLM3="-"
+ S SH=0
+ S MAIN=$P(A,"|",$L(A,"|"))
+ S NMMAIN=""
+ S CDMAIN=""
+ I MAIN?.E1"-"1N.N1" ".E D
+ .S CDMAIN=$P($P(MAIN,"-",2)," ")
+ .S NMMAIN=$P(MAIN,"-"_CDMAIN,2,20)
+ I MAIN?." "1N.N." "1"-".E D
+ .S CDMAIN=$TR($P(MAIN,"-")," ","")
+ .S NMMAIN=$P(MAIN,"-",2,20)
+ S NMMAIN=$$INVH^%L1FRM($$SPA^%L1FRM(NMMAIN))
+ S CDMAIN=$$SPA^%L1FRM(CDMAIN)
+ S SH=SH+1
+ S QN=1
+ S MH=$J($P($G(ARG("PAYTYPE")),"|",2),2,2)
+ S HR=""
+ S UR=0
+ S @$$^W3TMPORD@(JB,SH)=UR_"~"_CDMAIN_"~"_NMMAIN_"~"_MH_"~"_QN_"~~"_HR
+ ;
+ S ADD=$P(A,"|",1,$L(A,"|")-1)
+ ;
+ N I F I=$L(ADD,"~"):-1:1 D
+ .S FLD=$P(ADD,"~",I) Q:FLD?." "
+ .S HR="",MH=""
+ .I FLD[" X " D
+ ..S COD=$$SPA^%L1FRM($P($P(FLD," X ",2)," "))
+ ..S QN=$$SPA^%L1FRM($P(FLD," X "))
+ ..S NM=$P(FLD," ",5,20)
+ .I FLD[":" D
+ ..S FLD=$P(FLD,":",2)
+ ..S COD=$P(FLD," ")
+ ..S NM=$P(FLD," ",2,20)
+ .I NM[" - " D
+ ..S NM=$P(NM," - ")
+ .
+ .S NM=$$INVH^%L1FRM($$SPA^%L1FRM(NM))
+ .
+ .S SH=SH+1
+ .S UR=1
+ .S @$$^W3TMPORD@(JB,SH)=UR_"~"_COD_"~"_NM_"~"_MH_"~"_QN_"~~"_HR
+ ;
+ D TERM^W3ORDVW
+ Q

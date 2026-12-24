@@ -1,0 +1,2 @@
+W4CIBLKH(STAM) ; [ 08.07.11 10:18 ] [
+ Q $G(@$$^W4PRM@("CIBUS"))

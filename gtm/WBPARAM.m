@@ -1,0 +1,10 @@
+WBPARAM(RKV)  ; [ 21.06.15 20:56 ] [ 08.06.15 14:29 ] [
+ Q $G(@$$^W4MAIN("WBPARAM")@(RKV))
+ ;
+SET(RKV,VL) ;
+ S @$$^W4MAIN("WBPARAM")@(RKV)=$G(VL)
+ Q
+ ;
+KILL ;
+ K @$$^W4MAIN("WBPARAM")
+ Q

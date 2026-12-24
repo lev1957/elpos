@@ -1,0 +1,64 @@
+W3ASKGET(STAM) ; [ 11.10.26 02:25 ] [ 14.01.25 15:54 ] [ 29.12.24 12:06 ] 
+ N (NOMTB)
+ D ^%L1TS
+ D MYDVN
+ N FILE S FILE=$$OU^W3ASKPTH
+ I $$^%L1ZOS(2,FILE)
+ N FILEIN
+ S FILEIN=$$IN^W3ASKPTH
+ ;
+ O FILEIN:(NEWVERSION:REWIND)
+ S URL=$$^W3ASKURL_"w3ans2ask.jsp?"
+ S PRM="MSD="_$G(^P1PRM("WEB","MSD"))_"&PSW="_$G(^P1PRM("WEB","PSW"))
+ U FILEIN W "url="_URL_PRM C FILEIN
+ ;
+ ZSY "curl -s -m 35 -o "_FILE_" -K "_FILEIN
+ ;
+ I $ZSY'=0 D  Q -.5
+ .D MSG1^P1PC(" ADSL CONNECTION ERROR ! CALL R.S.D. ")
+ ;
+ I $$^%L1ZOS(10,FILE)=-1 Q -1
+ ;
+ N A S A=""
+ ;;S $ZT="G ER"
+ ;
+ D GL^W3ASK
+ D READFILE(FILE,GL)
+ ;
+ I $G(NOMTB) M ^[$$^W3MAIN]TMPASKA(NOMTB)=@GL
+ ;
+ Q 1
+ ;
+ ; 
+READFILE(FILE,GL) ;
+ D MYDVN,^%L1TS
+ N I K @GL S I=0
+ ;
+ N BL S BL=1800
+ I '$$EXIST^%L1ZOS(FILE) Q
+ O FILE:(READONLY:REWIND)
+ ;
+ U FILE F  R A Q:$ZEOF  D
+ .S A1=$E(A,1,BL) Q:A1=""
+ .S I=I+1,@GL@(I)=$TR(A1,TSS,TS0)
+ .S I1=0 I $L(A)>BL F  D  Q:(BL*(I1+1))>$L(A)
+ ..S I1=I1+1,@GL@(I,I1)=$TR($E(A,BL*I1+1,BL*(I1+1)),TSS,TS0)
+ ;
+ C FILE
+ Q
+ ;
+ ;
+MYDVN ; 
+ S MYDVN=$$^%L3MYDVN
+ Q 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

@@ -1,0 +1,272 @@
+W3MVC ; [ 08.09.25 05:14 ] [ 20.11.24 03:14 ] [ 19.11.24 12:58 ] 
+ ;
+ADDMVC2ITEMS(PRM) ;
+ I $G(@$$^W4GL("W3MVC")@(2))=1 Q $$ADDMVC2($G(PRM))
+ ;
+ N I,N,A,ST,LAST,OK,NMMVC S OK=0
+ F I=1:1:$L(PRM,";")-1 D
+ .S N=$P(PRM,";",I) Q:'N 
+ .S A=$G(@$$^W4GL("W3MVC")@(2,N))
+ .S ST=$$STMTN(A) Q:ST=""
+ .I '$$^W6 S $P(ST,"~",7-1)=$$TV^%W1DICT($$^%W1LNG,"SALEPERSUM")
+ .S $P(ST,"~",17-1)="MVC2"
+ .S LAST=$O(@$$^W4TMPORD@(99999),-1)+1
+ .S @$$^W4TMPORD@(LAST)="0~"_ST,OK=1
+ ;
+ S @$$^W4TMPORD@("MVC2")=$H
+ Q OK
+ ;
+ ;
+ADDMVC2(PRM) ; --- HOSAFA PARIT EHAD OTOMATIT
+ N (PRM,JB,%ARG,%REM)
+ S TOTORD=$$TOTORD^W4GETSUM(JB)
+ S RES=$$MVC2(TOTORD)
+ I RES="<PUSTO>" Q 0
+ S RES="0~"_RES
+ D SETMVC^W3ST("RES","MVC2")
+ S LAST=$O(@$$^W4TMPORD@(99999),-1)+1
+ S @$$^W4TMPORD@(LAST)=RES
+ I '$D(@$$^W4TMPORD@("MVC2")) S ^("MVC2")=$H
+ Q 1
+ ;
+ ;
+MVC2(PRM) ;
+ N (PRM,JB,%ARG,%REM)
+ D GL
+ S OK=0,MVC=2,VL="<PUSTO>"
+ S HZM=$$GETP^%W1PRM("HZM")
+ I HZM>0,$$CLOSE^W4HZMST(HZM) Q VL
+ ;
+ S SUMORD=$P(PRM,";")
+ ;
+ S DT=$S($$^W4ELPOS:$$^W4DZ,1:+$H)
+ S NMB=$$GETP^%W1PRM("NMB")
+ ;
+ ;;I $D(@$$^W4TMPORD@("MVC2")) Q VL  ; -- ?
+ I $$GETP^%W1PRM("WASMVC2") Q VL
+ ;
+ S N="" F  S N=$O(@GL@(MVC,N)) Q:N=""  D  Q:OK
+ .S A=$G(^(N)),SUMMVC=$$GET2("SUMMVC",A)
+ .S DAT1=$$GET2("DAT1",A),DT1=$$^%L1DC(DAT1,3)
+ .S DAT2=$$GET2("DAT2",A),DT2=$$^%L1DC(DAT2,3)
+ .S THUM=$$GET2("THUM",A)
+ .I $G(NMB),$$^W4MSL(NMB),THUM=1 Q
+ .I $G(NMB),$$^W4MSD(NMB),THUM=2 Q
+ .I $G(DT),DT1>DT Q
+ .I $G(DT),DT2<DT Q
+ .I SUMORD<SUMMVC Q
+ .S VL=$$STMTN(A)
+ .S OK=1
+ ;
+ I VL="<PUSTO>" D CLRMVC2
+ D TESTMVC2
+ I $$WASMVC2 Q "<PUSTO>"
+ Q VL
+ ;
+ ;
+GL ;
+ S GL=$$^W4GL("W3MVC")
+ Q
+ ;
+GET2(RKVZ,STR) ;
+ N STR2,J,VL
+ S STR2="DAT1\DAT2\SUMMVC\CDMTN\NMMTN\MHMTN\KAMMTN\THUM\ISHUR"
+ S VL=""
+ F J=1:1:$L(STR,"\")  S RKV=$P(STR2,"\",J) I RKV=RKVZ S VL=$P(STR,"\",J) S OK=1 Q
+ I RKVZ="NMMTN" D
+ .N CD S CD=$$GET2("CDMTN",STR) Q:CD=""
+ .S VL=$$SHEM^W3P(CD)
+ Q VL
+ ;
+WASMVC2(STAM) ;
+ Q $D(@$$^W4TMPORD@("MVC2"))
+ ;
+CLRMVC2 ;
+ N I F I=1:1 Q:'$D(@$$^W4TMPORD@(I))  D
+ .I $$MVC2^W3HZMST(JB,I) D DELROW^W3HZORD("LV0"_I)
+ K @$$^W4TMPORD@("MVC2")
+ Q
+ ;
+TESTMVC2 ;
+ N OK S OK=0
+ N I F I=1:1 Q:'$D(@$$^W4TMPORD@(I))  D  Q:OK
+ .I $$MVC2^W3HZMST(JB,I) S OK=I
+ I OK,'$D(@$$^W4TMPORD@("MVC2")) S ^("MVC2")=$H
+ Q
+ ;
+TESTCOUP ;
+ N OK,MVC S OK=0,MVC=""
+ N I F I=1:1 Q:'$D(@$$^W4TMPORD@(I))  D  Q:OK
+ .S MVC=$$MVC^W3HZMST(JB,I)
+ .I MVC["COUP:" S OK=1
+ I 'OK D
+ .N N S N="" F  S N=$O(@$$^W4TMPORD@(N)) Q:N=""  I N["COUP:" K ^(N)
+ ;
+ I OK,'$D(@$$^W4TMPORD@(MVC)) S ^(MVC)=$H
+ Q
+ ;
+ ;
+COUP(STAM) ;
+ N (JB,%ARG,%REM)
+ ;
+ S LKH=$$CODE^W3HZMST(JB)
+ I LKH?.P S LKH=$$GET^%W1PRM("CODE")
+ S LKH=$TR(LKH,"~!$-.","")
+ ;I 'LKH Q 0
+ ;
+ S OK=0
+ S MVC="" F  S MVC=$O(@$$^W4GL("W3COUP")@(MVC)) Q:MVC=""  D  Q:OK
+ .I '$D(@$$^W4GL("W3COUP")@(MVC)) Q
+ .I MVC'=$$GET^%W1PRM("COUP") Q
+ .I $G(LKH),$D(@$$^W4GL("W3COUP")@(MVC,LKH)) Q
+ .I $D(@$$^W4TMPORD@("COUP:"_MVC)) Q
+ .S DAT1=$$GETDAT1(MVC)
+ .S DAT2=$$GETDAT2(MVC)
+ .S DT1=$$^%L1DC(DAT1,3)
+ .S DT2=$$^%L1DC(DAT2,3)
+ .I DT1,$H<DT1 Q
+ .I DT2,$H>DT2 Q
+ .S OK=1
+ ;
+ I 'OK Q 0
+ Q OK_";COUP:"_MVC
+ ;
+ ;
+ADDCOUP(PRM)
+ N MVC,CDMVC
+ D PUT^%W3DEB("W3MVC-ADDCOUP","PRM=PRM")
+ S MVC=$P(PRM,";")
+ I MVC["COUP:" S MVC=$P(MVC,":",2)
+ ;
+ I MVC="" Q "0;NOTSALE"
+ ;
+ S CDMVC=$$CNWEB^%L1FRM($P(PRM,";",2))
+ ;
+ I MVC="SHOPS",$$INVH^%L1FRM(CDMVC)'="qtey" Q "0;SALECODEISWRONG"
+ ;
+ N LKH S LKH=$$GET^%W1PRM("CODE")
+ I 'LKH!(LKH["!") Q "0;ENTERASMEMBERFORSALE"
+ ;
+ N T,AHN,MIN,MAX,HN,CD,NM,TXT
+ S T=$$TOTORD^W3HZMST(JB)
+ ;
+ S AHN=$$GETAHN(MVC)
+ S MAX=$$GETMAX(MVC)
+ S MIN=$$GETMIN(MVC)
+ I T<MIN Q "0;PRICEMIN;"_MIN
+ S CD=$$GETCD(MVC)
+ I 'CD Q "0;NOTSALEITEMCODE"
+ S NM=$$SHEM^W3P(CD)
+ I NM="" Q "0;NOTSALEITEMNAME"
+ I 'AHN Q "0;NOTSALEDISCOUNT"
+ ;
+ S HN=T*AHN*.01
+ I HN>MAX S HN=MAX
+ N TXT S TXT="0~"_CD_"~"_NM_"~"_(-$J(HN,2,2))_"~1~"_(-$J(HN,2,2))
+ S $P(TXT,"~",17)="COUP:"_MVC
+ D STADD^W3HZORD(TXT)
+ S @$$^W4TMPORD@("COUP:"_MVC)=$H
+ Q 1
+ ;
+GLCOUP(MVC) ;
+ I $G(MVC)="" Q ""
+ I MVC["COUP:" S MVC=$P(MVC,":",2)
+ Q $G(@$$^W4GL("W3COUP")@(MVC))
+ ;
+GETDAT1(MVC) ;
+ N A S A=$$GLCOUP(MVC) I A="" Q ""
+ I MVC="SHOPS" Q $P(A,"\")
+ Q ""
+ ;
+GETDAT2(MVC) ;
+ N A S A=$$GLCOUP(MVC) I A="" Q ""
+ Q $P(A,"\",2)
+ ;
+GETCD(MVC) ;
+ N A S A=$$GLCOUP(MVC) I A="" Q ""
+ Q $P(A,"\",3)
+ ;
+GETHD(MVC) ;
+ N A S A=$$GLCOUP(MVC) I A="" Q ""
+ Q $P(A,"\",4)
+ ;
+GETAHN(MVC) ;
+ N A S A=$$GLCOUP(MVC) I A="" Q ""
+ Q $P(A,"\",5)
+ ;
+GETMAX(MVC) ;
+ N A S A=$$GLCOUP(MVC) I A="" Q ""
+ Q $P(A,"\",6)
+ ;
+GETMIN(MVC) ;
+ N A S A=$$GLCOUP(MVC) I A="" Q ""
+ Q $P(A,"\",7)
+ ;
+SETHZMVC2(ST,VL) ;
+ S $P(ST,"~",17)=VL 
+ Q
+ ;
+GETHZMVC2(ST) ;
+ Q $P(ST,"~",17)
+ ;
+ ;
+STMTN(A) ; 
+ N ST 
+ S ST=$$GET2("CDMTN",A)_"~"_$$CLWEB^%L1FRM($$GET2("NMMTN",A))
+ N MHMTN S MHMTN=$$GET2("MHMTN",A)
+ N KAMMTN S KAMMTN=$$GET2("KAMMTN",A)
+ I KAMMTN,MHMTN'["%" S MHMTN=$J(MHMTN/KAMMTN,5,5)
+ ;
+ I MHMTN["%" D
+ .S MHMTN=$$TOTORD^W4GETSUM(JB)*MHMTN*.01
+ .I MHMTN>0 S MHMTN=-MHMTN
+ .S MHMTN=$J(MHMTN,2,2)
+ .S KAMMTN=1
+ ;
+ S ST=ST_"~"_MHMTN_"~"_KAMMTN
+ Q ST 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

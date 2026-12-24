@@ -1,0 +1,45 @@
+W4POSPRM ; [ 09.12.20 08:55 ] [ 20.01.15 04:03 ] [ 05.11.14 10:30 ] 
+LINUX(STAM) ;
+ I $G(@$$^W4GL("PLUK")@($$^W4MYDVN))["[L]" Q 1
+ Q 0
+NOMZM(STAM) ;
+ I $G(@$$^W4GL("PLUK")@($$^W4MYDVN,"MZM")) Q 0
+ Q 1
+NOCHK(STAM) ;
+ I $G(@$$^W4PRM@("NOCHK")) Q 1
+ I $G(@$$^W4GL("PLUK")@($$^W4MYDVN,"NOCHK")) Q 1
+ Q 0
+NOPAY(STAM) ;
+ I $G(@$$^W4GL("PLUK")@($$^W4MYDVN,"HSB")) Q 0
+ Q 1
+NODEL(STAM) ;
+ I $G(@$$^W4GL("PLUK")@($$^W4MYDVN,"BIT")) Q 0
+ Q 1
+NOHNH(STAM) ;
+ I $G(@$$^W4GL("PLUK")@($$^W4MYDVN,"HNH")) Q 0
+ Q 1
+ ;
+SCANER(STAM) ;
+ I $G(@$$^W4GL("PLUK")@($$^W4MYDVN,"SCANER")) Q 1
+ Q 0
+ ;
+KUPA(STAM) ;
+ N MYDVN S MYDVN=$$^W4MYDVN
+ Q $$KUPA^W4PLUK(MYDVN)
+ ;
+MSK(STAM) ;
+ I $G(@$$^W4GL("PLUK")@($$^W4MYDVN,"MSK")) Q 1
+ Q 0
+ ;
+CIBUS(STAM) ;
+ Q $$^W4CIBLKH
+ ;
+VCARD(STAM) ;
+ Q $G(@$$^W4PRM@("VCARD"))
+ ;
+TENBIS(STAM) ;
+ Q $$^W4TBLKH
+ ;
+GCOUPON(STAM) ;
+ Q 1
+ 

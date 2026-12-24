@@ -1,0 +1,8 @@
+W4SERV ; [ 23.10.09 17:37 ] [
+ ;
+DELPRNFL ;
+ Q
+LOADPRNPRG ;
+ Q
+CHECKPRN ;
+ Q

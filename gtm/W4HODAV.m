@@ -1,0 +1,37 @@
+W4HODAV(HZM) ; [ 17.06.26 11:04 ] [ 21.05.20 15:31 ] [ 10.07.18 16:47 ] 
+ ;;M ^AA("W4HODAV",HZM,"P1HZOP")=P1HZOP
+ N I,N,N1,MDP,PRINT,MDPS,%MDP,TSS,TS0,SM,GL D ^%L1TS
+ S GL=$$^W4ORD_"(HZM)"
+ N NMB S NMB=$$NMB^W4HZMST(HZM)
+ ;
+ F I=1:1 Q:'$D(@GL@(I))  D
+ .S N=$P(^(I),"\") D CRMDP(N)
+ .S N1="" F  S N1=$O(@GL@(I,N1)) Q:N1=""  D
+ ..D CRMDP(N1)
+ ;
+ ;;M ^AA("W4HODAV",HZM,"MDP")=MDP
+ S N="",SM=1 F  S N=$O(MDP(N)) Q:N=""  D
+ .D ^W4MDP(MDP(N))
+ .L +@$$^W4PC@(N):2
+ .D HDAV^W4HZPCHD(N)
+ .D ^W4CUT(N,%MDP("CUT"))
+ .L -@$$^W4PC@(N)
+ Q
+ ;
+ ;
+CRMDP(PAR) ;
+ N I,MP,PRINT,PRINT1,PRINTP
+ S MP=$$PRINTIG^W3PRMDP(PAR)
+ ;
+ F I=1:1:$L(MP,"&") S PRINT=+$P(MP,"&",I) I PRINT>0 D
+ .S PRINTP=$P($G(@$$^W4PRM@("MDP",PRINT)),"\",3)
+ .S PRINT1=$P($G(@$$^W4PRM@("MDP",PRINT)),"\",4)
+ .I PRINT1["gah" S MDP(PRINTP)=PRINT
+ Q
+ 
+ 
+ 
+ 
+ 
+ 
+ 

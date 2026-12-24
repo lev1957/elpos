@@ -1,0 +1,13 @@
+W4POS ; [ 27.06.17 07:25 ] [ 
+ Q
+GETNMB(STAM) ;
+ N (JB,%ARG)
+ N DIAP S DIAP=$G(@$$^W4GL("W4DIAPTB")@($$^W4MYDVN))
+ I DIAP="" Q 0
+ S BG=$P(DIAP,"-")
+ S FIN=$P(DIAP,"-",2)
+ I FIN>999 S FIN=999
+ S OK=0
+ F I=BG:1:FIN I '$$^W4HZFR(I),$D(@$$^W4GL("LKH")@(I))#2 S OK=I Q
+ Q OK
+ 

@@ -1,0 +1,9 @@
+%L1GM ; GLOBALS MONITOR [ 09.05.06 16:34 ] [ 05/23/99  4:46 PM ] [ 06/30/94 10:01 AM ]
+ X %chista S %SAY=" GLOBALS MONITOR " X %XMSGN
+Z S %GET="GLOBAL'S SET ( GLOBAL DIRECTORY - ? OR <F7> ) :#8" D VE^%L1GET Q:($G(%TO)="END")
+ I %S="?"!(%TO="F7") D ^%GD G Z
+ Q:%S=""  S %RS=%S D ^%L3GSEL
+ K ^L1ADR($J) S N="" F  S N=$O(^UTILITY($J,N)) Q:N=""  S ^L1ADR($J,N)=^UTILITY($J,N)
+ K ^UTILITY($J)
+ S %L1GM="" D ^%L1RGR1 K %L1GM
+ Q

@@ -1,0 +1,36 @@
+WBPRM ; [ 14.08.15 02:51 ] [ 28.05.15 17:59 ] [ 25.05.15 11:19 ]
+GET ;
+ S BSL=$G(@$$^W4PRM@("BSL"))
+ F I="NKD","NOKFL","PAR","PARMDN","PARUPD","PARYMH","PARNSN","PARMHZT","PARBON","PARNKD" D
+ .S @I=$G(@$$^W4PRM@("BSL",I))
+ Q
+ ;
+SAVE(PRM) ;
+ D PUT^%W3DEB("WMCSETU","PRM=PRM")
+ D ^%W1GETPR(PRM)
+ ;
+ S RES=1
+ K @$$^W4PRM@("BSL")
+ S @$$^W4PRM@("BSL")=BSL
+ F I="NKD","NOKFL","PAR","PARMDN","PARUPD","PARYMH","PARNSN","PARMHZT","PARBON","PARNKD" D
+ .N VL S VL=$G(@I)
+ .S @$$^W4PRM@("BSL",I)=$G(@I)
+ .I $E(I,1,3)="PAR",VL S @$$^W4GL("PRTBH")@(VL)=""
+ Q RES
+ ;
+ ;
+PAR(STAM) ;
+ Q $G(@$$^W4PRM@("BSL","PAR"))
+ ;
+PARBON(STAM) ;
+ Q $G(@$$^W4PRM@("BSL","PARBON"))
+ ;
+PARNKD(STAM) ;
+ Q $G(@$$^W4PRM@("BSL","PARNKD"))
+ ;
+NKD(STAM) ;
+ Q $G(@$$^W4PRM@("BSL","NKD"))
+ ;
+NOKFL(STAM) ;
+ Q $G(@$$^W4PRM@("BSL","NOKFL"))
+ ;

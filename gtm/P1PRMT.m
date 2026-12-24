@@ -1,0 +1,35 @@
+P1PRMT ;    [ 06.04.06 13:54 ] [ 13.12.05 17:50 ] [ 12.12.05 13:51 ]
+ I $$^%L3MYDVN'=$G(^PL("MDPORT")) Q
+ I '$G(^PL("PRMT")) Q
+BG N (%UPRCOD,%XMSG,%XMSGV,%XMSGN,%CV,%POSIC,%HBRY) D ^%L1C
+ I $$^%L3MYDVN<4 Q
+ S TT=%TYPCRT
+ S VT=$S(TT="VT510":1,TT["VT":2,1:3)
+ S MDP=$$SUG^%L3MYLPT
+SC ;
+ZT X %chista
+ U $P:(ECHO:NOWRAP)
+ W !!,"TERMINAL TYPE ( 1 - PT, 2 - VT , 3 - PC ): " R VT
+ I VT<1!(VT>3) W *7 G ZT
+ZP W !!,"PRINTER TYPE ( 5 -CITIZEN , 7 - HP )     : " R MDP
+ I MDP="" G ZT
+ I MDP'=5,MDP'=7 W *7 G ZP
+ZY R !!,"CONFIRM (Y/N) : ",YES
+ S YES=$TR($E(YES),"yn","YN")
+ I YES'="Y",YES'="N" W *7 G ZY
+ I YES="N" G ZT
+ D VT,MDP
+ Q
+VT ;
+ I VT'=1,VT'=2,VT'=3 S %SC("ER")=1 Q
+ I VT=1 S ^%TYPCRT(%L3MYDVN)="VT510"
+ I VT=2 S ^%TYPCRT(%L3MYDVN)="VT520?"
+ I VT=3 S ^%TYPCRT(%L3MYDVN)="PC1"
+ Q
+MDP Q:'MDP  I MDP'=5,MDP'=7 S %SC("ER")=1 Q
+ S ^DEV(%L3MYDVN,"LP")=54
+ S ^DEV(%L3MYDVN,"LP","SUG")=MDP
+ I $G(^PLUK)["MLY" D
+ .S ^[^UCI("MLG")]DEV(%L3MYDVN,"LP")=54
+ .S ^[^UCI("MLG")]DEV(%L3MYDVN,"LP","SUG")=MDP
+ Q

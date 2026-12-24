@@ -1,0 +1,76 @@
+W4SNDINV(PRM) ; [ 17.06.26 10:59 ] [ 29.03.26 13:04 ] [ 03.11.21 17:25 ] 
+ N LK,NOM,BODY,HD,TO,HRF0,HRF,PRM1,VD
+ S LK=$P(PRM,";")
+ I LK="" Q "NOTCUST"
+ ;
+ S NOM=$P(PRM,";",2)
+ S VD=$P(PRM,";",3)
+ ;
+ I VD="" D
+ .N LKH S LKH=$G(@$$^W4GL("KLIN")@("H",NOM))
+ .S VD="HY"
+ .I LKH["+" S VD="HB"
+ ;
+ S HRF=$P(PRM,";",4,100)
+ S HRF0=$$CNWEB^%L1FRM(HRF)
+ S HRF0=$P(HRF0,"?")
+ S HRF0=$P(HRF0,"/",1,$L(HRF0,"/")-1)
+ ;
+ I 'NOM Q "NOTNUMBER"
+ ;;I '$$IFHBMAIL^W4L(LK) Q "SENDINVNOTPOSSIBLE"
+ ;
+ S TO=$$SPA^%L1FRM($$EMAIL1^W4L(LK))
+ I $$NOMAIL(TO) S TO=$$SPA^%L1FRM($$EMAIL^W4L(LK))
+ I $$NOMAIL(TO),$$DELIS^W4PRM S TO=$$MYMAIL^W4PRM
+ ;
+ I $$NOMAIL(TO) Q "WRONGMAIL"
+ S HD="Invoice "_+NOM
+ ;
+ I $$DELIS^W4PRM S HD="Delis Invoice "_+NOM
+ ;
+ N RES S RES=0
+ I $$SF^W4PRM D  Q RES
+ .N MAIL,MAIL1
+ .S MAIL1=TO
+ .S MAIL=$$SPA^%L1FRM($$EMAIL^W4L(LK))
+ .I MAIL="",MAIL1'="" S MAIL=MAIL1
+ .I MAIL'="",'$$NOMAIL(MAIL) S RES=$$SEND(MAIL)
+ .I MAIL1="",MAIL'="" S MAIL1=MAIL
+ .I MAIL1'="",MAIL1'=MAIL,'$$NOMAIL(MAIL1) S RES=$$SEND(MAIL1)
+ .I MAIL'=""&$$NOMAIL(MAIL)!(MAIL1'=""&$$NOMAIL(MAIL1)) S RES="WRONGMAIL"
+ ;
+ Q $$SEND(TO)
+ ;
+ ;
+SEND(TO)
+ N PRM1
+ S PRM1=NOM_";"_HD_";"_TO_";"_VD_";0;1;"_$G(@$$^W4PRM@("HOWSEND"),3)_";;"
+ ;;S ^AA("W4SNDINV-SEND","PRM1")=PRM1
+ Q $$EMAILCONT^W4EMAIL(PRM1)
+ ;
+ ;
+NOMAIL(TO) ;
+ I TO'["@" Q 1
+ I TO'["." Q 1 
+ Q 0 
+ ;
+HB(TX) ; 
+ I '$D(TS0)!'$D(TS1) D ^%L1TS 
+ ;;Q $TR($$INVH^%L1FRM(TX),TS0,TS1)
+ Q $$H2U^%L1FRM($$INVH^%L1FRM(TX))
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

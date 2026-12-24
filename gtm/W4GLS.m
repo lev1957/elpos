@@ -1,0 +1,17 @@
+W4GLS(PRDEL,VD) ; [ 11.02.13 20:35 ] [ 14.10.12 10:04 ] [ 22.02.11 12:23 ]
+ S VD=$G(VD)
+ N GLS S GLS=""
+ S PRDEL=$G(PRDEL)
+ ;
+ I VD'="IPY" D
+ .I $$DEL(PRDEL) S GLS=$$^W4GL("W4INPDEL") Q
+ .S GLS=$$^W4GL("W4INP")
+ ;
+ I VD="IPY" D
+ .I $$DEL(PRDEL) S GLS=$$^W4GL("W4TSDEL") Q
+ .S GLS=$$^W4GL("W4TSHL")
+ Q GLS
+ ;
+DEL(PRDEL) ;
+ I $G(PRDEL)="DEL" Q 1
+ Q 0

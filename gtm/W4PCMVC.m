@@ -1,0 +1,27 @@
+W4PCMVC ; [ 29.12.21 08:15 ] [ 23.02.21 18:58 ] [ 29.09.15 08:02 ] 
+ N A,LKHN,STI1,KAMM,MTNKM,MHMTN,MVC,%MDP
+ S A=$G(@$$^W4ORD@(HZM,"PCMVC")) Q:A=""
+ D ^W4MDPPC
+ S P1HZHB1="MVC"
+ K @$$^W4MAIN("TMPS111") D KOT^W4HZTM
+ D ST^W4HZTH
+ N TXT
+ S TXT="" D S1
+ S A=$G(@$$^W4ORD@(HZM,"PCMVC")) Q:A=""
+ D PRS^%L1FRM(A,"LKHN\STI1\KAMM\MTNKM\MHMTN\MVC\MTN1","\")
+ I KAMM#1 S KAMM=$J(KAMM,3,3)
+ S TXT=%MDP("B")_$$CENTRB^%L1FRM("law ! rvan",GWPC)_%MDP("N") D S1
+ S TXT=%MDP("B")_$$HBR^%L1FRM(MTN1,16)_" "_(KAMM*MTNKM) D S1
+ S TXT=%MDP("B")_$$CENTRB^%L1FRM($S(MHMTN:$J(MHMTN,2,2)_" xigna ",1:"dpzn"),GWPC)_%MDP("N") D S1
+ S TXT="" D S1
+ D ^W4CUT(PRINT,%MDP("CUT"))
+ S SH=$O(@$$^W4THZ1@(9999),-1)+1
+ S @$$^W4THZ1@(SH)=$G(@$$^W4PRM@("PCMVC"))_"\\rvan yelz zwtd\\\\\"_STI1_" dxey "_MVC_" rvan\\@@!"
+ I $G(HZM) S @$$^W4ORD@(HZM,SH)=$G(@$$^W4THZ1@(SH))
+ I $$^W4ISCDLK($G(LKHN)),$G(STI1) K @$$^W4GL("P1MVCL")@(MVC,LKHN,STI1)
+ Q  ;
+S1 D S1^W4HZTH
+ Q
+ 
+ 
+ 

@@ -1,0 +1,35 @@
+W4MRKDOH(DT1,DT2) ; [ 30.06.25 12:17 ] [ 23.03.14 10:09 ] [ 22.03.14 14:38 ] 
+ N (JB,%ARG,%REM,DT1,DT2)
+ K @$$^W4MAIN("TMPMRK")
+ ;
+ F DT=DT1:1:DT2 D
+ .K KAMSUM
+ .S DAT=$$^%L1DC(DT,2) D ^W4SUM1O
+ .;;W ?35,$$^%L1DC(DAT,1),!
+ .M @$$^W4MAIN("TMPMRK")@(DT)=KAMSUM
+ ;
+ ;
+ N MSD,VRM S VRM=$$^W4MAIN("VRM")
+ ;
+ I $$TOWEB D
+ .L +@$$^W4GL("MRK2WEB"):2
+ .K @$$^W4GL("MRK2WEB")
+ .K @VRM
+ .S MSD=+@$$^W4PRM@("WEB","MSD")
+ .S @VRM@("FL")="MRK2WEB"
+ .S @VRM@("GLOB")=$$^W4GL("MRK2WEB")
+ ;
+ ;
+ S MRK=$$^%L1MRK
+ ;
+ F DT=DT1:1:DT2 D
+ .S DAT=$ZD(DT,"YYMMDD")
+ .K @$$^W4GL("DOHMRK")@(DT,MRK)
+ .M @$$^W4GL("DOHMRK")@(DT,MRK)=@$$^W4MAIN("TMPMRK")@(DT)
+ .I $$TOWEB M @$$^W4GL("MRK2WEB")@(DT,MRK)=@$$^W4MAIN("TMPMRK")@(DT)
+ ;
+ Q
+ ;
+TOWEB(STAM) ;
+ Q $G(@$$^W4PRM@("TOWEB"))
+ 

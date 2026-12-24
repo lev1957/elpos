@@ -1,0 +1,55 @@
+W4REMGIB(MSD) ; [ 04.02.24 15:29 ] [ 10.12.11 08:10 ] [ 09.12.11 20:44 ] 
+ N (JB,%ARG,%REM,MSD)
+ I '$G(MSD) Q
+ S $ZT="K @$$RGFLAG@(MSD) S $ZT="""",zr=$R ZG "_$ZL_":SVER^%L1X"
+ ;
+ I $G(@$$RGFLAG@(MSD)),$G(@$$RGFLAG@(MSD))'=$J Q
+ S @$$RGFLAG@(MSD)=$J
+ ;
+ S GLGIB=$$REMGIB^%S3GLSV
+ ;
+BG ;
+ S GLVER=$$GLVER
+ S ADDR=$G(^P1PRM("REMGIB")) I ADDR="" Q
+ ;
+ N N,N1 S MANA=80
+ S DT="" F  S DT=$O(@GLGIB@(MSD,DT)) Q:DT=""  D
+ .S DAT=$ZD(DT,"YYMMDD")
+ .S N="" F I=1:1:MANA S N=$O(@GLGIB@(MSD,DT,N)) Q:N=""  S N1=N
+ .L +@GLVER@(MSD,DAT):3
+ .S VER=+$G(@GLVER@(MSD,DAT))
+ .S VER=$TR($J(VER,5)," ",0)
+ .S FL="/tmp/RG"_MSD_"_"_DAT_"_"_VER
+ .S ENDFL=FL_".END"
+ .
+ .O FL:(WRITE:REWIND:NEWVERSION)
+ .
+ .S N="" F I=1:1:MANA S N=$O(@GLGIB@(MSD,DT,N)) Q:N=""  D
+ ..U FL W $G(@GLGIB@(MSD,DT,N)),!
+ ..S @GLGIB@(MSD,DT,N,"GIB")=+VER
+ .
+ .C FL
+ .;
+ .S %L2MODEM("WEB")=1
+ .D ^%L1FTP(ADDR,FL)
+ .;
+ .I '$ZSY D
+ ..S N="" F  S N=$O(@GLGIB@(MSD,DT,N)) Q:N=""  D
+ ...I $D(@GLGIB@(MSD,DT,N,"GIB")),+$G(@GLGIB@(MSD,DT,N,"GIB"))=+VER K @GLGIB@(MSD,DT,N)
+ ..O ENDFL:(REWIND:NEWVERSION) U ENDFL W "1",! C ENDFL ; -- SEND ENDFILE
+ ..S %L2MODEM("WEB")=1
+ ..H 1 D ^%L1FTP(ADDR,ENDFL)
+ ..C FL:(DELETE)
+ ..C ENDFL:(DELETE)
+ ..S @GLVER@(MSD,DAT)=$G(@GLVER@(MSD,DAT))+1
+ .L -@GLVER@(MSD,DAT)
+ .H 2
+ ;
+ H 3 G BG
+ ;
+RGFLAG(STAM) ;
+ Q "^[$$^W3MAIN]flag(""REMGIB"")"
+ ;
+GLVER(STAM) ;
+ Q "^[$$^W3MAIN]RGVER"
+ 

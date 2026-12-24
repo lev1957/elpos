@@ -1,0 +1,517 @@
+W4HZDEL(HZM,W4HZDEL) ; [ 26.11.26 09:56 ] [ 02.09.26 17:38 ] [ 29.07.26 13:00 ] 
+ ; IN - HZM,MN
+ ;------------------------------------------
+BG N (JB,%REM,%ARG,HZM,W4HZDEL,MN)
+ D KILL^%W1PRM("BITZICRES")
+ ;
+ D CLRTMPORD
+ ;
+ D OVRZIC
+ ;;I $G(@$$^W4PRM@("NOBITCAJ")),'$$^W4BDCAJ(HZM) D PUT^%W1PRM("ERMSG","ER;NOBITCAJ") Q "ER:"_HZM_":NOBITCAJ"  ; -- 21/04
+ ;
+ S RS="OK"
+ ;
+ S MLZ=$$GETP^%W1PRM("MLZR")
+ S MN=$$^W4WHODEL
+ ;
+ S TMPORD=$$^W4TMPORD
+ ;
+ S @$$^W4ORD@(HZM,"BEFOREDEL")=$$TSHL^W4HZMST(HZM)_"\"_$$HNH^W4HZMST(HZM)_"\"_$$DISCIT^W4HZMST(HZM)_"\"_$$DMSH^W4HZMST(HZM)_"\"_$$SOAD^W4HZMST(HZM)
+ ;
+ ;;I HZM>0,$D(@TMPORD)<11 D
+ ;
+ I HZM>0 D
+ .S RES=$$^W4GETHZ(HZM)
+ ;
+ S RS="OK:"_HZM,RES=""
+ N I,I1,I2 F I=1:1 Q:'$D(@TMPORD@(I))
+ ;
+ F I1=1:1:I-1 D
+ .I '$$LVST^W3HZMST(JB,I1) D
+ ..N W4ITDEL S W4ITDEL=""
+ ..S IT0=$$ITRAST^W3HZMST(JB,I1)
+ ..I IT0'>0,$$^W4BIT(I1,TMPORD) Q
+ ..D DELNOMOD^W4HZORD(I1,IT0,MLZ,MN)
+ ;
+ I $$HZAFTPAY^W4PRM D P1DEL
+ ;
+ S RS=$$^W4NEWHZ(JB,HZM)
+ ;
+ I RS'>0 Q "ER:"_RS
+ ;
+ I RS>0 D
+ .S RS="OK"
+ .D CLRDLYPRN^W4PUTHZ(HZM)
+ ;
+HR I $$^%W1LNG="H" D
+ .S HRA2="dpnfd lehia"
+ .I $G(SIBA1)["fkxnl dxard" S HRA2=SIBA1
+ .D PUT^W4HZMST(HZM,"HRA2",HRA2)
+ ;
+ I $G(NMB) K @$$^W4GL("P1EZB")@(NMB) D  ;--- BITUL IHUD SHULHANOT BAR
+ .N N S N="" F  S N=$O(@$$^W4IORD("P1EZBI")@(N)) Q:N=""  I $G(^(N))=NMB K ^(N)
+ ;
+ I $D(@$$^W4ORD@(HZM,"CB")) S RS=$$DELCB(HZM)
+ ;
+ K @$$^W4ORD@(HZM,"GCOUP")
+ ;
+ K @$$^W4ORD@(HZM,"PART")
+ K @$$^W4ORD@(HZM,"TS")
+ ;
+ I $$^W4ISPART(HZM) D CLRTS^W4HZBIT(HZM)
+ ;
+ D PUT^W4HZMST(HZM,"HNH,DMSH,MAM,SHUL,SHULA,HNHAH,DMSAH,HNH2,SOAD",0)
+ ;
+ D ^W4CALC(HZM)
+ ;
+ N TSHL,HNH
+ S TSHL=$$TSHL^W4HZMST(HZM)
+ ;
+ D P1DEL
+ ;
+ I $D(@$$^W4ORD@(HZM,"BSL")) D
+ .I $D(@$$^W4TMPORD)>9 D ^WBCLRINV(HZM,$$^W4TMPORD)
+ .D ^WBCLRINV(HZM,$$^W4ORD_"("_HZM_")")
+ .I $D(@$$^W4ORD@(HZM,"INVPC")) D CANINV^WBFUNC(HZM)
+ .S @$$^W4ORD@(HZM,"BSL","DEL")=$H
+ .;;N A S A=$$^WBSNDORD(HZM)
+ .;
+ .D BITBSL^W4HZBIT(HZM)
+ ;
+ I $D(@$$^W4ORD@(HZM,"MP")) D BITMP(HZM)
+ ;
+ I $$PWRLNK^W4PRM,$$^W4HZMH(HZM) J DELBID^W4PWRLNK(JB,HZM)
+ I $$PWRLNK^W4PRM,'$$^W4HZMH(HZM),$$HZM^W4MSL(HZM) J DELORD^W4PWRLNK(JB,HZM)
+ I $$TRICKER^W4PRM,'$$^W4HZMH(HZM),$$HZM^W4MSL(HZM) J ^W4TRICKR(JB,HZM,"DEL")
+ I $$TEAV^W4PRM,'$$^W4HZMH(HZM),$$HZM^W4MSL(HZM) J ^W4TVSND(JB,HZM,"DEL")
+ I $$DA^W4PRM,'$$^W4HZMH(HZM),$$HZM^W4MSL(HZM) J ^W4DASND(JB,HZM,"DEL")
+ ;
+ I $D(@$$^W4GL("W4POSMSK")) D
+ .N DZ S DZ=$$^W4DZ
+ .N A,N,GLREF S GLREF=$$^W4GL("W4TMPREF")
+ .S N="" F  S N=$O(@GLREF@(DZ,N)) Q:N=""  D
+ ..S A=$G(^(N)) Q:$P(A,"\",5)'=HZM
+ ..S $P(@GLREF@(DZ,N),"\",5)=""
+ ;
+ N ITRA S ITRA=$$ITRARL^W4HZMST(HZM)
+ I $$US^W4SNDCLS(HZM) S ITRA=$$ITRA^W4HZMST(HZM)
+ ;
+ I ITRA'>0 D
+ .I $G(@$$^W4PRM@("KILLDEL")),$D(@$$^W4ORD@(HZM,"CB"))<10 D  Q
+ ..N UCI S UCI=$$^%W1UCI(JB)
+ ..N DTOLD S DTOLD=$P($G(^[UCI]W4LINK(HZM)),"~",4)
+ ..N DTROLD S DTROLD=+$P($G(^[UCI]W4LINK(HZM)),"~",3)
+ ..I DTOLD K ^[UCI]W4LINKD(DTOLD,HZMM)
+ ..I DTROLD K ^[UCI]W4LINKDR(DTROLD,HZM)
+ ..N DT S DT=$$^W4DZ
+ ..K @$$^W4REF@(DT,HZM)
+ ..K @$$^W4GL("P1HI")@(HZM,DT)
+ ..K @$$^W4ORD@(HZM)
+ .
+ .D SETCLOSE^W4HZMST(HZM)
+ .S @$$^W4ORD@(HZM,"CB")=""
+ .I $$HZM^W4MSL(HZM) D LIMHR^W4PUTHZ(HZM,-1)
+ ;
+ D SIBA^W4HZBIT
+ ;
+ D ^W4GIBHZ(HZM)
+ ;
+ I $D(@$$^W4ORD@(HZM,"SENT2MAIL")) D
+ .J SNDISHUR^W4HMH2HZ(JB,HZM,0)
+ ;
+ I '$$ITRA^W4HZMST(HZM),$D(@$$^W4ORD@(HZM,"ZIC"))>9 D BITZIC^W4HZBIT(HZM)
+ ;
+ I $$^W4PIZUL(HZM) D
+ .N HZ S HZ="" F  S HZ=$O(@$$^W4GL("W4PIZUL")@(HZM,HZ)) Q:HZ=""  D
+ ..I $$W4HZDEL(HZ) 
+ Q RS
+ ;
+ ;
+DELCB(HZM) ;
+ N (JB,%ARG,%REM,HZM,%BS)
+ N N,N1,DAT,KUP D ^W4IN
+ D OVRZIC S RS="OK",RES=0
+ S ERR=0
+ ;
+ S SHULO=$$SHUL^W4HZMST(HZM)
+ S MZMOO=$$MZM^W4HZMST(HZM)
+ S CHKOO=$$CHK^W4HZMST(HZM)
+ S SHULAO=$$SHULA^W4HZMST(HZM)
+ ;
+ K @$$^W4ORD@(HZM,"CBOLD")
+ ;
+ S N="" F  S N=$O(@$$^W4ORD@(HZM,"CB",N)) Q:N=""  D
+ .S %BS=""
+ .I N="MZ"!(N="HNH1") D
+ ..I N="MZ",$$TRIDMZ^W4HZMST(HZM)'="" D ^W4MZZIC(HZM,1)
+ ..
+ ..I N="MZ",$$MZSM^W4PRM,$$HZM^W4MSD(HZM)!$$TAKEAWAY^W4HZMST(HZM) D  Q  ; -- 12/11/24 --> COMMENT
+ ...D KILL^%W1PRM("MZSM")
+ ...N RES S RES=0
+ ...D ^W4MZSMBK(HZM) Q:$G(RES)>300
+ ...N I F I=1:1:30 Q:$$GETP^%W1PRM("MZSM")  H 1
+ ..
+ ..N MAXN1 S MAXN1=$$LAST(HZM,N)
+ ..N N1 S N1="" F  S N1=$O(@$$^W4ORD@(HZM,"CB",N,N1)) Q:N1=""  Q:N1>MAXN1  D
+ ...N A S A=$G(^(N1))
+ ...N NEWIND S NEWIND=$$NEW(HZM,N)
+ ...I N="HNH1",$P(A,"*",5)="VALUECARD BONUS" Q
+ ...D BITMZHN^W4HZBIT(HZM,N,NEWIND,N1)
+ .
+ .I N="CH" D
+ ..S DAT=$ZD(P1DZ,"YYMMDD")
+ ..N MAXN1 S MAXN1=$$LAST(HZM,N)
+ ..S N1="" F  S N1=$O(@$$^W4ORD@(HZM,"CB",N,N1)) Q:N1=""  Q:N1>MAXN1  D
+ ...N A,ERKC S A=$G(^(N1)),ERKC=0 
+ ...
+ ...I $$KC^W4KC(A) Q:$$DELKC(HZM,N1)
+ ...
+ ...I '$$KC^W4KC(A) D
+ ....N NEWIND S NEWIND=$$NEW(HZM,N)
+ ....S ^(NEWIND)=$G(@$$^W4ORD@(HZM,"CB",N,N1))
+ ....S $P(^(NEWIND),"*")=-$P(^(N1),"*")
+ ....S $P(^(NEWIND),"*",12)=-$P(^(N1),"*",12) ;-- TIPCH
+ ...
+ ...D ^W4GTVCH(A,"CH")
+ ...S KUP=901 D ^W4CH
+ .;
+ .I N="M" D  ; -- MATBEA
+ ..N MAXN1 S MAXN1=$$LAST(HZM,N)
+ ..N N1 S N1="" F  S N1=$O(@$$^W4ORD@(HZM,"CB",N,N1)) Q:N1=""  Q:N1>MAXN1  D
+ ...N NEWIND S NEWIND=$$NEW(HZM,N)
+ ...S ^(NEWIND)=$G(@$$^W4ORD@(HZM,"CB",N,N1))
+ ...S $P(^($$NEW(HZM,N)),"!")=-$P(^(N1),"!")
+ .;
+ .
+ .I N="V" D  I %BS S ERR=1 Q
+ ..N GWUL,GWMIN,CA
+ ..S N1="",%BS=0
+ ..N MAXN1 S MAXN1=$$LAST(HZM,N)
+ ..F  S N1=$O(@$$^W4ORD@(HZM,"CB",N,N1)) Q:N1=""  Q:N1>MAXN1  I N1 D  I %BS D BACK(CA) S %BS=0
+ ...  S GWUL=$G(@$$^W4PL@("GWULZ"),1000),GWMIN=100
+ ...  S:GWUL<GWMIN GWUL=GWMIN
+ ...  N A S A=$G(^(N1))
+ ...  S CA=$P(A,"*",7)
+ ...  I '$$GET^W4GTVCH(HZM,N1,"V","NCA") S GWUL=100000
+V1 ...I CA'>GWUL D V(HZM,N1,CA) Q:%BS'=OVRZIC  S GWUL=GWUL\2 Q:GWUL<GWMIN  S %BS=0 G V1
+ ...
+ ...I CA>GWUL D
+ ....N SVZ,IVZ S SVZ=0
+ ....F IVZ=1:1 Q:SVZ+GWUL>CA  D V(HZM,N1,GWUL) D:'%BS!(%BS=OVRZIC)  Q:%BS
+ .....S:'%BS SVZ=SVZ+GWUL
+ .....I %BS=OVRZIC&(GWUL>GWMIN) S GWUL=GWUL\2,%BS=0
+ ....I '%BS,CA-SVZ>0 D V(HZM,N1,CA-SVZ)
+ ;
+ I $D(@$$^W4ORD@(HZM,"CB","ASR")) D DELASR(HZM)
+ ;
+ I $$ISDISC^WV(HZM) D
+ .S RES=$$^WVCBONUS(HZM)
+ .I RES="OK" D DELVCBON^W4HZBIT(HZM,HZM) ; *** LEV 26/02/15
+ ;
+ N MZM,CH,CA,ASR,TL
+ S MZM=$$SMZ^W4HZMST(HZM)-$$ODEF^W4HZMST(HZM)
+ S CH=$$SCH^W4HZMST(HZM)
+ S CA=$$SCA^W4HZMST(HZM)
+ S ASR=$$SAS^W4HZMST(HZM)
+ S TL=$$TL^W4HZMST(HZM) ; --------- STL - ??????????
+ ;
+ D PUT^W4HZMST(HZM,"MZM",MZM)
+ D PUT^W4HZMST(HZM,"CH",CH)
+ D PUT^W4HZMST(HZM,"CA",CA)
+ D PUT^W4HZMST(HZM,"ASR,SHULA",ASR)
+ D PUT^W4HZMST(HZM,"TIP",$$STIP^W4HZMST(HZM))
+ D PUT^W4HZMST(HZM,"ODEF",$$SODEF^W4HZMST(HZM))
+ ;
+ N SUM S SUM=MZM+CH+CA+ASR+TL
+ D PUT^W4HZMST(HZM,"SHUL",SUM)
+ ;
+ D PUT^W4HZMST(HZM,"TSHL,HNH,HNHAH,DMSH,DMSAH,SOAD",0)
+ ;
+ S MZM=$$MZM^W4HZMST(HZM)
+ S CHK=$$CHK^W4HZMST(HZM)
+ S SHUL=$$SHUL^W4HZMST(HZM)
+ S SHULA=$$SHULA^W4HZMST(HZM)
+ ;
+ D PETEK^W4T1
+ ;
+ I RES,RS["OK" S $P(RS,":",3)=RES
+ 
+ Q RS
+ ;
+ ;
+V(HZM,N1,CA) ;
+ K @$$^W4TMPPAY(3)
+ D PUT^W4TMPPAY(3,"SUM",-CA)
+ N A S A=$G(@$$^W4ORD@(HZM,"CB","V",N1)) Q:A=""
+ N TOPAY S TOPAY=CA+$P(A,"*",27)
+ D PUT^W4TMPPAY(3,"TOPAY",-TOPAY)
+ ; N RS
+ S RS=$$BITV^W4PAYCA(HZM,HZM,N1,CA)
+ I $P(RS,";",1,2)'="OK;000" D
+ .I RS["NOBITCAJ" S %BS=$P(RS,";",2,3) D PUT^%W1PRM("NOBITCAJ",1) D PUT^%W1PRM("ERMSG","ER;NOBITCAJ") S RS=$TR(RS,";",":") Q
+ .S %BS=+$P(RS,";",2)
+ .D PUT^%W1PRM("ERMSG","ER;PAYMENTDELETINGERROR")
+ ;
+ Q
+ ;
+NEW(HZM,IND) ;
+ Q $$LAST(HZM,IND)+1
+ ;
+LAST(HZM,IND) ;
+ Q $O(@$$^W4ORD@(HZM,"CB",IND,9999),-1)
+ ;
+BACK(CA) ;
+ S $P(@$$^W4ORD@(HZM,"CB"),"\",4)=$P($G(@$$^W4ORD@(HZM,"CB")),"\",4)+CA
+ S $P(@$$^W4ORD@(HZM),"\",12)=$P($G(@$$^W4ORD@(HZM)),"\",12)+CA
+ Q
+ ;
+ITRAT(HZM,NOMCD,QN,IT0,QN0) ;
+ I $D(@$$^W4ORD@(HZM,"MRG",NOMCD)) Q $$ITRAST^W4HZMST(HZM,NOMCD)
+ I '$G(QN0) Q QN
+ I $G(QN)'["*" Q QN
+ Q IT0*$P(QN,"*",2)
+ ;
+TV(STAM) ;
+ N HZM S HZM=$$GET^%W1PRM("HZM")
+ G BG
+ ;
+OVRZIC ;
+ S OVRZIC=$G(@$$^W4PL@("OVRZIC"),129)
+ Q
+ ;
+BITMP(HZM) ;
+ N LAST S LAST=$$NEWNP^W4HZMP(HZM)-1
+ N N S N="" F  S N=$O(@$$^W4HZMP(HZM)@(N)) Q:N=""  Q:N>LAST  D BITMPN(HZM,N)
+ K @$$^W4ORD@(HZM,"MP","ITM")
+ Q
+ ;
+BITMPN(HZM,N) ;
+ N NEWIND
+ S NEWIND=$$NEWNP^W4HZMP(HZM)
+ N ASM,TRI S ASM=$G(@$$^W4HZMP(HZM,N,"ASM"))
+ S RES=$$^WMTRANS("DEL",$$DEL^WMPREPSN(ASM)) I $P(RES,"\")'=0 D  Q
+ .S @$$^W4HZMP(HZM,NEWIND,"RES")=RES
+ D ^WMRCV2V("DEL") I $G(RCD) S RES=RCD_"\"_$$^WMERNM("DEL") D  Q
+ .S @$$^W4HZMP(HZM,NEWIND,"RES")=RES
+ S @$$^W4HZMP(HZM,NEWIND,"RES")=RES
+ S @$$^W4HZMP(HZM,NEWIND,"ASM")=TRI
+ S @$$^W4HZMP(HZM,NEWIND,"COP")=COP
+ S @$$^W4HZMP(HZM,NEWIND,"LKH")=$G(@$$^W4HZMP(HZM,N,"LKH"))
+ I $L($$^WMANS("DEL","MES0")) D  ;-- MAKOR
+ .N TRS,COP,TRI,CRED,HNHMP,KOT
+ .S TRS=-$G(@$$^W4HZMP(HZM,N,"SHUL"))
+ .S COP=$G(@$$^W4HZMP(HZM,N,"COP"))
+ .S TRI=$G(@$$^W4HZMP(HZM,NEWIND,"ASM"))
+ .S CRED=$G(@$$^W4HZMP(HZM,N,"CRED"))
+ .S HNHMP=-$G(@$$^W4HZMP(HZM,N,"HNH"))-$G(@$$^W4HZMP(HZM,N,"HNHMPP"))
+ .N IND S IND=N
+ .
+ .S KOT=HZM_"-"_NEWIND_";xewn;"_$S(CRED:" i`xy` oeayg",1:" qn zipeayg")
+ .S KOT=KOT_";"_$G(COP)_";"_TRI_";"_$G(EMP)
+ .
+ .S MSG="{BIG}{RIGHT}"_$J(TRS+HNHMP,2,2)_" : dgpd iptl{NL}"
+ .S MSG=MSG_"{BIG}{RIGHT}"_$J(HNHMP,2,2)_" : dgpd{NL}"
+ .S MSG=MSG_"{BIG}{RIGHT}"_$J(TRS,2,2)_" : mley{SMALL}"
+ .
+ .D ^WMPCMSG($$^WMANS("DEL","MES0"),MSG,KOT,$$^W4HZMP(HZM,NEWIND,"PC"))
+ N I F I="SHUL","HNH","HNHMP" D
+ .I $D(@$$^W4HZMP(HZM,N,I)) S @$$^W4HZMP(HZM,NEWIND,I)=-@$$^W4HZMP(HZM,N,I)
+ ;
+ Q
+ ;
+DELASR(HZM) ;
+ N SHULA S RES=0
+ S N="",SHULA=0,$P(@$$^W4ORD@(HZM),"\",17)=0
+ I $G(@$$^W4ORD@(HZM,"S"))>3 D
+ .S @$$^W4ORD@(HZM,"S")=2
+ D
+ .N MAXN1 S MAXN1=$$LAST(HZM,"ASR")
+ .S N1="" F  S N1=$O(@$$^W4ORD@(HZM,"CB","ASR",N1)) Q:N1=""  Q:N1>MAXN1  D  Q:RES
+ ..D ^W4GTVCH(^(N1),"ASR")
+ ..N SUM S SUM=ASR
+ ..S ASR=-ASR,LKHNH=-LKHNH,KMTL=-KMTL,TIPAS=-TIPAS
+ ..
+ ..I LKHN=$$^W4CIBLKH,'$D(@$$^W4ORD@(HZM,"CIB")),$G(CIBCARD) D  Q:RES
+ ...N %S,%TO
+ ...D  Q:RES
+ ....I '$$NEWCIB^W4PRM S RES=$$^WCCANC(HZMLK,CIBUID) Q
+ ....D CNC^WCNPAY(HZM,N1,HZM)
+ ...H:$O(@$$^W4ORD@(HZM,"CB","ASR",N1))'="" 2
+ ..
+ ..I $$IFVC^WV(HZM,N1) D  Q:RES'="OK"
+ ...N %S,%TO
+ ...S RES=$$^WVCANC(HZM,"",N1,HZMLK)
+ ...H:$O(@$$^W4ORD@(HZM,"CB","ASR",N1))'="" 2
+ ..
+ ..I LKHN=$$^W4TBLKH D  Q:RES
+ ...S RES=0
+ ...D:TBCARD&ASR
+ ....S RES=$$^WTBCANC(HZM,TBCARD,-ASR-LKHNH) Q:RES
+ ....S LKHNH=$G(TBVL("DISCORD"))
+ ....S HZMLK=$G(TBVL("TRID"))
+ ....S TBCARD=$G(TBVL("CARD"))
+ ....S TBRECID=$G(TBVL("RECID"))
+ ..
+ ..I LKHN=$$LKH^W4COUPPH D  Q:RES
+ ...D DELCPASR^W4HZBIT(HZM,HZM,N1)
+ ..
+ ..S KUP=901,CUSN=LKHN,HRA="",FLP=""
+ ..N N,N1,PRBIT S PRBIT="" D ^W4ASR
+ Q
+ ;
+P1DEL ; 
+ I '$D(@$$^W4GL("P1DEL")@(HZM)) D
+ .S @$$^W4GL("P1DEL")@(HZM)=HZM
+ .D ^%S2GLSV($$^W4GL("P1DEL")_"("_HZM_")",$$^W4FGIB)
+ .S @$$^W4GL("P1DELI")@(HZM)=HZM
+ .D ^%S2GLSV($$^W4GL("P1DELI")_"("_HZM_")",$$^W4FGIB)
+ .I $D(@$$^W4GL("W4LINK")@(HZM)) D ^W4LNKBIT(HZM)
+ Q
+ ;
+CLRTMPORD ; 
+ N K,L,A,EK S L=$O(@$$^W4TMPORD@(99999),-1),EK=0
+ F K=L:-1:1 D  Q:EK
+ .S A=$G(@$$^W4TMPORD@(K))
+ .I A["~@@" S EK=1 Q
+ .K @$$^W4TMPORD@(K)
+ .K ^|$$^W3MAIN|TMPORDB(JB,K)
+ Q
+ ;
+DELKC(HZMBIT,IND,HZM) ;
+ I $G(HZM)="" S HZM=HZMBIT
+ N DELKC S DELKC=""
+ N ERKC S ERKC=0
+ I '$D(@$$^W4ORD@(HZMBIT,"KC",IND)) G EDELKC
+ I $D(@$$^W4ORD@(HZMBIT,"CH",IND,"DEL")) G EDELKC
+ N TRID,SUM
+ S TRID=$G(@$$^W4ORD@(HZMBIT,"KC",IND,"TRID")) I $L(TRID)<10 G EDELKC
+ S SUM=$G(@$$^W4ORD@(HZMBIT,"KC",IND,"SUM")) I SUM'>0 G EDELKC
+ N %ARG S %ARG("HZM")=HZM,%ARG("TRID")=TRID,%ARG("SUM")=SUM,%ARG("DEL")=1
+ ;
+ D ^W4CSHEMV S ERKC=$$GETP^%W1PRM("KCER")
+ ;
+EDELKC Q ERKC
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+

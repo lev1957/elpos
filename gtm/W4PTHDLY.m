@@ -1,0 +1,3 @@
+W4PTHDLY ; [ 17.03.16 10:58 ] [ 
+ I $$PTHDLY^W4PRM H 1
+ Q

@@ -1,0 +1,15 @@
+W4LEVCSR ; [ 04.08.21 12:54 ] [ 11.02.19 05:01 ] [ 03.02.19 16:02 ] 
+ N (JB,%ARG,%REM)
+ D ^W4MDPPC Q:'$L($G(PRINT))
+ S W4DELAY=""
+ D ST^W4HZTH
+ K @$$^W4MAIN("TMPS111")
+ D ^W4CUT(PRINT,$G(%MDP("CUT")))
+ Q
+ 
+ 
+ 
+ 
+ 
+ 
+ 

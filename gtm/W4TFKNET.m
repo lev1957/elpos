@@ -1,0 +1,58 @@
+W4TFKNET ; [ 08.04.24 17:06 ] [ 05.10.23 09:46 ] [ 23.06.23 14:00 ] 
+ I $G(JB)="" W "JB NOT DEFINED !" Q
+ N MSDR,W3MSDR,TMP,TMPSN
+ S MSDR=$G(%ARG("MSDR"))
+ S W3MSDR="^|$$^W3MAIN|W3MSDR"
+ I MSDR="" W "MSDR NOT DEFINED !" Q
+ K %L1PC
+ D ^%W1ARG
+ S $ZT="S zr=$R X ^ZT  ZG "_$ZL_":ERWB^%L1X"
+ S %REPN="W4TFKNET"
+ S %REPN("PRTN")=$$^%W1JB
+ S %REPN("MSDR")=MSDR
+ S TMPSN="^|$$^W3MAIN|TMPSN" K @TMPSN
+ ;
+ S N="" F  S N=$O(@W3MSDR@(MSDR,N)) Q:N=""  D
+ .S @TMPSN@(N)=$$MSD^W3R(N)
+ ;
+ K @$$^%W1GLPRM
+ S @$$^%W1GLPRM@("BEGIN")=1
+ S @$$^%W1GLPRM@("MSDR")=MSDR
+ M @$$^%W1GLPRM@("REPN")=%REPN
+ ;
+ S MSDR=+$G(MSDR)
+ Q
+ ;
+ ;
+DAT ;
+ S DAT=$ZD(DT,"DD.MM.YY")
+ I DT<$G(MEDAT) S OK=0 Q
+ I DT>$G(ADDAT) S OK=2 Q
+ Q
+ ;
+NP ;
+ ;;N MSD1 S MSD1=$G(^|$$^W3MAIN|W3MSD(MSD))
+ N MSDR S MSDR=$G(@$$^%W1GLPRM@("MSDR"))
+ I MSDR,'$D(^|$$^W3MAIN|W3MSDR(MSDR,MSD)) S OK=0 Q
+ N A,DLM,PD S A=$G(@GLOB)
+ S NP1=NP-1
+ N J F J=1:1:11 S @("x"_J)=$P(A,"*",J)
+ Q
+ ;
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

@@ -1,0 +1,27 @@
+W3PIZZA(CDP,CDT) ; [ 06.01.22 15:28 ] [ 27.03.09 19:34 ] [
+ N OK S OK=0
+ I '$G(CDP) Q 0
+ ;
+ I '$$^W4EZAT(CDP) Q $$PIZZA(CDP)
+ ;
+ I '$G(CDT) Q 0
+ N SET,SETNAME,NSET
+ ;
+ N GL
+ I $$DD^W4EZT(CDP) S GL="P1EZT"
+ I $$DD^W4EZA(CDP) S GL="P1EZA"
+ ;
+ S SET="" F  S SET=$O(@$$^W4GL(GL)@(CDP,SET)) Q:SET=""  D  Q:OK
+ .S NSET=$E(SET,2,20)
+ .I $D(@$$^W4GL("P1SETA")@(NSET,CDT)) D
+ ..S SETNAME=$G(@$$^W4GL("P1SETA")@(NSET))
+ ..I SETNAME["()" S OK=1
+ ;
+ Q OK
+ ;
+ ;
+PIZZA(CD) ;
+ I $$SUG1^W4P(CD)["()" Q 1
+ Q 0
+ 
+ 

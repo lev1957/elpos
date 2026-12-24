@@ -1,0 +1,3 @@
+%L1SFCV ; CVET <--> BLI CVET [ 11/03/93  3:51 PM ]
+ D ^%L1C S %SCRN="" F  S %SCRN=$O(^SCR(%SCRN)) Q:%SCRN=""  D ^%L1SCA
+ Q

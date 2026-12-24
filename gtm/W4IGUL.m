@@ -1,0 +1,75 @@
+W4IGUL ;         [ 24.06.21 10:09 ] [ 08.02.21 06:51 ] [ 15.02.17 14:07 ] 
+ N HZM S HZM=$$GETP^%W1PRM("HZM")
+ I HZM,$$HZM^W4MSL(HZM) N HZMLAK S HZMLAK=$$HZMLAK^W4HZMST(HZM) I HZMLAK?1"W"1N.E S HNH2=0 Q
+ N TSHLO
+ S TSHLO=TSHL
+ ;
+ S TSHL=$$IGUL(TSHL)
+ S HNH2=TSHLO-TSHL
+ Q
+ ;
+ ;
+IGUL(TSHL)
+ I $G(@$$^W4PRM@("IGUL"))=1 D
+ .I $$DOWN S TSHL=TSHL\1 Q
+ .I TSHL>-1&(TSHL<1) S TSHL=0 Q
+ .S TSHL=$S($E($P(TSHL,".",2))>4:TSHL\1+$S(TSHL>0:1,1:-1),1:TSHL\1)
+ ;
+ I $G(@$$^W4PRM@("IGUL"))=2 D
+ .I $$DOWN D  Q
+ ..S TSHL=$J(TSHL,2,2)
+ ..S TSHL=$P(TSHL,".")_"."_$E($P(TSHL,".",2),1)
+ .S TSHL=$J(TSHL,1,1)
+ ;
+ I $G(@$$^W4PRM@("IGUL"))=3 S TSHL=$$IG5(TSHL)
+ Q TSHL
+ ;
+ ;
+IG5(TSHL) ;
+ I $$DOWN D  Q TSHL
+ .S TSHL=$J(TSHL,3,3)
+ .N DR,DR1 S DR=$E($P(TSHL,".",2),2,3)
+ .S DR1=$E($P(TSHL,".",2))
+ .S DR=$S(DR>50:5,1:"0")
+ .S TSHL=$P(TSHL,".")_"."_DR1_DR
+ ;
+ N R S R=$J(TSHL,1,1)-TSHL
+ I 'R!(+R=.05)!(+R=-.05) Q TSHL
+ I R>0.02 S TSHL=$J(TSHL,1,1)-.05
+ I R'>0.02,R>0 S TSHL=$J(TSHL,1,1)
+ I R'<-0.02,R<0 S TSHL=$J(TSHL,1,1)
+ I R<-0.02,R<0 S TSHL=$J(TSHL,1,1)+.05
+ Q TSHL
+ ;
+IG50(TSHL) ;
+ I 'TSHL Q TSHL
+ I $$DOWN,TSHL>0 D  Q TSHL
+ .S TSHL=$J(TSHL,2,2)
+ .N DR S DR=$P(TSHL,".",2)
+ .S DR=$S(DR>50:50,1:"00")
+ .S TSHL=$P(TSHL,".")_"."_DR
+ ;
+ I TSHL>0 Q TSHL\.5*.5+$S(TSHL#.5>.25:.5,1:0)
+ Q -$$IG50(-TSHL)
+ ;
+DOWN(STAM) ;
+ Q $$RNDOWN^W4PRM
+ ;
+ ;
+SUM(SUM,IGUL) ;
+ I $G(IGUL)=1 D
+ .S SUM=$S($E($P(SUM,".",2))>4:SUM\1+$S(SUM>0:1,1:-1),1:SUM\1)
+ ;
+ I $G(IGUL)=2 D
+ .S SUM=$J(SUM,1,1)
+ ;
+ I $G(IGUL)=3 S SUM=$$IG5(SUM)
+ I $G(IGUL)=4 S SUM=$$IG50(SUM)
+ Q SUM
+ 
+ 
+ 
+ 
+ 
+ 
+ 

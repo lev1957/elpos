@@ -1,0 +1,102 @@
+W4HZM(HZM,JB,BGJ) ; [ 02.06.26 14:53 ] [ 29.12.25 12:12 ] [ 23.08.23 17:21 ] 
+ I $$HZM^W4MSL(HZM),$$SNDDLVKTC^W4PRM Q
+ I '$$DLYPRN^W4PRM,$$HZM^W4MSL(HZM),$$FUTUREDT^W4HZMIT(HZM) Q
+ I $$DLYPRN^W4PRM,$$HZM^W4MSL(HZM) D ^W4DLYPRN(HZM,JB) Q
+ G BG
+ ;
+TV1(HZM)
+ ;
+BG ; 
+ N (JB,%ARG,%REM,HZM)
+ N $ZT S $ZT="ZG "_$ZL_":SVER^%L1X"
+ ;
+ I JB[".1" D
+ .I $G(%REM) D PUT^%W1PRM("REM",%REM) Q
+ .N JB0 S JB0=JB
+ .N REM,JB S JB=$P(JB0,".")
+ .S REM=$$GETP^%W1PRM("REM")
+ .S JB=JB0
+ .I $G(REM) D PUT^%W1PRM("REM",REM)
+ ;
+ I $$SNDY^W4PRM=1,'$$HZAFTPAY^W4PRM,'$$MM^W4PRM,$$HZM^W4MSL(HZM),'$$TAKEAWAY^W4HZMST(HZM) D CR^WQDLV(HZM)
+ ;
+ S @$$^W4ORD@(HZM,"LASTPC")=$H
+ I '$D(@$$^W4ORD@(HZM,"FIRSTPC")) S @$$^W4ORD@(HZM,"FIRSTPC")=$H
+ ;
+ N GLBV,GLBV1,P3PCHZ D ^W4IN
+ N GLORD D GLORD^W4HZMST
+ S (GLBV,GLBV1)=GLORD
+ ;
+ I HZM["\" D
+ .S P3PCHZ=$P(HZM,"\",2)
+ .S P1HZOP=$S($P(HZM,"\",3):"BIT",1:"BIT1")
+ .S HZM=+HZM
+ ;
+ I HZM[">" D
+ .S P1HZOP=$S($P(HZM,">",2)<0:"NOPC",1:"")
+ .S HZM=+HZM K:P1HZOP="" P1HZOP
+ ;
+ D PUT^%W3DEB("W4HZM","HZM=HZM & P1HZOP=[P1HZOP")
+ ;
+ I $G(@$$^W4PRM@("CLRHZ")),'$$^W4CLOSE(HZM) D ^W4CLRHZ(HZM)
+ ;
+IT D ^W4HZMIT
+ Q
+ ;
+TV(HZM,JB) ;
+ G BG 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

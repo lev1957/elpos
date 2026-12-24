@@ -1,0 +1,64 @@
+%L1TRDOS ;  [ 31.01.06 20:23 ] [ 06/20/2002  12:52 PM ]
+ D ^%L1C X %chista S %SAY=" FILES TRANSMISSION " X %XMSGV
+ L ^L1TRDOS:1 E  S %SAY=" WORK WITH JOB FROM OTHE TERMINAL ! " X %XMSGV(1) Q
+ U 0 S PRT=$P N %HBRY W %ENG S %S="" K ^L1TRDOS
+Z1 S %FL="" U 0 W !!,"FULL NAME OF HOST FILE (INPUT): " D ^%ZMSL
+ I %S="?"!(%TO="F7") D O13^%L1OS D  G Z1
+ .Q:'$D(%L2VNM)
+ .S %S=$S($G(%PATH)'="":%PATH_"\",1:"")_$TR($E(%L2VNM,1,8)_"."_$E(%L2VNM,11,13)," ","")
+ I %S="" G END
+ S %ER=$$^%L1ZOS(10,%S) I %ER<0 D ^%L1OS1 G Z1
+ S %NMF=%S
+ O %NMF:(READONLY:REWIND):2 E  U 0 W !,"*** FILE "_%NMF_" IN USE !" G Z1
+ I $ZEOF D OE G Z1
+ S %ER=0 D CAMA G:%ER<0 Z1 U 0 W !?30,$J(%CAMA/1024,3,3)_"K"
+ S %J=0,%B="" U 0 W !
+ F %I=1:1 Q:%I>%CAMA  U %NMF R *%A Q:$ZC>0  D
+ .S %B=%B_$C(%A)
+ .S:%A'=13 %B=%B_$C(%A)
+ .I %A=13 S %J=%J+1,^L1TRDOS(%J)=%B,^L1TRDOS(%J,"BK")="",%B="" Q
+ .I $L(%B)=100 S %J=%J+1,^L1TRDOS(%J)=%B,%B="" Q
+ .I '(%I#10000) U 0 W "."
+ I $L(%B) S %J=%J+1,^L1TRDOS(%J)=%B,%B=""
+ S ^L1TRDOS=$S(%NMF["\":$P(%NMF,"\",$L(%NMF,"\")),1:%NMF)
+ C %NMF
+MODEM I '$D(^L1TRDOS) S %SAY=" ! xcyl dn oi` " X %XMSGV(1) Q
+ x %chista
+ I $G(%L1TRDOS) S USERPORT=%L1TRDOS,USERGLOB="",USERMOD=1 G GTR
+ S USERPORT=$$^%L1PORT,USERGLOB=""
+ S USERMOD=1,MDTRANS=""
+ S MDMOD=1
+ S PORTN=USERPORT
+ S MDTON="T"
+ S US="U PORTN:(0::::#001001:#800040:8::$C(13))"
+ D ^%L2MD(PORTN,MDMOD,$G(MDPHONE),MDTON,US,$G(^PL("MDXON")))
+ S OK=$G(%L1MDOK)
+ I '$D(MDTRANS),$G(PORTN)>3,PORTN'=$P C PORTN
+ I $G(OK)'=1 G END
+GTR S PORTN=USERPORT
+ O PORTN::2 E  U 0 S %SAY=" qetz hxet " X %XMSGV(1) G END
+ U PORTN F I=1:1:%DELAY R *A:0 E  Q
+ U PORTN W $C(13) H 1 W "MGR:%L1RCDOS:90",$C(13) H 1
+ U PORTN F I=1:1:3 R A:1 I A["UCI" W $C(13) H 3 W "MGR:%L1RCDOS:90",$C(13) H 1
+L3GTR K ^UTILITY($J)
+ S ^UTILITY($J,"L1TRDOS")=""
+ U 0 X %chista
+ D ^%L3GTR
+ D:'$G(%L1TRDOS) ^%L1HANG K ^UTILITY($J)
+ C:PORTN>3&(PORTN'=$P) PORTN Q
+END K ^L1TRDOS L  Q
+ ;
+TE W *7,!,"TRANSFER ERROR $ZC=",$ZC Q
+OE W *7,"*** OPEN ERROR ! $ZC=",$ZC Q
+ ;
+CAMA ;
+ N (%UPRCOD,%XMSG,%NMF,%CAMA,%ER)
+ S %A=$L(%NMF,"\"),%B=$P(%NMF,"\",%A) I %B'="",%B'["*",%B'["."
+ S %ER=$$^%L1ZOS(12,%NMF,32+16+4+1) I %ER<0 D ^%L1OS1 Q
+ S %Y=%ER
+O13D S %I=$P(%Y,"^"),%J=$P(%Y,"^",2,999)
+ S %K=$A(%J,22)
+ S %A=$A(%J,27),%B=$A(%J,28),%C=$A(%J,29),%D=$A(%J,30)
+ S %CAMA=($J(%A+(%B*256)+(%C*256*256)+(%D*256*256*256),8))
+ S %CAMA=+$TR(%CAMA," ","")
+ Q

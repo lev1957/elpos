@@ -1,0 +1,20 @@
+%S4BSGH ; [ 06/16/98 11:44 AM ]
+ ;-------------------------------------------------------------------;
+ ;                         <ESC> -  dxfrn z`vl                       ;
+ ;-------------------------------------------------------------------;
+ ;                      <TAB>  -            `ad xeh                  ;
+ ;             <SHIFT>+ <TAB>  -           mcew xeh                  ;
+ ;                      <PGUP> -             `ad sc                  ;
+ ;                      <PGDN> -            mcew sc                  ;
+ ;                      <F7>   -           dl`ny sc                  ;
+ ;                      <F8>   -           dpini sc                  ;
+ ;                      <END>  -           dxey seq                  ;
+ ;                      <HOME> -         dxey zligz                  ;
+ ;                                                                   ;
+ ;                      <F1>   -        zvayn wegnl                  ;
+ ;                                                                   ;
+ ;                      <F9>   - mixehe zexey xenyl                  ;
+ ;                      <F10>  - mixehe zexey xfgyl                  ;
+ ;                                                                   ;
+ ;                     <ESC>   -              d`ivi                  ;
+ ;-------------------------------------------------------------------;

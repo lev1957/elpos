@@ -1,0 +1,15 @@
+W4MSD(NMB) ; [ 23.10.13 18:24 ] [ 16.03.12 22:10 ] [ 08.04.09 10:25 ]
+ I $L($G(NMB))<4 Q 1
+ Q 0
+ ;
+TAW(NMB) ;
+ I '$G(NMB) Q 0
+ I '$$W4MSD(NMB) Q 0
+ I $$TAW^W4DLPK(NMB) Q 1
+ I $$MTAW^W4MTAW Q 1
+ Q 0
+ ;
+HZM(HZM)
+ I '$G(HZM) Q 0
+ N NMB S NMB=$$NMB^W4HZMST(HZM)
+ Q $$W4MSD(NMB)

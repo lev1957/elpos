@@ -1,0 +1,20 @@
+W3MKR(MKR) ; [ 01.12.20 15:31 ] [ 07.05.20 15:05 ] [ 09.03.20 11:27 ] 
+ I $G(MKR)="" Q ""
+ S MKR1=$$MKR1(MKR)
+ Q $$H2U^%L1FRM(MKR1)
+ ;
+MKR(MKR) ;
+ I '$$SF^W4PRM Q MKR
+ I $G(MKR)="" S MKR=99
+ I $L(MKR),",2,5,8,10,12,15,18,21,30,31,55,90,99,"[(","_MKR_",") Q MKR
+ Q 21
+ ;
+MKR1(MKR) ; 
+ N MKR1
+ I $G(MKR)="" Q ""
+ S MKR=$$MKR(MKR)
+ N MKR1 S MKR1=$G(^[$$^W3MAIN]W3MKR(MKR))
+ I MKR1="" Q ""
+ Q MKR1
+ 
+ 

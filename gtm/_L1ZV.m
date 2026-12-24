@@ -1,0 +1,2 @@
+%L1ZV(DUMP) ; [ 06/06/98  2:49 PM ] [
+ Q $TR($ZV,"MSM-PC/386","MUMPS-PC")

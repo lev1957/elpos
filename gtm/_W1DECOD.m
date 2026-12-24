@@ -1,0 +1,24 @@
+%W1DECOD(STR) ; [ 11.03.10 20:03 ] [
+ N (STR)
+ S I=0
+ S SOU=""
+CYC S I=I+1 I I>$L(STR) G END
+ I $E(STR,I)="%" D  G CYC
+ .S SMB=$E(STR,I+1,I+2)
+ .I SMB="D7",$E(STR,I+3)="%" D  S I=I+5 Q
+ ..S SMB2=$E(STR,I+4,I+5)
+ ..S SOU=SOU_$C($$H2D(SMB2)-48)
+ .S SMBOU=$C($$H2D(SMB))
+ .I SMBOU="`" S SMBOU="'"
+ .S SOU=SOU_SMBOU
+ .S I=I+2
+ S SOU=SOU_$E(STR,I) G CYC
+END Q SOU
+ ;
+H2D(NMB) ;
+ S NMB=$$FUNC^%UCASE(NMB)
+ N A,B
+ S A=$E(NMB),B=$E(NMB,2)
+ I A?1U S A=9+$A(A)-64
+ I B?1U S B=9+$A(B)-64
+ Q A*16+B

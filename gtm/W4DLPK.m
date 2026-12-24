@@ -1,0 +1,42 @@
+W4DLPK(NMB) ;   [ 15.02.24 13:16 ] [ 31.05.23 10:48 ] [ 09.12.20 08:17 ] 
+ I $G(NMB)="" Q 0
+ I $$^W4MSL(NMB) Q 0
+ I $$TAW(NMB) Q 1
+ Q 0
+ ;
+TAW(NMB) ;
+ I $$^W4MSL(NMB) Q 0
+ N SUGL1 D SUGL1
+ I (SUGL1["TAW")!(SUGL1["TAKEAWAY")!(SUGL1["cx`il")!(SUGL1["wtlc") Q 1
+ I (SUGL1["T/A")!(SUGL1["xidn xa")!(SUGL1["xidnxa") Q 1
+ N MYDVN S MYDVN=$$^W4MYDVN
+ I $$KUPA^W4PLUK(MYDVN) Q 1
+ I $$TAWM(NMB) Q 1
+ I $$TAW^W4PRM Q 1
+ Q 0
+ ;
+TAWM(NMB) ;
+ I $$^W4MSL(NMB) Q 0
+ N SUGL1 D SUGL1
+ N MSL S MSL="migelyn"
+ I SUGL1["TA"&(SUGL1[MSL)!(SUGL1["TAKEAWAY"&(SUGL1[MSL))!(SUGL1["zgwl") Q 1
+ Q 0
+ ;
+BAR(NMB) ;
+ I '$G(NMB) Q 0
+ I $$^W4MSL(NMB) Q 0
+ N SUGL1 D SUGL1
+ I NMB=SUGL1["BAR"!(SUGL1["xa") Q 1
+ Q 0
+ ;
+SUGL1 ;
+ S SUGL1=$TR($$SUGL1^W4L(NMB)," ./","")
+ Q
+ ;
+TAWHZM(HZM) ; 
+ N NMB S NMB=$$NMB^W4HZMST(HZM) I 'NMB Q 0
+ Q $$TAW(NMB) 
+ 
+ 
+ 
+ 

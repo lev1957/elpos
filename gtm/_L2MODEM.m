@@ -1,0 +1,88 @@
+%L2MODEM ; [ 07.05.07 16:50 ] [ 23.04.07 10:40 ] [ 08.02.06 18:17 ]
+ N (%UPRCOD,%XMSG,%XMSGV,%XMSGN,%CV,%POSIC,%HBRY,%L2MODEM) D ^%L1C
+ N $ZT S $ZT="S zr=$R X ^ZT  ZG "_$ZL_":ER^%L1X"
+ ;
+ S NMB=$G(%L2MODEM("MRKTO"))
+ S GLOB=$G(%L2MODEM("GLOB"))
+ S FL=$G(%L2MODEM("FL"))
+ S PROG=$G(%L2MODEM("PROG"))
+ S ADDR=$$SPA^%L1FRM($G(%L2MODEM("ADDR")))
+ S MDLKH=$G(%L2MODEM("NAMETO"))
+ ;
+ I $G(GLOB)="" D MSG(" ! xcyl dn oi` ") S %L2MODEM("ER")="1\NOGL" G ER
+ I '$D(@GLOB) D MSG(" ! xcyl dn oi` ") S %L2MODEM("ER")="1\NOINGL" G ER
+ I ADDR="" D MSG(" ! xcyl o`l oi` ") S %L2MODEM("ER")="1\NOADDR" G ER
+ ;
+ I $G(PROG)="" S PROG="%L2GTR1"
+ ;
+ I $G(ADDR)[".",$$^%L1ISFTP(PROG) S (PORTN,USERPORT)="" D  G END
+ .Q:'$$^%L1G2F(GLOB,FL)
+ .D ^%L1FTP(ADDR,FL) I $ZSY G ES
+ .N ENDFL S ENDFL=FL_".END" O ENDFL U ENDFL W "1",! C ENDFL
+ .H 1 D ^%L1FTP(ADDR,ENDFL)
+ES .I $ZSY S %L2MODEM("ER")=$ZSY
+ .I '$ZSY S %L2MODEM("OK")=1
+ .I $$^%L1ZOS(2,FL),$$^%L1ZOS(2,FL_".END")
+ ;
+ S ZT=$ZT,$ZT="" ;"G ER^%L2MODEM"
+ S USERPHONE=$TR(ADDR,"-",",")
+ S USERPORT=$G(%L2MODEM("MDPORT")),USERGLOB=""
+ I USERPHONE="" D MSG(" ! xcyl o`l oi` ") S L2MODEM("ER")="3\PHONE" G ER
+ S USERMOD=1,MDTRANS=""
+ ;
+ I $$DISP D
+ .X %chista
+ .S %L1RBCL=%CV("CF")
+ .W %LIGHT1 D TV^%L1RBUA(20,5,24,76) X %XCL
+ ;
+ I '$$DISP S %L1RCV=""
+ D ^%L2MD(USERPORT,1,USERPHONE,"T",$G(US),$G(%L2MODEM("XON")),MDLKH)
+ I $G(%L1MDOK)'=1 S %L2MODEM("ER")="4\L2MD" G ER
+ ;
+ S PORTN=USERPORT
+ I $D(%L2NALAN("DEV")) S (USERPORT,PORTN)=%L2NALAN("DEV")
+ ;
+ I '$D(%L2MODEM("UCI")) S %L2MODEM("UCI")="MGR"
+ ;
+ D ^%L1MDPRG(PORTN,%L2MODEM("UCI"),PROG)
+ ;
+ I $G(%L1MDPRG("ER")) S L2MODEM("ER")="5\L1MDPRG\"_%L1MDPRG("ER") G ER
+ ;
+ I GLOB'["^UTILITY($J)" D
+ .K ^UTILITY($J)
+ .S ^UTILITY($J,GLOB)=""
+ ;
+ K ^GTR000($J)
+ ;
+ K %L2MODEM("OK")
+ ;
+ I $$DISP D ^%L3GTR
+ ;
+ I '$$DISP D ^%L2GTR
+ ;
+ I $G(^L2G($J,"OK")) S %L2MODEM("OK")=1
+ ;
+ K ^UTILITY($J)
+ I $D(%L2MODEM("NOCLOSE")) G END
+ ;
+ I $L(PORTN),PORTN'=$P,'$D(%L2NALAN) D
+ .C PORTN O PORTN::1 E  Q
+ .D ^%L1GETMD
+ .C PORTN
+ .D CLOSE^%L1MDLCK(USERPORT)
+ ;
+ I $D(%L2NALAN("DEV")) C %L2NALAN("DEV")
+ ;
+END Q:'$$DISP
+ I $D(%L2MODEM("ER")) D ER
+ I $D(%L2MODEM("OK")),'$D(%L2MODEM("NOCLOSE")),$$DISP S %GET=" <ENTER> ugl . dglvda rvea xeciy " D N^%L1GET
+ Q
+ ;
+ER I $D(%L2MODEM("ER"))#2,$$DISP S %GET=" <ENTER> ugl . "_+%L2MODEM("ER")_" zexywzd z`iby " D N^%L1GET
+ Q
+DISP(STAM) ;
+ I $D(%L2MODEM("NODISP")) Q 0
+ Q 1
+MSG(TXT) ;
+ Q:'$$DISP
+ U 0 S %SAY=TXT X %XMSGV(1)

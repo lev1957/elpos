@@ -1,0 +1,23 @@
+W4TMPHD ; [ 23.05.23 17:59 ] [ 23.10.14 03:47 ] [ 22.03.14 17:22 ] [
+ S @$$^W4MAIN("TMPHD")=$G(@$$^W4TMPORD)
+ Q
+ ;
+NMB(STAM) ;
+ Q $P($$GET,"~")
+ ;
+GET(STAM) ;
+ Q $G(@$$^W4MAIN("TMPHD"))
+ ;
+SETSOAD(VL) ;
+ S $P(@$$^W4MAIN("TMPHD"),"~",24)=$G(VL)
+ N NMB S NMB=$$NMB^W3HZMST(JB)
+ I $$^W4MSL(NMB),$$SDSAK^W4PRM,'$D(@$$^W4TMPORD@("SDSAK")) S ^("SDSAK")=$H
+ I $$RESTORAN^W4PRM D ^W4RSTRN(1,0,NMB,$G(VL))
+ Q
+ ;
+KILL ;
+ K @$$^W4MAIN("TMPHD")
+ Q
+ 
+ 
+ 

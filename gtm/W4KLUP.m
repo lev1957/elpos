@@ -1,0 +1,105 @@
+W4KLUP ; UPDATE    [ 05.02.24 15:12 ] [ 04.02.24 15:11 ] [ 14.02.19 05:19 ] 
+ ; FUNCTION : CREATE USER CREDIT TRANZACTION FILE ^KLF
+ ;            UPDATE USER REMAINDER
+ ;
+ ; INPUT    : TRANZACTION'S DATA (DATE - YYMMDD)
+ ;            TRANZACTION'S CODE (COD)
+ ;            KIND OF DOCUMENT (CODDOC)
+ ;            TRANZACTION'S NUMBER (NUMBER)
+ ;            USER CODE (CUSN)
+ ;            SHUM - SUM
+ ; OUTPUT   : GLOBAL ^KLF(USER CODE,"KP",DATA,CODE,NUMBER)
+ ;---------------------------------------------------------
+ N N,KLN,DLL,DLHN,KMAM
+ I DATE'?6N.N S OK=0,ER=7 Q
+ D ^W4KLINIT
+ ;;I $$^W4CIBLKH,$G(CUSN)=$$^W4CIBLKH Q  ; *** LEV 21/09/16
+ ;;I $$^W4TBLKH,$G(CUSN)=$$^W4TBLKH Q  ;   *** LEV 21/09/16
+ ;;I $$^WVLKH,$G(CUSN)=$$^WVLKH Q  ; *** LEV 02/01/19
+ ;
+ D PUT^%W3DEB("W4KLUP","DATE=DATE & CODDOC=CODDOC & COD=COD & NUMBER=NUMBER & SUM=SUM")
+ I CODDOC="TSHL"!(CODDOC="HZ") G M
+ ;
+M N KLDATE S KLDATE=DATE
+ N DATE S DATE=$$CR^W4DTL(KLDATE)_"0001"
+ I '$$DEFISLK^W4PRM S CUSN=$$CLR^W4CDLK(CUSN)
+ ;
+ N FDATE S FDATE=$$FULL^W4DTL(DATE)
+ N NXIND S NXIND=$O(@$$^W4GL("KLF")@(CUSN,"KP",FDATE_"0000"))
+ ;
+ I $$FULL^W4DTL(NXIND)=FDATE D
+ .S KLDATE=$O(@$$^W4GL("KLF")@(CUSN,"KP",FDATE_9999),-1)
+ .S DATE=$$FULL^W4DTL(KLDATE)_$TR($J($$NP^W4DTL(KLDATE)+1,4)," ",0)
+ ;
+ N DATEOLD,SUMOLD,SUM1
+ S SUMBUY=0,SUMPAY=0
+ ;
+ N FYYMM S FYYMM=$$FYYMM^W4DTL(DATE)
+ S FDATE=$$FULL^W4DTL(DATE)
+ ;
+ I COD=CODBUY,+SUM'=0 D
+ .D SETKLF(2)
+ ;
+ I COD=CODPAY,+SUM'=0 D SETKLF(1)
+ ;
+ N GL D GL^W4L
+ ;
+ I COD=CODPAY!(COD=CODBUY) D
+ .N DT,DT1 S DT=FDATE,DT1=FYYMM
+ .N ITRA0,ITRA1
+ .S ITRA0=0,ITRA1=0
+ .
+ .S N="" F  S N=$O(@$$^W4GL("KLF")@(CUSN,"KPM",N)) Q:N=""  D
+ ..I N'>DT1 S ITRA0=ITRA0+^(N)-$P(^(N),"*",2)
+ ..S ITRA1=ITRA1+^(N)-$P(^(N),"*",2)
+ .
+ .D  ; I $G(@$$^W4PRM@("ITRAHZ")) D
+ ..S $P(@GL@(CUSN,2),"*",4)=ITRA1
+ .
+ .;;I '$G(@$$^W4PRM@("ITRAHZ")) D
+ ..N STRING,DAT0 S STRING=CUSN,DAT0=DT,DAT2=$$^%L1DC(+$H,2) D ^W4KLOST
+ ..S $P(@GL@(CUSN,2),"*",4)=ITRA1
+ .
+ .S $P(@GL@(CUSN,1),"*",11)=$$DT^W4DTL(DT)
+ .Q
+ ;
+ I COD="A" I +SUM'=0,$G(NUMBER) D
+ .S $P(@$$^W4GL("KLF")@(CUSN,"KP",DATE,CODDOC,NUMBER),"\",3)=SUM
+ .D KLFILE("\\"_SUM)
+ .D ^%S3GLSV($$^W4GL("KLF")_"("""_CUSN_""",""KP"","""_DATE_""","""_CODDOC_""","""_NUMBER_""")",$$^W4FGIB)
+ Q
+ ;
+ ;
+SETKLF(IND) ;
+ L +@$$^W4GL("KLF")@(CUSN):1
+ S $P(@$$^W4GL("KLF")@(CUSN,"KPM",FYYMM),"*",3-IND)=$P($G(@$$^W4GL("KLF")@(CUSN,"KPM",FYYMM)),"*",3-IND)+SUM
+ S $P(@$$^W4GL("KLF")@(CUSN,"KP",DATE,CODDOC,NUMBER),"\",IND)=SUM
+ D
+ .D KLFILE($S(IND=1:SUM_"\",IND=2:"\"_SUM))
+ .D ^%S3GLSV($$^W4GL("KLF")_"("""_CUSN_""",""KP"","""_DATE_""","""_CODDOC_""","""_NUMBER_""")",$$^W4FGIB)
+ .S @$$^W4GL("KLF")@(CUSN,"KP",FDATE)=$G(@$$^W4GL("KLF")@(CUSN,"KP",FDATE))+$S(IND=2:SUM,IND=1:-SUM,1:0)
+ L -@$$^W4GL("KLF")@(CUSN)
+ Q
+ ;
+KLFILE(SUMSUM) ;
+ N KLFILE S KLFILE="#KLF"
+ O KLFILE:(APPEND) U KLFILE
+  W "S @$$^W4GL(""KLF"")@("""_CUSN_""",""KP"","""_DATE_""","""_CODDOC_""","""_NUMBER_""")="_SUMSUM,!
+ C KLFILE
+ Q
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

@@ -1,0 +1,33 @@
+W4PAYCB ;  [ 20.12.11 17:07 ] [ 12.12.09 09:04 ] [ 11.08.09 17:39 ]
+  N (JB,%ARG,%REM)
+  N VT,ER S ER="OK"
+  S VT=3
+  N M
+  ;
+  S ER=$$^W4PAYCBA($G(%ARG("LKH")))
+  ;
+  S STA=$P(ER,";",2)
+  S STA=+STA
+  ;
+  I STA G END
+  ;
+  D CLEAR
+END D PUT^%W1PRM("ER",ER) ;;W "ER="_ER ;
+  Q
+  ;
+CLEAR ;
+  D CLEAR^W4PAYKB
+  Q
+  ;
+MSG(ER) ;
+ N STA
+ S STA=$P(ER,";",2)
+ I $D(^[$$^W3MAIN]W4PAY($$COUNTRY^W3PRM,3,"DOP",+STA)) Q "Z"
+ ;
+ S ER=$P(ER,";")
+ I ER="OK"&(STA="000") S MSG=$$CLWEB^%L1FRM($$^%W1DICT("CRCARDOK")) G EMSG
+ I ER="OK",STA'="000" S MSG=$$CLWEB^%L1FRM($$H2U^%L1FRM(@$$^W4GL("KOD")@(+STA))) G EMSG
+ ;
+ N MSG S MSG=$$^%W1DICT(ER)
+EMSG I MSG'="" Q $$CLWEB^%L1FRM(MSG)
+ Q "ERROR "_ER

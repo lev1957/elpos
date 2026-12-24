@@ -1,0 +1,132 @@
+W4HDHMK(PRM) ; [ 11.06.23 19:23 ] [ 09.10.18 12:22 ] [ 30.01.14 11:05 ] 
+ N (JB,%ARG,%REM,PRM)
+ D PUT^%W3DEB("W4HDHMK","PRM=PRM")
+ S NUMBER=+$P(PRM,";")
+ S CODDOC=$P(PRM,";",2)
+ S ETEK='$P(PRM,";",3)
+ S WHO=$P(PRM,";",4)
+ ;
+ D PUT^%W3DEB("W4HDHMK","PRM=PRM")
+ ;
+ D ^W4HSBGET(NUMBER,CODDOC,WHO)
+ ;
+ I '$D(W4HSB("LKH")),$D(W4HSB("SPK")) S W4HSB("LKH")=W4HSB("SPK")
+ S STRING=$G(W4HSB("LKH")) I 'STRING Q "CUSTOMERNOTDEFINED"
+ ;
+ D KOT^W4KOTHSB ;
+ ;
+ D GETKOT^W4KOTHSB(STRING,NUMBER,CODDOC)
+ D DOPKOT^W4KOTHSB(STRING)
+ ;
+M K %SCV
+ ;
+ I 'ETEK D
+ .I $$HMK^W4PCHMK(CODDOC,NUMBER)=1 D
+ ..S $P(@$$^W4GL("KLF")@(STRING,CODDOC,NUMBER),"\",7)=$ZD($H,"DD.MM.YY 24:60")
+ .I $G(TZ),'$$TZ^W4L(STRING) D PUT^W4L(STRING,TZ,"TZ")
+ ;
+ S %SCV("SCRN")="HMK"
+ I STRING=$$LKHDFLT^W4LKHCSR,CODDOC="HMK" S %SCV("SCRN")="HMKDFLT"
+ ;
+ S %SCV("SC")=1,%SCV="V"
+ ;
+ S %SCV("MS1",3)=NUMBER
+ ;
+ S %SCV("MS1",1)="dlaw/qn zipeayg"
+ S CODDOC=$$CODDOC^W4KOTHSB(CODDOC)
+ I CODDOC="TM" S %SCV("MS1",1)="gelyn zcerz"
+ I CODDOC="H" S %SCV("MS1",1)="qn zipeayg"
+ I CODDOC="TZ" S %SCV("MS1",1)="iekif qn zipeayg"
+ I CODDOC="HZ" S %SCV("MS1",1)="dpnfd"
+ ;
+ S %SCV("MS1",2)=MYKTV
+ S %SCV("MS1",4)=$$PCNAME(MYNAME)
+ S %SCV("MS1",5)=$ZD($H,"DD.MM.YY  24:60")
+ S %SCV("MS1",6)=$G(W4HSB("ISSUETIME"))
+ S %SCV("MS1",7)=STRING
+ S %SCV("MS1",8)=LKHNAME
+ ;
+ S SIGN=1
+ ;
+ S LMAM=$G(W4HSB("LMAM"))*SIGN
+ S MAM=$G(W4HSB("MAM"))*SIGN
+ S TOT=$G(W4HSB("TOT"))*SIGN
+ ;
+ S %SCV("MS1",71)=MYTEL
+ S %SCV("MS1",74)=$$FUNC^%UCASE(MYEMAIL)
+ S %SCV("MS1",76)=$$FUNC^%UCASE(MYSITE)
+ S %SCV("MS1",77)=MYESEK
+ ;
+ S %SCV("MS1",73)=LKHKTV
+ S %SCV("MS1",75)=LKHTEL
+ ;
+ S %SCV("MS1",79)=""
+ I ETEK S %SCV("MS1",79)=$G(W4HSB("ISSUETIME"))_" : xewn zwtd onf"
+ I 'ETEK S %SCV("MS1",78)="xewn"
+ E  S %SCV("MS1",78)=" wzrd"
+ ;
+ D SCH^W4SCV
+ ;
+ Q 1
+ ;
+FOOT(NUMBER) ;
+ S CODDOC="HMK"
+ ;
+ D ^W4HSBGET(NUMBER,CODDOC)
+ S LMAM=$G(W4HSB("LMAM"))
+ S MAM=$G(W4HSB("MAM"))
+ S TOT=$G(W4HSB("TOT"))
+ ;
+ S NOM=$$NOM^W4DOC(+NUMBER_"HMK")
+ D TOT^W4DOC(NOM)
+ ;
+ S %SCV("MS1",11)=DISCPRC
+ S %SCV("MS1",12)=$J(DISCA,2,2)
+ S %SCV("MS1",13)=$J(DISCNIS,2,2)
+ S %SCV("MS1",14)=$J(DMSH,2,2)
+ ;
+ S %SCV("MS1",15)=$J(IGUL,2,2)
+ S %SCV("MS1",16)=$J(LMAM,2,2)
+ S %SCV("MS1",18)=$J(MAM,2,2)
+ S %SCV("MS1",19)=$J(TOT,2,2)
+ ;
+ S %SCV("SCRN")="HMKFOOT"
+ S %SCV("SC")=1,%SCV="V"
+ ;
+ D SCH^W4SCV
+ Q
+ ;
+PCNAME(MYNAME) ;
+ S MYNAME=$$SPA^%L1FRM(MYNAME)
+ ;;I $L(MYNAME)<20 Q "<B>"_$$CENTRB^%L1FRM(MYNAME,20)_"<N>"
+ I $L(MYNAME)<20 Q "<B>"_MYNAME_$J("",(33-($L(MYNAME))\2))_"<N>"
+ Q $$CENTR^%L1FRM(MYNAME,40)
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

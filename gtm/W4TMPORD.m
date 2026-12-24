@@ -1,0 +1,92 @@
+W4TMPORD(STAM) ; [ 17.12.20 12:00 ] [ 02.12.20 13:23 ] [ 25.11.20 16:39 ] 
+ Q "^["""_$$^W3MAIN_"""]TMPORD(JB)"
+ ;
+PUT(NM,RKV,IND) ;
+ N TMP D TMP
+ I $G(NM)="" Q
+ I $G(JB)="" Q
+ I NM="NMB" S $P(@TMP,"~",1)=RKV Q
+ I NM="DATCB" S $P(@TMP,"~",4)=RKV Q
+ I NM="TSHL" S $P(@TMP,"~",11)=RKV Q
+ I NM="MLZR" D  Q
+ .I $$MKBL^W3HZMST(JB),'$G(@$$^W4PRM@("LAST")) Q
+ .S $P(@TMP,"~",18)=$TR($J(RKV,5)," ",0)
+ I NM="SOAD" S $P(@TMP,"~",24)=RKV Q
+ I NM="LKHN" S $P(@TMP,"~",27)=RKV Q
+ I NM="DATK" S $P(@TMP,"~",29)=RKV Q
+ ;
+ I NM["QNID",$G(IND) D
+ .S $P(@TMP@(IND),"~",5)=RKV
+ Q
+ ;
+TMP S TMP="^["""_$$^W3MAIN_"""]TMPORD(JB)"
+ Q
+ ;
+KORD(HZ) K ^[$$^W3MAIN]TMPORD(HZ)
+ Q
+ ;
+SAVE ;
+ N VAR
+ D SAVE1
+ ;
+ F VAR="HZM","NMB","MLZR","DELROW","CODE","FUTDAT","URMENU" D
+ .N @VAR,A S A=$$GETP^%W1PRM(VAR)
+ .I A'["<UNDEF" D PUT^%W1PRM(VAR_"B",A)
+ ;
+ N GL
+ K @$$^W4MAIN("TMPSAVE")
+ F GL="TMPOP","TMPMV","TMPMVD","TMPMVD0","TMPANS","TMPS" D
+ .M @$$^W4MAIN("TMPSAVE")@(GL)=@$$^W4MAIN(GL)
+ Q
+ ;
+ ;
+SAVE1 ;
+ Q:$G(JB)=""
+ N MAIN S MAIN=$$^W3MAIN
+ L +^[MAIN]TMPORDB(JB):1
+ K ^[MAIN]TMPORDB(JB)
+ M ^[MAIN]TMPORDB(JB)=^[MAIN]TMPORD(JB)
+ L -^[MAIN]TMPORDB(JB)
+ Q
+ ;
+SAVEC ;
+ N MAIN S MAIN=$$^W3MAIN
+ S ^[MAIN]TMPORDC(JB)=$G(^[MAIN]TMPORD(JB))
+ Q
+ ;
+REST ;
+ I '$D(^[$$^W3MAIN]TMPORDB(JB)) Q
+ ;
+ D KORD(JB)
+ K @$$^W4MAIN("TMPORDO")
+ K @$$^W4MAIN("TMPOP")
+ K @$$^W4MAIN("TMPOAI")
+ D KILL^%W1PRM("HZM")
+ ;
+ D REST1
+ ;
+ F VAR="HZM","NMB","MLZR","DELROW","CODE","FUTDAT","URMENU" D
+ .N @VAR,A S A=$$GET^%W1PRM(VAR_"B")
+ .I A'["<UNDEF" D PUT^%W1PRM(VAR,A) D KILL^%W1PRM(VAR_"B")
+ ;
+ N GL
+ F GL="TMPOP","TMPMV","TMPMVD","TMPMVD0","TMPANS","TMPS" D
+ .I $D(@$$^W4MAIN("TMPSAVE")@(GL))>9
+ ..K @$$^W4MAIN(GL)
+ ..M @$$^W4MAIN(GL)=@$$^W4MAIN("TMPSAVE")@(GL)
+ ;
+ K @$$^W4MAIN("TMPSAVE")
+ Q
+ ;
+REST1 ;
+ N MAIN S MAIN=$$^W3MAIN
+ M ^[MAIN]TMPORD(JB)=^[MAIN]TMPORDB(JB)
+ K ^[MAIN]TMPORDB(JB)
+ Q
+ 
+ 
+ 
+ 
+ 
+ 
+ 

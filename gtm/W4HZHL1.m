@@ -1,0 +1,50 @@
+W4HZHL1 ; [ 05.10.16 19:16 ] [ 17.05.14 15:49 ] [ 18.05.14 15:30 ] 
+ S $ZT="S zr=$R X ^ZT  ZG "_$ZL_":ERWB^%L1X"
+ Q:'$D(JB)
+ K @$$^%W1GLPRM
+ S @$$^%W1GLPRM@("BEGIN")=1
+ S %REPN="HZHL1"
+ S @$$^%W1GLPRM@("REPN")=%REPN
+ Q
+ ;
+DT ;
+ I DT<METRH S OK=0 Q
+ I DT>ADTRH S OK=0 Q
+ S TRH=$$^%L1DC(DT,1)
+ Q
+ ;
+HZ ;
+ S OK=0
+ N ST,STA,OKHB
+ S STA=$G(@$$^W4MAIN("VRM")@(DT,HZM,NP))
+ S LKH=$P(STA,"*")
+ S LKH1=$P(STA,"*",12)
+ I LKH1="" S LKH1=$$LKH^W4L(LKH)
+ S LKHR=$P(STA,"*",6)
+ S LKHR1=$P(STA,"*",13)
+ I LKHR1="" S LKHR1=$$LKH^W4L(LKHR)
+ S LKHN=LKH I $L(LKHR) S LKHN=LKHR
+ S SUGL=$$SUGL^W4L(LKHN)
+ N HRAED S HRAED=$$HRAED^W4HZMST(HZM)
+ S ASM=$P($P(HRAED,"mley ",2)," ")
+ ;
+ I SUGL<MESUGL Q
+ I SUGL>ADSUGL Q
+ I LKH<MELKH Q
+ I LKH>ADLKH Q
+ I LKHR<MELKHR Q
+ I LKHR>ADLKHR Q
+ ;
+ S OK=1
+ S x2=$P(STA,"*",3) ;-- LKHNH
+ S x4=$P(STA,"*",4) ;-- ASR
+ S x3=0 ; -- DMSH
+ I '$D(@$$^W4MAIN("MMM")@(HZM)) D
+ .S x3=$$DMSH^W4HZMST(HZM)
+ .S (@$$^W4MAIN("MMM")@(HZM))=""
+ S x1=x4+x2-x3
+ Q
+ 
+ 
+ 
+ 

@@ -1,0 +1,59 @@
+%W1PRM ; [ 28.03.26 19:53 ] [ 10.09.23 14:37 ] [ 03.09.23 18:23 ] 
+PUT(NM,VL,JBB) ;
+ I '$G(JBB) S JBB=JB
+ N MAIN S MAIN=$$^W3MAIN
+ S ^[MAIN]TMPPRM(+$G(JBB),NM)=VL
+ S ^[MAIN]TMPPRM(+$G(JBB),NM,"TIME")=$H
+ Q
+ ;
+TIME(NM,JBB) ;
+ I '$G(JBB) S JBB=JB
+ N MAIN S MAIN=$$^W3MAIN
+ Q $G(^[MAIN]TMPPRM(+$G(JBB),NM,"TIME"))
+ ;
+GET(NM,DELAY,JBB) ;
+ I $G(NM)="" Q ""
+ I '$G(JBB) S JBB=$G(JB)
+ I '$G(JBB) Q "//<JB?>"
+ I $G(DELAY) H DELAY
+ N MAIN S MAIN=$$^W3MAIN
+ I JBB[".",'($D(^[MAIN]TMPPRM(JBB,NM))#2),$D(^[MAIN]TMPPRM($P(JBB,"."),NM))#2 D
+ .S JBB=$P(JBB,".")
+ N OU S OU=$G(^[MAIN]TMPPRM(JBB,NM),"<UNDEF>"_JBB_";"_NM_";"_$$ASC(NM)_"")
+ I $E(NM,1,3)="PSW" D
+ .N LASTJB S LASTJB=$$^%W1SsID
+ .I LASTJB-JBB>1000000 S OU="" Q
+ .I $$DIF^%L1TIME($H,$$TIME(NM,JBB))>$$TIMPSW S OU=""
+ I NM="MSD",'OU S OU=1
+ Q OU
+ ;
+GETP(NM)
+ N VL S VL=$$GET(NM)
+ I VL["<UNDEF" S VL=""
+ Q VL
+ ;
+KILL(NM,DELAY,JBB) ;
+ I '$G(JBB) S JBB=JB
+ I '$G(JBB) Q
+ I $G(NM)="" Q
+ I $G(DELAY) H DELAY
+ N MAIN S MAIN=$$^W3MAIN
+ K ^[MAIN]TMPPRM(JBB,NM)
+ Q
+ ;
+ASC(NM) ;
+ N A S A=""
+ N I F I=1:1:$L(NM) S A=A_$A(NM,I)_","
+ Q A
+ ;
+TIMPSW() 
+ Q 180 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

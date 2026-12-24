@@ -1,0 +1,162 @@
+%L1FRM ;                                                                                                                    [ 23.04.02 12:15 PM ] [ 04.04.02 10:39 AM ] [ 29.03.02  1:59 PM ]
+PRS(%TXT,%MKT,%RZD) ;
+ N %I,%NM F %I=1:1:$L(%MKT,%RZD) S %NM=$P(%MKT,%RZD,%I) I %NM'?.P S @%NM=$P(%TXT,%RZD,%I)
+ Q
+SET1(%MKT,%VRB,%RZD) ;
+ N %I,%NM F %I=1:1:$L(%MKT,%RZD) S %NM=$P(%MKT,%RZD,%I) I %NM'?.P,$D(@%NM) S $P(@%VRB,%RZD,%I)=@%NM
+ Q
+SET(%VR1,%STR1,%RZD1,%VR2,%STR2,%RZD2) ;
+ N %I,%NM,%L1FRM
+ F %I=1:1:$L(%STR1,%RZD1) D
+ .S %NM=$P(%STR1,%RZD1,%I) I %NM'?.P S %L1FRM("SET",%NM)=$P($G(%VR1),%RZD1,%I)
+ F %I=1:1:$L(%STR2,%RZD2) D
+ .S %NM=$P(%STR2,%RZD2,%I) I %NM'?.P,$D(%L1FRM("SET",%NM)) D
+ ..S $P(@%VR2,%RZD2,%I)=%L1FRM("SET",%NM)
+ Q
+HBR(TXT,LN) ;
+ I $G(%ENGLISH),TXT'?.P.N1"."1N.N S TXT=$E(TXT,1,LN)_$J("",LN-$L(TXT)) Q TXT
+ S TXT=$J($E(TXT,$L(TXT)-LN+1,$L(TXT)),LN) Q TXT
+ENG(TXT,LN) ;
+ S TXT=$E(TXT,1,LN)_$J("",LN-$L(TXT)) Q TXT
+NULL(TXT) ; --------- DELETE LEADING ZEROES
+ N I F I=1:1:$L(TXT)+1 Q:$E(TXT,I)'=0
+ S TXT=$E(TXT,I,255) Q TXT
+CENTR(TXT,LN) ;
+ N RV S RV=LN-$L(TXT)\2+$L(TXT)
+ S TXT=$J(TXT,RV)_$J("",LN-RV) Q TXT
+CENTRB(TXT,LN) ;---- CENTER FOR BIG LETEERS
+ Q $J("",LN-($L(TXT)*2)\4)_TXT
+SPR(TXT) ;      ---- CLEAR RIGHT SPACE
+ N I F I=$L(TXT):-1:1 Q:$E(TXT,I)'=" "
+ S TXT=$E(TXT,1,I) Q TXT
+SPL(TXT) ;      ---- CLEAR LEFT SPACE
+ N I F I=1:1:$L(TXT) Q:$E(TXT,I)'=" "
+ S TXT=$E(TXT,I,$L(TXT)) Q TXT
+SPA(TXT) ;      ---- CLEAR RIGHT & LEFT SPACE
+ S TXT=$$SPL(TXT) S TXT=$$SPR(TXT) Q TXT
+SPC(TXT) ;     TXT --> T X T
+ N I,TXT1 S TXT1="" F I=1:1:$L(TXT) S TXT1=TXT1_$E(TXT,I)_" "
+ S TXT=TXT1 Q TXT
+SP1(TXT) ;TXT   TXT -> TXT TXT
+ N I,TXT1,FL S TXT1="",FL=1 F I=1:1:$L(TXT) D
+ .S FL=$S($E(TXT,I)=" ":FL-1,1:2) S:FL<0 FL=0
+ .I FL S TXT1=TXT1_$E(TXT,I)
+ Q TXT1
+L(ST,%D1,%D2) ;-- LENGTH OF LINE (B+N), %D1'=%D2
+ N L,N,%I,ST1 S L=0
+ I %D1=%D2 D  Q L
+ .F %I=1:1:$L(ST,%D1)  S L=L+($L($P(ST,%D1,%I))*$S(%I#2:1,1:2))
+ S L=$L($P(ST,%D1)),%I=2,N=""
+L1 S ST1=$P(ST,%D1,%I) I $L(ST1)=0 Q L
+ S ST1=$P(ST1,%D2)
+ S L=L+($L(ST1)*2)+$L($P($P(ST,%D2,%I),%D1))
+ S %I=%I+1 G L1
+RPL(TXT,%S1,%S2) ;  --- %S1 --> %S2
+ N TXT1,I S TXT1="" I %S1="" Q TXT
+ F I=1:1:$L(TXT,%S1) S TXT1=TXT1_$P(TXT,%S1,I)_$S($P(TXT,%S1,I,255)[%S1:%S2,1:"")
+ Q TXT1
+RPLA(%TXT,%ARR,%DLM1,%DLM2) ; %TXT[(DLM1+SUBSTR+DLM2) -->- %ARR(<SUBSTR>)
+ N TXT1,TXT2,TXT3,I,IND S TXT1=%TXT,I=1 I %TXT="" Q TXT1
+ I %TXT'[%DLM1!(%TXT'[%DLM2)!($D(@%ARR)<10) Q TXT1
+ S TXT1=$P(%TXT,%DLM1)
+RPLA1 S IND=$P($P(%TXT,%DLM1,I+1),%DLM2),TXT3=$P($P(%TXT,%DLM2,I+1),%DLM1)
+ I IND'="",$D(@%ARR@(IND)) S TXT1=TXT1_@%ARR@(IND)_TXT3
+ E  S TXT1=TXT1_%DLM1_IND I $L(%TXT,%DLM2)>I S TXT1=TXT1_%DLM2_TXT3
+ S I=I+1 I $L(%TXT,%DLM1)'>I Q TXT1
+ G RPLA1
+ESC(TXT,ESCY) ;
+ N TXT1,I,X S I=1,TXT1="",X=1,TXT=TXT_" "
+ESC1 F I=I:1:$L(TXT) Q:$E(TXT,I)'=" "
+ I I=$L(TXT) Q TXT1
+ S TXT1=TXT1_$C(27,91)_ESCY_";"_I_"H"
+ S X=I
+ F I=I:1:$L(TXT) Q:$E(TXT,I)=" "
+ D ESC2 I I=$L(TXT) Q TXT1
+ S X=I G ESC1
+ESC2 S TXT1=TXT1_$E(TXT,X,I-($E(TXT,I)=" "))
+ Q
+INV(TXT) ;
+ N TXT1,I S TXT1="" F I=1:1:$L(TXT) S TXT1=$E(TXT,I)_TXT1
+ Q TXT1
+INVD(TXT,D1,D2) ;
+ N TXT1,I S TXT1="" F I=1:1:$L(TXT,D1) S TXT1=$P(TXT,D1,I)_D2_TXT1
+ Q $E(TXT1,1,$L(TXT1)-1)
+INVH(TXT) ;
+ N I,J,HB,W,TXT1
+ S TXT1=""
+ N I F I=1:1:$L(TXT," ") D
+ .S W=$P(TXT," ",I)
+ .S HB=0 F J=1:1:$L(W) I $$INVHB($A($E(W,J))) S HB=1 Q
+ .S TXT1=$S(HB:$$INV(W),1:W)_" "_TXT1
+ Q $$SPA(TXT1)
+INVHBW(TXT) ;
+ N TXT1,TXT2,I,I1,A,B,TS0,TS1,TSS,HB,HB0
+ S HB=0,HB0=0 S TXT0=""
+ F I=1:1:$L(TXT) Q:$A($E(TXT,I))>95
+ S TXT0=$E(TXT,1,I-1),TXT=$E(TXT,I,$L(TXT))
+ S I=0,TXT1="",TXT2="" D ^%L1TS
+INVHBW1 S I=I+1 I I>$L(TXT) D INVHBW2 G INVHBWE
+ S A=$A($E(TXT,I))
+ ;I $$INVEN(A) S HB0=HB,HB=0
+ I '$$INVHB(A) S HB0=HB,HB=0
+ I $$INVHB(A) S HB0=HB,HB=1
+ I A>31&(A<48)!(A=58)!(A=124) D
+ .F I1=I+1:1 Q:$E(TXT,I1)'=" "
+ .;I $$INVEN($A($E(TXT,I1))) S HB=0 Q
+ .I '$$INVHB($A($E(TXT,I1))) S HB=0 Q
+ .I $$INVHB($A($E(TXT,I1))) S HB=1
+ I HB0'=HB,HB,$L(TXT2) S TXT1=$C(A)_TXT2_TXT1 S TXT2="" G INVHBW1
+ I HB0'=HB,'HB,$L(TXT2) S TXT1=$C(A)_TXT2_TXT1 S TXT2="" G INVHBW1
+ I HB S TXT2=$C(A)_TXT2 G INVHBW1
+ S TXT2=TXT2_$C(A) G INVHBW1
+INVHBWE Q $TR(TXT1,TS0,TS1)
+ ;
+INVHBW2 N I2 S HB=0 F I2=1:1:$L(TXT2) I $$INVHB($A($E(TXT2,I2))) S HB=1 Q
+ I $L(TXT2),'HB S TXT1=TXT0_TXT1_TXT2 S TXT2="" Q
+ I $L(TXT2),HB S TXT1=TXT0_TXT2_TXT1 S TXT2=""
+ Q
+INVEN(A) ;
+ I A>47&(A<58)!(A>64&(A<91))!(A=124) Q 1
+ Q 0
+INVHB(A) I A>95&(A<123) Q 1
+ I A>127&(A<155) Q 1
+ I A>223&(A<251) Q 1
+ Q 0
+INVEH(TXT) ;
+ N A S A=$$SPL(TXT)
+ Q A_$J("",$L(TXT)-$L(A))
+CLST(ST,%B,%N) ;
+ S %PRW1=0
+ I '$D(%LIGHT1) D ^%L1C
+ I '$D(TSS)!'$D(TS0) D ^%L1TS
+ I ST[%CLI S ST=$$RPL^%L1FRM(ST,%CLI,%B),%PRW1=1
+ I ST[($C(27,91,48,109)) S ST=$$RPL^%L1FRM(ST,$C(27,91,48,109),%N) S %PRW1=0
+ I ST[$TR($C(27,91,48,109),TS0,TSS) S ST=$$RPL^%L1FRM(ST,$TR($C(27,91,48,109),TS0,TSS),%N) S %PRW1=0
+ I ST[$TR(%CLI,TS0,TSS) S ST=$$RPL^%L1FRM(ST,$TR(%CLI,TS0,TSS),%B),%PRW1=1
+ I ST[$TR($C(27,91,48,109),TS0,TSS) S ST=$$RPL^%L1FRM(ST,$TR($C(27,91,48,109),TS0,TSS),%N) S %PRW1=0
+ I ST[%CL0,%CL0'="" S ST=$$RPL^%L1FRM(ST,%CL0,"")
+ I ST[$TR(%CL0,TS0,TSS),%CL0'="" S ST=$$RPL^%L1FRM(ST,$TR(%CL0,TS0,TSS),"")
+ I ST[%HBR S ST=$$RPL^%L1FRM(ST,%HBR,"")
+ I ST[%ENG S ST=$$RPL^%L1FRM(ST,%ENG,"")
+ I ST[%LIGHT1 S ST=$$RPL^%L1FRM(ST,%LIGHT1,"")
+ I ST[$TR(%LIGHT1,TS0,TSS) S ST=$$RPL^%L1FRM(ST,$TR(%LIGHT1,TS0,TSS),"")
+ I %PRW1 S ST=ST_%N S %PRW1=0
+ Q ST
+CLA(ST) ;--- >64,<122
+ N ST1,%I S ST1="" F %I=1:1:$L(ST) I $A($E(ST,%I))'<32,$A($E(ST,%I))'>122 S ST1=ST1_$E(ST,%I)
+ Q ST1
+MC(%ST1,%D1,%ST2,%D2) ;-- PECHAT LEFI MACKET
+ N %MP,%I,%ST3 S %ST3=" "
+ F %I=1:1:$L(%ST1,%D1)  S %RV=$P(%ST1,%D1,%I) S %ST3=%ST3_$J(%RV,$L($P(%ST2,%D2,%I+1)))_" "
+ Q $E(%ST3,1,$L(%ST3)-1)
+MCH(%ST1,%D1,%ST2,%D2) ; -- PECHAT LEFI MACKET (AFUH)
+ N %MP,%I,%ST3 S %ST3=" "
+ F %I=1:1:$L(%ST1,%D1)  S %RV=$P(%ST1,%D1,$L(%ST1,%D1)-%I+1) S %ST3=%ST3_$$HBR^%L1FRM(%RV,$L($P(%ST2,%D2,%I+1)))_" "
+ Q $E(%ST3,1,$L(%ST3)-1)
+FNDARR(%REF,%VL,%PR) ;
+ S %IND=""
+ N %N,%OK S %N="",%OK=0 F  S %N=$O(@%REF@(%N)) Q:%N=""  D  Q:%OK
+ .I '$G(%PR),@%REF@(%N)=%VL S %OK=1 Q
+ .I '$G(%PR),@%REF@(%N)[%VL S %OK=1 Q
+ I %OK S %IND=%N
+ Q %OK_"\"_%IND

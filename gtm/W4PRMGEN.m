@@ -1,0 +1,5 @@
+W4PRMGEN ; [ 24.10.22 12:54 ] [ 
+ Q
+GETWHO() ;
+ Q $$GETWHO^W4PRMGN
+ 

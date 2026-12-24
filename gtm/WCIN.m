@@ -1,0 +1,29 @@
+WCIN ; [ 29.08.10 08:25 ] [
+ N CD,I,T
+ K WCC
+ F I=1:1 S T=$T(LIST+I) Q:T=""  Q:T["Q  ;"  S CD=$P(T,";",2) I CD'="" S WCC(CD)=$P(T,";",3)
+ Q
+LIST ;
+ ;OK;2;
+ ;WVER;3;
+ ;WUID;4;
+ ;WCID;5;
+ ;NOCON;6;
+ ;TOUT;7;
+ ;PAYOK;8;
+ ;NOACK;9;
+ ;NOKEYP;10;
+ ;NOPOS;11;
+ ;GENERR;12;
+ ;WCODE;13;
+ ;MPOLICY;14;
+ ;OPOLICY;15;
+ ;SPOLICY;16;
+ ;RIDPRO;17;
+ ;NOORD;18;
+ ;CERR;19;
+ ;NOUID;20;
+ ;NODEL;21;
+ ;NOITRA;22;
+ ;NOSUM;23
+ Q  ;

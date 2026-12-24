@@ -1,0 +1,8 @@
+%L3MYLPT(STAM) ; [ 04.04.05 13:12 ] [ 23.03.05 10:00 ] [ 27.02.05 11:28 ]
+ Q $G(^DEV($$^%L3MYDVN,"LP"))
+SUG(STAM) ;
+ Q $G(^DEV($$^%L3MYDVN,"LP","SUG"))
+CMDS(STAM) ;
+ Q $G(^DEV($$^%L3MYDVN,"LP","CMDS"))
+CMDF(STAM) ;
+ Q $G(^DEV($$^%L3MYDVN,"LP","CMDF"))

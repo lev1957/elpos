@@ -1,0 +1,3 @@
+W4GETMSD(STAM) ; [ 26.01.11 17:07 ] [
+ I $G(%ARG("MSD")) Q %ARG("MSD")
+ Q $$GET^%W1PRM("MSD")

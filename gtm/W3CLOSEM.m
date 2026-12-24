@@ -1,0 +1,4 @@
+W3CLOSEM(MSD) ; [ 02.12.12 13:00 ] [
+ I '$G(MSD) Q 0
+ I $G(^[$$^W3MAIN]W3CLOSEM(MSD)) Q 1
+ Q 0

@@ -1,0 +1,167 @@
+W4INOUT1 ; [ 18.07.12 09:46 ] [ 31.10.11 08:26 ] [ 05.06.10 17:40 ]
+ ;--------- NE WEB SERVIS !!!
+ N
+ S P3INOUT1="" N $ZT
+ N $ZT S $ZT="ZG "_$ZL_":SVER^%L1X"
+ D GL
+ ;
+CYC I $$^%L1FLAG("^[$$^W3MAIN]flagio(254)") Q
+ I '$D(@GL) H 1 G CYC
+ ;
+ L +@GL:2
+ S N="" F  S N=$O(@GL@(N)) Q:N=""  D
+ .I $D(@GL@(N,"IN")),'$D(@GL@(N,"OUT")),'$D(@GL@(N,"ER")) D
+ ..S PART=$P($G(@GL@(N,"IN")),"~") Q:'PART  Q:'$P(PART,":",2)
+ ..S STRIN=$G(@GL@(N,"IN"))
+ ..S @GL@(N,"ER")="NOK"
+ ..
+ ..S A=PART_"~"_$$INOUT($G(@$$^W4DEV@($P(PART,":"))),STRIN)
+ ..
+ ..S @GL@(N,"OUT")=A
+ ..I $P(A,"~",3)="000" K @GL@(N,"ER")
+ L -@GL
+ ;
+ H 1
+ G CYC
+ ;
+ ;
+INOUT(%REM,STRIN)
+ N (JB,%REM,STRIN)
+ N $ZT S $ZT="ZG "_$ZL_":ERRIN^W4INOUT1"
+ ;
+ S @$$^W4SA@("IN")=STRIN
+ S @$$^W4SA@("IN","H")=$H
+ ;
+ S PART=$P(STRIN,"~")
+ S STRIN=$P(STRIN,"~",2,20)
+ S JB=$P(PART,":",2)
+ ;
+ N I,INTIN,INTOT,INTRAN,PATH,SOUT,STA,TRAN
+ S TRAN="",SOUT="",INTOT="",STA="",%BS=0,ER="OK"
+ S PATH=$G(@$$^W4GL("PATH"))
+ ;
+ S STRIN=$P(STRIN,"J")_"J1"_$E($P(STRIN,"J",2),2,255) ; --- 1' TIME WITHOUT TEST
+ S SOUT=""
+ ;
+ I $$^W4SRVWIN(JB) D SERV G CONTIN
+ ;
+ F I=1:1:60 Q:$$^W4ZOS(10,PATH_"int_lock")<0  H 1
+ ;
+ I $$^W4ZOS(2,PATH_"int_lock")
+ I $$^W4ZOS(2,PATH_"int_ot")
+ I $$^W4ZOS(2,PATH_"tran")
+ ;
+ S INTIN=PATH_"int_in"
+ I $$^W4ZOS(2,INTIN)
+ ;
+ C INTIN O INTIN:(WRITE:NEWVERSION):2 E  S ER="ERINTINOPEN",%BS=1 G END
+ U INTIN W STRIN_$C(13,10) C INTIN
+ ;
+ D ^W4DOS("ashbat.bat",,,"B")
+ ;
+ I $$^W4ZOS(10,PATH_"int_ot")<0 S ER="INTOTNOTEXIST",STA="--9" G END
+ ;
+ S INTOT=PATH_"int_ot"
+ O INTOT:(REWIND:READONLY)
+ U INTOT R SOUT
+ C INTOT
+ ;
+CONTIN ;
+ I $$^W4MYDVN D
+ .D GLIO
+ .S @GLIO@("SOUT0")=SOUT
+ ;
+ S SOUTOLD=SOUT
+ S AUTHNO="0000000"
+ S STA=$E(SOUT,1,3)
+ ;
+ I STA<41!(STA>46),+STA'=3,STA'=129 G M ;--- FATAL ERROR OR OK
+ ;
+ ; ---------------------- SHEILTA ------------------
+ I $G(@$$^W4PL@("J"))=1 S STA="003",$E(SOUT,1,3)=STA G END
+ ;
+ I $$^W4ASKM(JB)  I 'AUTHNO!STA S ER="CRCARDTESTFAILED" G END
+ .N MUTAG,COMP,VIZ,MMYY
+ .S STA="003"
+ .S COMP=$E(SOUT,60)
+ .N MMYY S MMYY=$E(SOUT,30,33)
+ .S MUTAG=$E(SOUT,24) I 'MUTAG S MUTAG=COMP
+ .S VIZ=$E(SOUT,5,23)
+ .Q:'$G(COMP)  Q:'$G(VIZ)
+ .
+ .D ^W4S(STRIN,COMP_0,VIZ,MMYY)
+ .
+ .S STA=$G(@$$^W4SA@("STA")) S:STA="" STA="-9"
+ .S $E(SOUT,1,3)=$TR($J(STA,3)," ",0) Q:STA
+ .S AUTHNO=$TR($G(@$$^W4SA@("AUTHNO")),%TBIG,"")
+ .I AUTHNO,AUTHNO?7N
+ ;
+ S STRIN=$P(STRIN,"J")_"J4"_$E($P(STRIN,"J",2),2,255)
+ S STRIN=$P(STRIN,"E")_"E"_$TR($J(AUTHNO,7)," ",0)_$E($P(STRIN,"E",2),8,255)
+ ;
+ I $$^W4SRVWIN(JB) D SERV G M
+ ;
+ I $$^W4ZOS(2,INTIN)
+ I $$^W4ZOS(2,PATH_"int_ot")
+ I $$^W4ZOS(2,PATH_"tran")
+ ;
+ C INTIN O INTIN:(WRITE:NEWVERSION):2 E  S ER="ERINTINOPEN",%BS=1 G END
+ U INTIN W STRIN_$C(13,10) C INTIN
+ ;
+ D ^W4DOS("ashbat.bat",,,"B") ; --- WITH AUTHNO
+ ;
+ I $$^W4ZOS(10,PATH_"int_ot")<0 S ER="INTOTNOTEXIST",STA="034" G END
+ ;
+ S INTOT=PATH_"int_ot"
+ C INTOT O INTOT:(REWIND:READONLY)
+ U INTOT R SOUT
+ C INTOT
+ ;
+M S @$$^W4SA@("SOUT")=SOUT
+ S @$$^W4SA@("SOUT","H")=$H
+ S STA=$E(SOUT,1,3) I STA'="000" G END
+ ;
+ I $$^W4SRVWIN(JB) G END
+ ;
+ I $$^W4ZOS(10,PATH_"tran")<0 S STA="099" G END
+ ;
+ S INTRAN=PATH_"tran"
+ C INTRAN O INTRAN:(REWIND:READONLY)
+ U INTRAN R TRAN
+ I TRAN'="" S $E(TRAN,1,3)=901
+ C INTRAN
+ S @$$^W4SA@("TRAN")=TRAN
+ I $$^W4ZOS(2,PATH_"tran")
+ ;
+END ;
+ S $ZT=""
+ I '$$^W4SRVWIN(JB) I $$^W4ZOS(2,$G(PATH)_"int_lock")
+ N ST S ST=$G(ER)_"~"_$G(STA)_"~"_$G(%BS)_"~"_$G(SOUT)_"~"_$G(TRAN)
+ Q ST
+ ;
+GL S GL=$$^W4GIO
+ Q
+GLIO S GLIO=$$^W4GL("W4IO")_"($$^W4MYDVN)"
+ Q
+ ;
+ERRIN D SVER^%L1X
+ S ER="PROGRAMMERROR"
+ S STA=999
+ S %BS=1
+ S SOUT=999
+ S TRAN=""
+ G END
+ ;
+SERV ;
+ S SOUT=""
+ S ADDR="192.168.0.2"
+ N PORTN,US,ERC
+ S PORTN="SCK$"_$J,PORT=7777
+ S US="U PORTN:(NOECHO:NOWRAP)"
+ S ERC=$$^%L2NALAN(ADDR,PORT)
+ I ERC S ER="NOCOMM",SOUT="009" Q
+ X US
+ W STRIN,!
+ R SOUT:30 E  S ER="NOOUT",SOUT="009" Q
+ C PORTN
+ Q

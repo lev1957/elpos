@@ -1,0 +1,190 @@
+W4MRKMAN(JB,DT1,DT2)  ; [ 16.08.17 11:39 ] [ 10.11.16 15:44 ] [ 08.11.16 14:30 ] 
+ N (JB,%ARG,%REM,DT1,DT2)
+ ;
+ S DT1=$$^%L1DC(DT1,3)
+ S DT2=$$^%L1DC(DT2,3)
+ ;
+ F DT=DT1:1:DT2 D
+ .D REP(DT)
+ ;
+ D TV2^%L1FTP(FLIN)
+ Q
+ ;
+REP(DT)
+ D ^%L1TS
+ D HEADER(DT) ; --> FLIN,BID,FS ( O FLIN U FLIN )
+ D REPINFO(DT)
+ D MENU()
+ D SALES(DT)
+ D FOOTER()
+ Q
+ ;
+HEADER(DT) ; --> FLIN,BID,FS : O FLIN U FLIN
+ S FLIN="/tmp/mrkfile"_$$DAT(DT)_"_"_$G(@$$^W4PRM@("ASH","MASOF"))_".txt"
+ C FLIN:DELETE
+ O FLIN:(WRITE:NEWVERSION:REWIND)
+ U FLIN
+ W "{"
+ Q
+ ;
+REPINFO(DT)
+ S MASOF=$E($G(@$$^W4PRM@("ASH","MASOF")),1,7)
+ S Z1=$$^W4GL("Z1")
+ S DAT=$$DAT(DT)
+ S BNAME=$$HEB($$^%L1HEAD)
+ S NOM=$O(@Z1@(DAT,99999),-1) Q:'NOM
+ S TOTAL=$$SAH^W4MAILZ(DT)
+ ;
+ S STRIN="""BuyerName"":"""_BNAME_""","
+ S STRIN=STRIN_"""DateTimeFrom"":"""_$ZD(DT,"DD/MM/YYYY")_""","
+ S STRIN=STRIN_"""DateTimeTo"":"""_$ZD(DT,"DD/MM/YYYY")_""","
+ S STRIN=STRIN_"""BuyerCode"":"""_MASOF_""","
+ S STRIN=STRIN_"""Znumber"":"""_NOM_""","
+ S STRIN=STRIN_"""TotalRevenueWithVAT"":"""_TOTAL_""","
+ S STRIN=STRIN_"""TotalRevenueWithoutVAT"":"""_$$NOVAT(TOTAL,DT)_""","
+ W STRIN,!
+ Q
+ ;
+ ;
+MENU() ;
+ N STRIN,ITMCOD,ITMNAME,ITMPRC,ITMGRP
+ S STRIN="""Dishes"""_":["
+ W STRIN
+ S REC=0
+ ;
+ S ITMCOD="" F  S ITMCOD=$O(@$$^W4GL("PAR")@(ITMCOD)) Q:ITMCOD=""  D
+ .S REC=REC+1
+ .S ITMNAME=$$HEB($$SHEM(ITMCOD))
+ .S ITMPRC=$$MH(ITMCOD)
+ .S ITMGRP=$$HEB($$KVZ(ITMCOD))
+ .S STRIN=$$JSONITEM(ITMCOD,ITMNAME,ITMPRC,ITMGRP)
+ .I REC>1 W ",",!
+ .W STRIN,!
+ W "],",!
+ Q
+ ;
+ ;
+JSONITEM(ITMCOD,ITMNAME,ITMPRC,ITMGRP)
+ N STRIN
+ S STRIN="{"
+ S STRIN=STRIN_"""SKU"":"""_ITMCOD_""","
+ S STRIN=STRIN_"""Name"":"""_ITMNAME_""","
+ S STRIN=STRIN_"""PriceWithVAT"":"""_ITMPRC_""","
+ S STRIN=STRIN_"""PriceWithoutVAT"":"""_$$NOVAT(ITMPRC,DT)_""","
+ S STRIN=STRIN_"""Category"":"""_ITMGRP_"""}"
+ Q STRIN
+ ;
+ ;
+SHEM(ITMCOD);
+ Q $$SHEM^W4P(ITMCOD)
+ ;
+MH(ITMCOD);
+ Q $$MH^W4P(ITMCOD)
+ ;
+KVZ(ITMCOD)
+ Q $$SUG1^W4P(ITMCOD)
+ ;
+NOVAT(TOT,DT) ;
+ N AHMAM,KMAM
+ S AHMAM=$$MAMD^W4L(DT)
+ Q $J(TOT*100/(100+AHMAM),2,2)
+ ;
+ ;
+FOOTER();
+ W "}"
+ C FLIN
+ Q
+ ;
+ ;
+SALES(DT);
+ W """Sales"":["
+ S REC=0 ; -- ?????
+ N HZ
+ S HZ="" F  S HZ=$O(@$$^W4GL("P1H")@(DT,HZ)) Q:HZ=""  D
+ .D HZMITEMS(HZ)
+ W "]"
+ Q
+ ;
+ ;
+HZMITEMS(HZM)
+ N (JB,%ARG,HZM,REC,DT)
+ D ^%L1TS
+ S SUM=0
+ ;
+ F I=1:1 Q:'$D(@$$^W4ORD@(HZM,I))  D
+ .S A=$G(^(I))
+ .S CD=$P(A,"\")
+ .I $$ISHNHP^W4HZMST(CD) S CD=0,ITEMNAME=$$HEB("hixtl dgpd") G C1
+ .I CD'?1N.N S CD=0
+ .S ITEMNAME=$$HEB($$ITEMNAME(A))
+C1 .N QNT,ITEMPRC
+ .S QNT=$$QNT(A) S:'QNT QNT=1
+ .S ITEMPRC=$$ITEMPRC(A)
+ .I 'ITEMPRC,QNT S ITEMPRC=$J(($$ITEMSUM(A)-$$ADDONPRC(A))/QNT,2,2)
+ .D BILLITEM(CD,ITEMNAME,QNT,ITEMPRC)
+ .S SUM=SUM+(QNT*ITEMPRC)
+ .
+ .N ADDON
+ .S ADDONPRC=$$ADDONPRC(A)
+ .
+ .I $G(ADDONPRC) D
+ ..D BILLITEM("0",$$HEB("zetqez"),"1",ADDONPRC)
+ ..S SUM=SUM+ADDONPRC
+ ;
+ N HNH S HNH=-$$HNH^W4HZMST(HZM)
+ I HNH D BILLITEM("0",$$HEB("oeaygl dgpd"),"1",HNH)
+ ;
+ N DMSH S DMSH=$$DMSH^W4HZMST(HZM)
+ I DMSH D BILLITEM("0",$$HEB("zexiy inc"),"1",DMSH)
+ Q
+ ;
+ ;
+BILLITEM(CD,ITEMNAMEM,QNT,ITEMPRC);
+ N (DT,REC,CD,ITEMNAME,ITEMPRC,QNT)
+ D ^%L1TS
+ S ITEMPRC=$J(ITEMPRC,2,2)
+ S BILLITEM="""SKU"":"""_CD_""""
+ S BILLITEM=BILLITEM_",""Name"":"""_ITEMNAME_""""
+ S BILLITEM=BILLITEM_",""TotalPriceWithVAT"":"""_ITEMPRC_""""
+ S BILLITEM=BILLITEM_",""TotalPriceWithoutVAT"":"""_$$NOVAT(ITEMPRC,DT)_""""
+ S BILLITEM=BILLITEM_",""Quantity"":"""_QNT_""""
+ S BILLITEM="{"_BILLITEM_"}" ;;  --- {}=JSON OBJECT VAR:VALUE "," -SEPARATOR
+ I REC'<1 S BILLITEM=","_BILLITEM
+ W BILLITEM,!
+ S REC=REC+1
+ Q
+ ;
+ ;
+QNT(A) ;
+ Q $P(A,"\",5)
+ ;
+ADDONPRC(A)
+ Q $J($P(A,"\",6),2,2)
+ ;
+ITEMPRC(A) ;
+ Q $J($P(A,"\",4),2,2)
+ ;
+ITEMSUM(A) ;
+ Q $J($P(A,"\",7),2,2)
+ ;
+ITEMNAME(A)
+ N NM S NM=$P(A,"\",3)
+ Q NM
+ ;
+HEB(ST)
+ S ST=$$RPL^%L1FRM(ST,"""","\""")
+ S ST=$$RPL^%L1FRM(ST,"["," ")
+ S ST=$$RPL^%L1FRM(ST,"]"," ")
+ S ST=$$RPL^%L1FRM(ST,"{"," ")
+ S ST=$$RPL^%L1FRM(ST,"}"," ")
+ S ST=$$RPL^%L1FRM(ST,","," ")
+ S ST=$$INVH^%L1FRM(ST)
+ S ST=$TR(ST,TS0,TS1)
+ Q ST
+ ;
+DAT(DT) ;
+ Q $ZD(DT,"YYMMDD")
+ 
+ 
+ 
+ 

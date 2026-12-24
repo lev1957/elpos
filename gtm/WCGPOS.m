@@ -1,0 +1,26 @@
+WCGPOS(STAM) ; ADD CARD ORDER [ 07.05.17 08:59 ] [ 08.09.10 14:00 ] [ 06.09.10 09:39 ] 
+ N STR,STROU S RES=0 D ^%L1TS
+ I '$D(@$$^WCG@("RID"))!'$D(@$$^WCG@("PID")) Q 0
+ K WCV
+ S STR=@$$^WCG@("RID")_"#"_@$$^WCG@("PID")
+ S STR="STP"_$L(STR)_"~"_STR
+ S RES=$$^WCCON(STR)
+ I RES'=WCC("OK") D CLOSE^WCCON Q RES
+ D GETANS I RES'=WCC("OK") Q RES
+ I $G(WCM(0))="ERR" S RES=WCC("GENERR") Q RES
+ ;
+ S @$$^WCG@("RSNAME")=$TR(WCM(1),TSS,TS0)
+ S @$$^WCG@("RSADDR")=WCM(2)
+ S @$$^WCG@("RSPHONE")=WCM(3)
+ S @$$^WCG@("HEAD")=WCM(4)
+ S @$$^WCG@("APP")=WCM(5)
+ S @$$^WCG@("RCOPY")=WCM(6)
+ S @$$^WCG@("RETRY")=WCM(7)
+ S @$$^WCG@("KEYPAD")=WCM(8)
+ S RES=WCC("OK")
+ Q RES
+ ;
+GETANS ;
+ D ^WCGETANS
+ Q
+ 

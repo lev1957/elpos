@@ -1,0 +1,47 @@
+W4ORDD(LKH,NUMBER) ; [ 29.09.15 10:39 ] [ 27.09.14 10:09 ] [ 26.09.14 15:39 ] [
+ I $G(LKH)="" Q 0
+ I $G(NUMBER)="" Q 0
+ S LKH=$$^W4CDLK(LKH)
+ Q +$G(@$$^W4GL("W4ORDD")@(LKH,+NUMBER))
+ ;
+KILL(LKH,NUMBER)
+ I $G(LKH)="" Q
+ I $G(NUMBER)="" Q
+ S LKH=$$^W4CDLK(LKH)
+ K @$$^W4GL("W4ORDD")@(LKH,+NUMBER)
+ D ^%S2GLSV($$^W4GL("W4ORDD")_"("""_LKH_""","""_+NUMBER_""")",$$^W4FGIB,"K")
+ Q
+ ;
+SET(LKH,NUMBER,NOM) ;
+ I $G(LKH)="" Q
+ I $G(NUMBER)="" Q
+ I '$G(NOM) Q
+ S LKH=$$^W4CDLK(LKH)
+ S @$$^W4GL("W4ORDD")@(LKH,+NUMBER)=NOM
+ S @$$^W4GL("W4ORD")@(NOM,"NUMBER")=NUMBER
+ D ^%S2GLSV($$^W4GL("W4ORDD")_"("""_LKH_""","""_+NUMBER_""")",$$^W4FGIB)
+ D ^%S2GLSV($$^W4GL("W4ORD")_"("""_NOM_""",""NUMBER"")",$$^W4FGIB)
+ Q
+ ;
+D(LKH,NUMBER) ;
+ I $G(LKH)="" Q 0
+ I $G(NUMBER)="" Q 0
+ S LKH=$$^W4CDLK(LKH)
+ Q $D(@$$^W4GL("W4ORDD")@(LKH,+NUMBER))
+ ;
+BELONG(LKH,NUMBER) ;
+ N NOMORD
+ I $G(LKH)="" Q 0
+ I $G(NUMBER)="" Q 0
+ S LKH=$$^W4CDLK(LKH)
+ S NOMORD=$D(@$$^W4GL("W4ORDD")@(LKH,+NUMBER))
+ I 'NOMORD Q 0
+ Q $P($G(@$$^W4GL("W4ORD")@(NOMORD)),"\",20)
+ ;
+BLNG(NOMORD) ;
+ I $G(NOMORD)="" Q 0
+ Q $P($G(@$$^W4GL("W4ORD")@(NOMORD)),"\",20)
+ ;
+NUMBER(NOMORD) ;
+ I $G(NOMORD)="" Q 0
+ Q $G(@$$^W4GL("W4ORD")@(NOMORD,"NUMBER"))

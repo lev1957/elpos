@@ -1,0 +1,158 @@
+<html>
+<!-- ----------------------- W3KVPHD.JSP ------------ -->
+<head>
+<%@ taglib uri="http://cav.co.il/taglibs/mumps" prefix="m" %>
+<m:session namespace="USER">
+<m:exec expr="D ^%W1ARG,^W3CSS" /> 
+
+<script>
+
+<%@ include file="w1procg.jsp" %>
+<%@ include file="w3procbo.jsp" %>
+
+function SearchDisable()
+{
+ var el=document.getElementById("SearchTbl");
+ //alert("SubmDisable: el="+el)
+ if (el===null) return;
+ if (el===undefined) return;
+ el.style.visibility="hidden"
+}
+
+function SearchEnable()
+{
+ var el=document.getElementById("SearchTbl");
+ if (el===null) return;
+ if (el===undefined) return;
+ el.style.visibility="visible"
+}
+
+function GetSrcId()
+{ 
+ return document.getElementById("srcid")
+}
+
+function Search(VL)
+{
+  VL=U2L(VL)
+  //alert("VL="+VL)
+  parent.kvp.location.replace("w3kvpidk.jsp?JB=<m:out expr='$G(%ARG("JB"))' />&MSD=<m:out expr='$G(%ARG("MSD"))' />&CDKV=&SRCH="+VL) 
+}
+
+function ShowKvp(VL)
+{
+  AskSave(false)
+  parent.ShowKvp(VL)
+}
+
+function Back()
+{
+ BackBO()
+}
+
+function AskSave(ShowGr)
+{
+ var tb=parent.kvp.document.getElementById("TblKvp");
+ var rowcng;
+ var code,nm,mh,desc,show,gr;
+ var chn=0
+ for ( var i=1; i<tb.rows.length ; i++)
+  {
+   code=parent.kvp.GetCdI(i)
+   if (code <0 ) continue;
+   rowcng=parent.kvp.document.getElementById("chn"+code);
+   if (rowcng===null || rowcng === undefined) continue;
+   if (rowcng.checked) { chn=1; break;}
+  }
+  if (chn == 0 ) return;
+  var sv=confirm(Txt4Msg("SAVECHANGES"))
+  if (sv) {Save(ShowGr)}
+}
+ 
+function kvpdocid(ID)
+{
+ return parent.kvp.document.getElementById(ID)
+}
+
+function Save(ShowGr)
+{
+ //--- 915
+ 
+ var tb=kvpdocid("TblKvp");
+ var rowcng;
+ var code,nm,mh,desc,show,gr;
+ var nme,mhe,desce,showe,gre
+ var VL;
+ for ( var i=1; i<tb.rows.length ; i++)
+  {
+   code=parent.kvp.GetCdI(i)
+   if (code<0) continue; 
+   rowcng=kvpdocid("chn"+code); //-- 951
+   if (rowcng !== null && rowcng !== undefined )
+    {
+     if (rowcng.checked)
+     { 
+       nme=kvpdocid("name"+code)
+       if (nme==null || nme == undefined ) continue;
+       nm=nme.value
+       if (nm.length=0 ) continue;
+
+       mhe=kvpdocid("mh"+code)
+       if (mhe===null || mhe === undefined ) continue;
+       mh=mhe.value  
+
+       desce=kvpdocid("desc"+code)
+       if (desce==null || desce==undefined) continue;
+       desc=desce.innerHTML;
+     
+       showe=kvpdocid("show"+code)
+       if (showe===null || showe===undefined) continue;
+       if (showe.checked) show="1";
+       else if (showe.disabled) show="-";
+       else show="0";
+
+       gre=kvpdocid("gr"+code)
+       if (gre===null || gre===undefined) continue;
+       gr=gre.value
+
+       prm=code+"~"+U2L(nm)+"~"+mh+"~"+U2L(desc)+"~"+gr+"~"+show;
+       //alert("prm="+prm);
+       a=<m:serverExec expr='W $$SAVE^W3KVPIDK(PRM)' varName='PRM' varValue='prm' /> 
+       if (ShowGr)
+       { 
+        VL=document.getElementById('arrgrid').value
+        parent.kvp.location.replace("w3kvpidk.jsp?JB=<m:out expr='$G(%ARG("JB"))' />&MSD=<m:out expr='$G(%ARG("MSD"))' />&CDKV="+VL) 
+       }
+     } //--  checked
+    } // -- !== null
+  } //-- for
+
+}
+
+function OnLoad()
+{
+}
+</script>
+</head>
+
+<body style="<m:out expr='$$BGHDORD^W3CSS($$COLOR^W3PRM)' />" onLoad="OnLoad()" >
+
+<table dir="<m:out expr='$$^%W1DIR' />" border="0" width="100%" style="background-color:<m:out expr='$$BGHD^W3CSS($$COLOR^W3PRM)' />;color:<m:out expr='$$FRHD^W3CSS($$COLOR^W3PRM)' />">
+<tr>
+<td width="25%" >
+  <m:exec expr='N FIRSTGR S FIRSTGR="" D GROUP^W3KVPIDK K FIRSTGR' />
+</td> 
+<td width="45%" style="font-size:18pt;text-align:left" >
+ <m:exec expr='W $$H2U^%L1FRM($$^W3MSDG(+MSD))_" - "_$$^%W1DICT("MENU")' />
+</td>
+<td>&nbsp;</td>
+<td><input type="button" name="save" id="saveid" style="<m:out expr='$$FONTFM^W3CSS' />;font-size:12pt;color:blue" value="<m:out expr='$$^%W1DICT("SAVE")' />" onClick="Save(true)" /></td>
+<td><input type="button" name="back" id="back" style="<m:out expr='$$FONTFM^W3CSS' />;font-size:12pt;color:red" value="<m:out expr='$$^%W1DICT("BACK")' />" onClick="Back()" /></td>
+</tr></table>
+</m:session>
+</body>
+</html>
+
+
+
+

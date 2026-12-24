@@ -1,0 +1,194 @@
+W4HZGSHB ; [ 08.12.20 07:33 ] [ 19.02.12 11:34 ] [ 03.04.10 13:23 ] 
+ N (JB,%ARG,%REM,MLZR,%BS,TAWSH,SHULH)
+ I $D(SHULH),SHULH>999 K SHULH
+ I $D(SHULH),SHULH>$O(@$$^W4GL("LKH")@(1000),-1) K SHULH
+ D GLORD^W4HZMST
+ ;
+ S COLX=7,COLY=7,SH=1,US="1=1"
+ S PG=1,PG(PG)=1,STATUS="ALL",SUGSV=0
+ ;
+ S N="" F  S N=$O(@$$^W4GL("SUGS")@(N)) Q:N=""  I ^(N)="xa" S SUGSV=N Q
+ ;
+BGL S %TO="",N="",PG=1
+LOOP K MTXT S I=1,J=0
+ S MTXT("DOUBLE")="",COLY=6 ; -- NAJAT 2 RAZA
+ S MTXT("KOT")="D KOT^W4HZGSH(MTXT(""KOT"",""KOT""))"
+ S MTXT("KOT","MLZR")=MLZR
+ S MTXT("KOT","BARMAN")=""
+ S KOTMLZ=$$H2U^%L1FRM($$^W4NAME(MTXT("KOT","MLZR"))_" : onxa ")
+ ;
+ I $G(INDEX) S MTXT("KOT","KOT")=$$HB(INDEX_" : ogley ")
+ I $G(IHUD)  S MTXT("KOT","KOT")=$$HB(IHUD_" : iy`x ogley  - zepgley ceg` ")
+ I '$G(IHUD) S MTXT("KOT","KOT")=$G(MTXT("KOT","KOT"))_KOTMLZ
+ ;
+ ;
+ N MYDVN S MYDVN=$$^W4MYDVN
+ F  S N=$O(@$$^W4GL("LKH")@(N)) Q:N=""  Q:$$^W4MSL(N)  D  Q:I>(COLY-1)
+ .N HZM S HZM=$$HZ(N)
+ .
+ .I STATUS="FREE",HZM Q
+ .I STATUS="BUSY",'HZM Q
+ .I HZM>0,$$^W4MLZCRD'="",$$MKBL^W4HZMST(HZM)'=MLZR Q  ; POK-T TOLKO SHULH ETOGO MELZ
+ .I SUGSV,$$SUGS^W4L(N)'=SUGSV Q  ; - POK-T TOLKO VYBR SUG SHULH
+ .I $D(IHUD),HZM Q
+ .I $D(IHUD),$D(@$$^W4GL("P1EZBI")@(N)),^(N)'=IHUD Q  ; POK-T TOLKO SHULH MEUHADIM
+ .I $D(HEARA),'HZM Q
+ .I $D(HEARA),HZM,$P($G(@GLORD@("HR2")),"\\")'[HEARA Q
+ .I $G(@$$^W4GL("P1MSKS")@(MYDVN)),N<^(MYDVN) Q
+ .I $G(@$$^W4GL("P1MSKS")@(MYDVN,"AD")),N>^("AD") Q
+ .S J=J+1 I J>(COLX-1) S J=1,I=I+1 Q:I>(COLY-1)
+ .
+LHZG .I $$HZ(N) D  Q
+ ..S HZM=$$HZ(N),H=$G(@GLORD),MLZ1=""
+ ..S MLZ=$P(H,"\",18) I MLZ S MLZ1=$$^W4NAME(MLZ)
+ ..S SOAD=$P(H,"\",24)
+ ..S MTXT(I,J)=$$HBR^%L1FRM($P($G(@GLORD@("HR2")),"\\"),10)_$$HBR^%L1FRM(MLZ1,10)
+ ..S MTXT(I,J,"I")=N
+ ..;;S MTXT(I,J,"BT")=%CV("CB")
+ ..;;I MLZ=MLZR S MTXT(I,J,"BT")=%CV("GB")
+ .
+ .I '$$HZ(N) D  Q
+ ..S MTXT(I,J)=N_" ogley"
+ ..I $$SUGL1^W4L(N)["OTH",$$LKH^W4L(N)'["ogley" S MTXT(I,J)=$$LKH^W4L(N)_" "_MTXT(I,J)
+ ..S MTXT(I,J,"I")=N
+ ..;;S MTXT(I,J,"BT")=%CV("WB")
+ ..I $D(IHUD),$G(@W4GL("P1EZBI")@(N))=IHUD ;;S MTXT(I,J,"BT")=%CV("CB")
+ ..I $D(@$$^W4GL("P1EZBI")@(N)) D
+ ...S MTXT(I,J)=" --> "_$$H2U^%L1FRM(^(N)_" "_MTXT(I,J))_" "
+ ..;;S MTXT(I,J,"F")=%CV("BF")
+ ;
+MET S LSH=N,LASTI=I,LASTJ=J
+ ;
+ I $D(SHULH),SHULH'<LSH G PGDN
+ ;
+ I $D(SHULH) D
+ .N II,JJ,OKS S OKS=0
+ .F II=1:1:COLY-1 D  Q:OKS
+ ..F JJ=1:1:COLX-1 D  Q:OKS
+ ...I $D(MTXT(II,JJ,"I")),MTXT(II,JJ,"I")=SHULH S OKS=II-1*COLX+JJ
+ .I OKS S SH=OKS
+ ;
+ I $$^W4MSL(LSH) S LSH=""
+ ;
+ S X0=2,Y0=4
+ S MGROUP(1)="mibeqd lk"
+ S MGROUP(1,"TO")="#0"
+ ;
+ F I=1:1:COLY-1 F J=1:1:COLX-1 D  ; -- CVETA IND SHULH
+ .Q:'$D(MTXT(I,J))
+ .S SUGS=$$SUGS^W4L(MTXT(I,J,"I")) Q:SUGS=""
+ .;;S MTXT(I,J,"BI")=$G(@$$^W4GL("SUGS")@(SUGS,"BI"),%CV("CB"))
+ .;;S MTXT(I,J,"FI")=$G(@$$^W4GL("SUGS")@(SUGS,"FI"),%CV("BF"))
+ ;
+ D
+ .S MFNC1(1)="dxrd zclwd"
+ .S MFNC1(1,"TO")="F1"
+ .S MFNC1(2)="dxrd yetig"
+ .S MFNC1(2,"TO")="F6"
+ .S MFNC1(3)="ogley ly dixehqid"
+ .S MFNC1(3,"TO")="F5"
+ .S MFNC1(4)="zepgley cegi`"
+ .S MTXT(4,"TO")="INS"
+ ;
+ S MFNC2(1)="dpnfd yetig"
+ S MFNC2(1,"TO")="FIND"
+ S MFNC2(2)="`ad sc"
+ S MFNC2(2,"TO")="PGDN"
+ S MFNC2(3)="mcew sc"
+ S MFNC2(3,"TO")="PGUP"
+ S MFNC2(4)="miept zepgley"
+ S MFNC2(4,"TO")="FREE"
+ S MFNC2(5)="miqetz zepgley"
+ S MFNC2(5,"TO")="BUSY"
+ ;;S MFNC2(6,"BT")=%CV("MB")
+ S MFNC2(7)="zepgleyd lk"
+ S MFNC2(7,"TO")="ALL"
+ ;;S MFNC2(8,"BT")=%CV("MB")
+ S MFNC2(9)="d`ivi"
+ S MFNC2(9,"TO")="ESC"
+ ;
+P1 D VIEW
+ Q
+ ;
+VIEW ;
+ D ^W4SHEET(KOTMLZ,$$CURSUG^W4HZGSH,$$STATUS^W4HZGSH)
+ Q
+ ;
+CHOICE(%TO) ; INDEX - SHULHAN
+ ;
+ I '$D(GLORD) D GLORD^W4HZMST
+ I %TO="",'$D(IHUD),$G(INDEX),$G(OLDINDEX)=INDEX,$G(OLDTO)="" D  G END
+ .S %L1SC(HZSCR,"NMB")=$S($G(@$$^W4GL("P1EZBI")@(INDEX)):^(INDEX),1:INDEX)
+ ;
+ S OLDTO=%TO
+ I %TO="" D:$G(INDEX)  S OLDINDEX=$G(INDEX) G:$D(IHUD) BGL G P1
+ .N HZM,I S HZM=$$HZ(INDEX)
+ .I 'HZM K MTXT("HEADN") F I=1,4 S MTXT(I,COLX,"DIS")=""
+ .I $D(IHUD),'$D(@$$^W4GL("P1EZB")@(IHUD,INDEX)) D  Q
+ ..S @$$^W4GL("P1EZB")@(IHUD,INDEX)="",@$$^W4GL("P1EZBI")@(INDEX)=IHUD
+ .;;**;;I $D(IHUD),$D(@$$^W4GL("P1EZB")@(IHUD,INDEX)) S %GET("IS")=" ceg`n ogley i`vedl " D IS^%L1GET I YES K @$$^W4GL("P1EZB")@(IHUD,INDEX),@$$^W4GL("P1EZBI")@(INDEX) Q
+ .
+ .I HZM D
+ ..F I=1:1:COLY K MTXT(I,COLX,"DIS")
+ ..S NMB=$P($G(@GLORD),"\") Q:'NMB
+ ..S MTXT("HEADN")="D HRA^W4HZGSH"
+ ..S MTXT("HEADN","HZM")=HZM
+ ..S MTXT("HEADN","NMB")=NMB
+ ;
+ I $E(%TO)["#" S SUGSV=$E(%TO,2,8) G BGL
+ ;
+ I $E(%TO)="&" R INDEX S INDEX=+INDEX G PGBG
+ ;
+ I %TO?1U.E,$T(@%TO)'="" G @%TO
+ ;
+ I %TO?1N.N R INDEX S INDEX=%TO_INDEX G PGBG
+ G P1
+END I $G(%L1SC(HZSCR,"NMB")) D ^W4KLNEW(%L1SC(HZSCR,"NMB"))
+ Q
+ ;
+HRA ;
+ I '$D(GLORD) D GLORD^W4HZMST
+ N HZM S HZM=$G(MTXT("HEADN","HZM")) Q:HZM=""
+ ;;**;;S %SAY=$$HBR^%L1FRM($P($G(@GLORD@("HR2")),"\\"),18)_" : "_MTXT("HEADN","NMB")_" ogleyl dxrd " X %XMSGN
+ Q
+ ;
+PGDN ;
+ N STAT S STAT=""
+ I LSH="" S STAT="END",N=PG(PG)-1 G PGDNE
+ S PG=PG+1,PG(PG)=LSH
+ S N=LSH-1
+PGDNE Q N_";"_STAT
+ ;
+PGUP ;
+ I PG=1 S STAT="BEG",N=PG(PG)-1 G PGUPE
+ S PG=PG-1,N=PG(PG)-1
+PGUPE Q N_";"_STAT
+ ;
+PGBG ;
+ S N=PG(PG)-1
+ Q N
+ ;
+ESC K %L1SC(HZSCR)
+ I $D(HEARA) K HEARA G BGL
+ I $D(IHUD) K IHUD G BGL
+ S %BS=1 G END
+ ;
+FREE ;
+ S STATUS="FREE" Q
+BUSY ;
+ S STATUS="BUSY" Q
+ALL ;
+ S STATUS="ALL" Q
+HZ(NMB) ;
+ Q $$^W4HZFR(NMB)
+ ;
+FIND ;
+ I '$D(GLORD) D GLORD^W4HZMST
+ G:'HZM PGBG
+ N MKBL S MKBL=$$MKBL^W4HZMST(HZM) I $$^W4HZPROT(MKBL,MLZR) G PGBG
+ I '$$^W4CLOSE(HZM) S %L1SC(HZSCR,"NMB")=$P($G(@GLORD),"\") G END
+ G PGBG
+ ;
+HB(TXT) ;
+ Q $$H2U^%L1FRM(TXT)
+ 

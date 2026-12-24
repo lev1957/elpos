@@ -1,0 +1,32 @@
+%L1TSTC1(PORTN) ;                 [ 09.10.06 19:51 ] [ 08.10.06 10:29 ] [ 17.09.06 13:13 ]
+ N (%UPRCOD,%XMSG,%XMSGV,%XMSGN,%CV,%POSIC,%HBRY,PORTN,%L1TSTC2) D ^%L1C
+ O PORTN
+CYC ;
+ S OK=0
+ Q:'$D(@$$^W4DEVI@($P))
+ S %XMIN=$$XMIN1^%L1CRDTC ;^P1PRM("TOUCH",$$^%L1INDTC,"XMIN")
+ S %XMAX=$$XMAX1^%L1CRDTC ;^P1PRM("TOUCH",$$^%L1INDTC,"XMAX")
+ S %YMIN=$$YMIN1^%L1CRDTC ;^P1PRM("TOUCH",$$^%L1INDTC,"YMIN")
+ S %YMAX=$$YMAX1^%L1CRDTC ;^P1PRM("TOUCH",$$^%L1INDTC,"YMAX")
+ ;
+ U PORTN:(NOWRAP:NOECHO)
+ F I=1:1:100000 R *A Q:$C(A)="U"
+ I $C(A)'="U" G END
+ R *A:0 I $C(A)'="T" G END
+ R *A:0 ;U 0 I A\4 G END
+ U PORTN S X="" R *A,*B
+ S X=A+(B*256)
+ S Y="" R *A,*B
+ S Y=A+(B*256)
+ S B=""
+ F I=1:1:3 R *A:0 S:A>0 B=B_$C(A) E  Q
+ ;
+ I X>4000 G CYC
+ I Y>4000 G CYC
+ I $D(%L1TSTC2) S %L1TSTC2=X_"\"_Y G END
+ ;;U 0 W "X=",X,"  Y=",Y,"  X1="_(X-491\39.076+1)," Y1="_(25-(Y-700\114.64))
+ U 0 W "X=",X,"  Y=",Y,"  X1="_$$SCX^%L2MOUSE(X)," Y1=",$$SCY^%L2MOUSE(Y)
+ U 0 W !
+ u PORTN f i=1:1:200 r *a:0
+ S OK=1
+END c PORTN Q

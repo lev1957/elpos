@@ -1,0 +1,27 @@
+W4MRKEX(%REPN,FMT) ; [ 08.07.26 13:32 ] [ 14.06.16 07:09 ] [ 01.06.13 17:01 ] [
+ N (JB,%ARG,%REM,%REPN,FMT,TOT)
+ D ^%L1TS
+ S FMT=+$G(FMT)
+ N DIR S DIR=$$DIRL^%W1PCEX
+ N FL S FL=DIR_%REPN_$$^W4MYDVN
+ I $G(TOT) S FL=FL_"S"
+ S FLCSV=FL_"."_$$FMT^%W1PCEX(FMT)
+ N A,B,I,J,RZD
+ S RZD="*"
+ C FLCSV:(DELETE)
+ zsy "rm -f "_FLCSV
+ O FLCSV:(REWIND:NEWVERSION:WRITE)
+ U FLCSV
+ ;
+ S VRMEX=$$^W4MAIN("VRMEX")
+ S N="" F  S N=$O(@VRMEX@(N)) Q:N=""  D  W !
+ .S LAST=$O(@VRMEX@(N,9999),-1)
+ .F J=1:1:LAST D
+ ..;;S A=$G(^(J)) W $TR(A,TS0,TS1) I $O(@VRMEX@(N,J))'="" W ","
+ ..S A=$G(^(J)) W $$^%W1D2U(A) I $O(@VRMEX@(N,J))'="" W ","
+ ;
+ C FLCSV
+ ;
+ Q
+ 
+ 

@@ -1,0 +1,4 @@
+%L1JSS ; JOB EXAM ; [ 28.04.00  4:58 PM ] [ 07/28/99  8:08 AM ] [
+ D ^%SS
+ D ^JOBEXAM
+ Q

@@ -1,0 +1,2 @@
+W4MLQNMH(STAM) ; [ 21.05.17 12:40 ] [ 
+ Q +$G(@$$^W4PRM@("MLQNMH"))

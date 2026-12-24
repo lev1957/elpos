@@ -1,0 +1,81 @@
+W4HNHSHA(PAR,NMB) ; [ 21.08.22 11:12 ] [ 03.02.22 17:30 ] [ 01.08.21 14:32 ] 
+ ; OU ---> HN
+ N (JB,%ARG,%REM,PAR,ZMANK,LKHN,NMB) D ^W4IN
+ S %SCRN=HZSCR
+ N SUG,T,A,%TIM
+ Q:$G(PAR)="" ""
+ Q:$G(NMB)="" ""
+ I $D(@$$^W4GL("PRTBH")@(PAR)),'$G(@$$^W4PRM@("HH2PRTBH")) Q ""
+ ;
+HNHSTV N %TIM,A,I,SUG,T,MESHAA,ADSHAA
+ I $G(NMB)="" S NMB=$$NMB^W3HZMST(JB)
+ I $G(ZMANK)="" S ZMANK=$$DATCB^W3HZMST(JB)
+ I $G(LKHN)="",$$^W4MSL(NMB) S LKHN=NMB
+ S HN=0 I '$D(P1DZ) D ^W4IN
+ I $$REALTIME^W4PRM S %TIM=$ZD($H,"24:60") S T=$$TIM(%TIM)
+ ;;S ^AA=.1
+ I '$$REALTIME^W4PRM Q:'$D(ZMANK) ""  S T=$$TIM($P(ZMANK,"  ",2))
+ I $$^W4MSL(NMB) S SHAA=$$SHAA^W3HZMST(JB),T=$$TIM(SHAA)
+ ;;S ^AA=.2
+ S SUG=$$SUG^W4P(PAR) Q:'SUG ""
+ N I,A
+ F I=1:1 Q:'$D(@$$^W4GL("P1HNHS")@(I))  S A=^(I) D  Q:HN
+ .S A=$P(A,"\",1,2)_"\"_$P(A,"\",12)_"\"_$P(A,"\",13)_"\"_$P(A,"\",3,11)_"\"_$P(A,"\",14)
+ .N MESUGP,MESUGP1,ADSUGP,ADSUGP1,HN1,SUGS,DAY,MH,MEJOM,ADJOM,THUM,SUGL,SUGL1
+ .D G^W4SCV("P1HNS",A)
+ .I MESUGP,'ADSUGP S ADSUGP=MESUGP
+ .I 'MESUGP,'ADSUGP S ADSUGP=99999
+ .;;S ^AA=1
+ .I $$^W4MSL(NMB),THUM=1 Q
+ .;;S ^AA=2
+ .I '$$^W4MSL(NMB),THUM=2 Q
+ .;;S ^AA=3
+ .I THUM=3,'$$^W4MSL(NMB),'$$TAKEAWAY^W3HZMST(JB) Q
+ .;;S ^AA=4
+ .I SUG'<MESUGP,SUG'>ADSUGP,T'<$$TIM(MESHAA),T'>$$TIM(ADSHAA) D
+ ..I SUGS,$$^W4MSL(NMB) Q
+ ..;;S ^AA=5
+ ..I SUGS,$$SUGL^W4L(NMB)'=SUGS Q
+ ..;;S ^AA=6
+ ..I SUGL'<1,'$$^W4ISCDLK(LKHN) Q
+ ..;;S ^AA=7
+ ..I $$^W4ISCDLK(LKHN),+SUGL=.5,$$SUGL^W4L(LKHN) Q
+ ..I $$^W4ISCDLK(LKHN),SUGL'<1,$$SUGL^W4L(LKHN)'=SUGL Q
+ ..I $$^W4ISCDLK(LKHN),$G(@$$^W4PRM@("NODBLHR")),$$AH^W4L(LKHN) Q  
+ ..;;S ^AA=8
+ ..N DAY
+ ..I MEJOM,ADJOM D  I DAY<MEJOM!(DAY>ADJOM) Q
+ ...;;S ^AA=9
+ ...S DAY=(P1DZ-55022#7) S:'DAY DAY=7
+ ...I $$^W4MSL(NMB) D
+ ....N DT S DT=$$^%L1DC($$DAT^W3HZMST(JB),3)
+ ....I T<($$SHAAZ^W4PRM*60) S DT=DT-1
+ ....S DAY=$$^%L1DC(DT,8)
+ ..S HN=HN1
+ Q HN
+ ;
+TIM(T) Q $P(T,":")*60+$P(T,":",2)
+ ;
+TV(NMB,PAR)
+ I '$G(NMB) Q ""
+ I '$G(PAR) Q ""
+ G HNHSTV
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

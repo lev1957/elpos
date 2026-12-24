@@ -1,0 +1,69 @@
+body {  background-color:brown } /*ccccff*/
+
+.hdbc { background-color:yellow}
+
+a:link { color:yellow} /*blue*/
+a:visited {color:yellow} /*brown*/
+a:hover {color:yellow} /*blue*/
+a:active {color:yellow} /*blue*/
+
+span {color:red } /* 000088 */
+
+.vw {  /* use in w3msd.jsp */
+       background-color:fafad2;
+    }   
+
+.vw th {background-color:red; /*000088;*/
+        color:yellow;
+	font-size:14pt
+       } 	
+       
+
+.hd {   /* page header */
+            background-color:red; /*#000088;*/
+	    color:yellow;
+            font-size:24pt;
+            text-align:center
+	
+          } 
+.hdvw { /* page header w3ordvw; w3ordrg */
+            background-color:red; /*000088;*/
+	    color:yellow;
+            font-size:24pt;
+            text-align:center
+	
+          } 
+
+.hdit { /* Items header */
+        color:red; /*brown*/
+	font-size:18pt;
+      }	
+
+	  
+.hdai { /* buisiness lanch header */
+        font-size:16pt;
+	weight:900;
+	color:fafad2; /*green*/
+      }
+
+.addmenu { /* menu additions */
+           color:blue
+	 }  
+
+table.menu {
+             color:black;
+	     font-size:18pt;
+	     text-align:left;
+	     cellpadding:2
+	     }
+table.menuh {
+             color:black;
+	     font-size:18pt;
+	     text-align:right;
+	     cellpadding:2
+	     }	    
+.psw	     {padding:0.2cm}
+
+	     
+input { background-color:fafad2 }	     
+	     	     

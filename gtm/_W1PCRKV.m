@@ -1,0 +1,36 @@
+%W1PCRKV(%REPN,COD) ; [ 12.09.22 17:39 ] [ 26.10.15 14:35 ] [ 03.04.12 09:30 ] 
+ N GLREP D GLREP
+ I $G(COD)="" Q ""
+ N TEUR S TEUR=$G(@GLREP@(0,COD))
+ Q TEUR
+ ;
+NM(REPN,COD) ;
+ N A S A=$$%W1PCRKV(REPN,COD)
+ Q $P(A,";")
+ ;
+DL(REPN,COD) ;
+ N A S A=$$%W1PCRKV(REPN,COD)
+ N DL S DL=$P(A,";",2)
+ I DL["D" Q 8
+ Q +DL
+ ;
+DR(REPN,COD) ;
+ N A S A=$$%W1PCRKV(REPN,COD)
+ Q $P($P(A,";",2),",",2)
+ ;
+TYP(REPN,COD) ;
+ N TYP
+ N A S A=$$%W1PCRKV(REPN,COD)
+ S TYP=$TR($P(A,";",2),"0123456789,","")
+ S:TYP?.P TYP="E"
+ Q TYP
+ ;
+GL(%REPN,COD) ;
+ N GLREP D GLREP
+ N A S A=$G(@GLREP@(0,COD,"FILE"))
+ Q A
+ ;
+GLREP ;
+ S GLREP=$$^%W1GLREP
+ Q
+ 

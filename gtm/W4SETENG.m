@@ -1,0 +1,6 @@
+W4SETENG ; [ 08.06.23 13:25 ] [ 02.02.16 11:57 ] [ 
+ D PUT^%W1PRM("ABCLNG","E")
+ D PUT^%W1PRM("ABCCAPS","1")
+ Q
+ 
+ 

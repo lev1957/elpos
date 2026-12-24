@@ -1,0 +1,65 @@
+W4MNYZ ; [ 23.12.26 09:53 ] [ 05.10.23 09:46 ] [ 23.06.23 14:00 ] 
+ I $G(JB)="" W "JB NOT DEFINED !" Q
+ N MSDR,W3MSDR,TMP,TMPSN
+ S MSDR=$G(%ARG("MSDR"))
+ S W3MSDR="^|$$^W3MAIN|W3MSDR"
+ I MSDR="" W "MSDR NOT DEFINED !" Q
+ K %L1PC
+ D ^%W1ARG
+ S $ZT="S zr=$R X ^ZT  ZG "_$ZL_":ERWB^%L1X"
+ S %REPN="W4MNYZ"
+ S %REPN("PRTN")=$$^%W1JB
+ S %REPN("MSDR")=MSDR
+ S TMPSN="^|$$^W3MAIN|TMPSN" K @TMPSN
+ ;
+ S N="" F  S N=$O(@W3MSDR@(MSDR,N)) Q:N=""  D
+ .S @TMPSN@(N)=$$MSD^W3R(N)
+ ;
+ K @$$^%W1GLPRM
+ S @$$^%W1GLPRM@("BEGIN")=1
+ S @$$^%W1GLPRM@("MSDR")=MSDR
+ M @$$^%W1GLPRM@("REPN")=%REPN
+ ;
+ S MSDR=+$G(MSDR)
+ ;;S TMP=$$^W4MAIN("TMP") K @TMP
+ ;;M @TMP=^|$$^W3MAIN|W4MNYZ(MSDR)
+ Q
+ ;
+ ;
+DAT ;
+ S DAT=$ZD(DT,"DD.MM.YY")
+ I DT<$G(MEDAT) S OK=0 Q
+ I DT>$G(ADDAT) S OK=2 Q
+ Q
+ ;
+MSD ;
+ N MSD1 S MSD1=$G(^|$$^W3MAIN|W3MSD(MSD))
+ N MSDR S MSDR=$G(@$$^%W1GLPRM@("MSDR"))
+ I MSDR,'$D(^|$$^W3MAIN|W3MSDR(MSDR,MSD)) S OK=0 Q
+ N A,DLM,PD S A=$G(@GLOB)
+ S DLM="~",PD=0
+ N J F J=1:2:15 S PD=PD+$P(A,DLM,J)
+ S x1=$$RKV($P(A,DLM,18)) ; -- NOM Z
+ S x2=$J(PD,2,2)
+ S x3=$$RKV($P(A,DLM,1)) ; -- CASH KUPA
+ S x4=$$RKV($P(A,DLM,2))  ; -- CASH KABALOT
+ S x5=$J(x3+x4,2,2)
+ Q
+ ;
+RKV(VL) ;
+ Q VL  ; --- 04/10/22
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

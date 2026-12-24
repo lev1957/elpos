@@ -1,0 +1,4 @@
+%L1TYPCR(STAM) ; [ 25.02.05 12:18 ] [
+ N %TYPCRT S %TYPCRT="PC"
+ I $L($P) S %TYPCRT=$G(^[GLD]%TYPCRT(+$G(^[GLD]devi($P))))
+ Q %TYPCRT

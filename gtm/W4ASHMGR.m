@@ -1,0 +1,46 @@
+W4ASHMGR ; [ 31.07.16 15:19 ] [ 31.01.14 14:14 ] [ 22.09.13 19:48 ] 
+GET ;
+ S MSD=$$GET^%W1PRM("MSD")
+ D PUT^%W3DEB("W4ASHPRM-GET","JB=JB & MSD=MSD")
+ ;
+ S NAME=$$H2U^%L1FRM($G(@$$^W4PL@("ESEK",1)))
+ S MURSH=$G(@$$^W4PL@("ESEK",4))
+ Q
+ ;
+SAVE(PARAM) ;
+ N (JB,%ARG,%REM,PARAM)
+ S MSD=$$GET^%W1PRM("MSD")
+ D PUT^%W3DEB("W4ASHMGR-SAVE","PARAM=PARAM & JB=JB & MSD=MSD")
+ F II=1:1:$L(PARAM,";") D
+ .N COUP S COUP=$P(PARAM,";",II)
+ .N A,B S A=$P(COUP,"="),B=$P(COUP,"=",2)
+ .Q:$E(A)'?1A  S @A=$$CNWEB^%L1FRM(B)
+ ;
+ S @$$^W4PL@("ESEK",1)=$$INVH^%L1FRM($G(NAME))
+ S @$$^W4PL@("ESEK",4)=$G(MURSH)
+ ;
+ Q 1
+ ;
+FIRST(VD) ;
+ N KLIN
+ S KLIN=$$^W4KLIN
+ N FIRST S FIRST=$O(@KLIN@(VD,""))
+ I FIRST="" Q ""
+ I $G(@KLIN@(VD,FIRST))'="IN" Q ""
+ Q (FIRST+1)
+ ;
+EXIST(VD) ;
+ N KLIN
+ S KLIN=$$^W4KLIN
+ I $D(@KLIN@(VD))<10 Q 0
+ N FIRST S FIRST=$O(@KLIN@(VD,""))
+ N SEC S SEC=$O(@KLIN@(VD,FIRST))
+ I SEC Q 1
+ I $G(@KLIN@(VD,FIRST))'="IN" Q 1
+ Q 0
+ ;
+NOMOD(STAM) ;
+ Q "<>DISABLE"
+ 
+ 
+ 

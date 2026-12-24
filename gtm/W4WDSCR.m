@@ -1,0 +1,23 @@
+W4WDSCR(STAM) ; [ 14.01.26 17:25 ] [ 11.01.26 10:56 ] [ 13.10.24 08:36 ] 
+ Q $$GETP^%W1PRM("WDSCR")
+ ;
+1024(STAM) ;
+ N WD S WD=$$W4WDSCR
+ Q WD<1300
+ ;
+1700(STAM) ;
+ N WD S WD=$$W4WDSCR
+ Q WD>1700
+ ;
+HG() ; 
+ Q $$GETP^%W1PRM("HGSCR") 
+ ;
+HIGHT() ; 
+ I $$HG()>$$W4WDSCR Q 1
+ Q 0
+ 
+ 
+ 
+ 
+ 
+ 

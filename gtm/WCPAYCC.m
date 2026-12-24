@@ -1,0 +1,28 @@
+WCPAYCC(CID,CARD,SUM) ; [ 06.05.25 09:46 ] [ 02.11.23 13:29 ] [ 13.09.23 13:32 ] 
+ N (JB,%ARG,%REM,CID,CARD,SUM) ; -- CID - HEVRA
+ N $ZT S $ZT="S zr=$R X ^ZT  ZG "_$ZL_":SVER^%L1X"
+ S ER=0,RES="" D ^WCIN
+ ;
+M D ^WCADCCOR(CARD,SUM,CID)
+ ;
+ I '$D(WCV) S ER=-9 G END
+ I '$D(WCV("RES"))!'$D(WCV("OID")) S ER=-9 G END
+ ;
+ I WCV("RES")'=WCC("OK") S ER=-2 G END
+ I WCV("OID")=WCC("NOACK") S RES=WCC("NOACK") S ER=-3 G END
+ S @$$^WCG@("NCOID")=0
+ I WCV("OID")=22 S RS=22 S ER=-4 G END
+ I WCV("OID")<999 S RES=WCV("OID") S ER=-5 G END ; -- 13/09/23
+ ;
+ D ^WCPC(CID,WCV("OID"),SUM,WCV("SUM"),WCV("CNAME"),"N")
+ ;
+ S RES=$$^WCSNDACK(WCV("OID"))
+ I RES'=WCC("OK") S @$$^WCG@("NCOID")=WCV("OID") S ER=RES G END
+ S ER=0
+END Q ER_"*"_$G(WCV("SUM"))_"*"_$G(WCV("OID"))_"*"_$G(CARD)_"*"_$G(CID)_"***"_$G(WCV("ITRA"))_"*"_$G(RES)
+ ;
+ 
+ 
+ 
+ 
+ 

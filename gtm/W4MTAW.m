@@ -1,0 +1,22 @@
+W4MTAW(STAM) ; [ 08.02.23 14:23 ] [ 08.12.20 07:28 ] [ 18.06.20 10:40 ] 
+ Q +$G(@$$^W4PRM@("MTAW"))
+ ;
+POS(STAM) ;
+ ;;I $G(%REM)="" Q 0
+ N MYDVN S MYDVN=$$^W4MYDVN
+ I $$SUPER^W3PRM Q MYDVN
+ I $$KUPA^W4PLUK(MYDVN),MYDVN<1000,$$^W4MSD($$GETP^%W1PRM("NMB")) Q MYDVN
+ ;;I $G(%REM),+$G(@$$^W4PRM@("MTAW",%REM)) Q ^(%REM)
+ Q 0
+ ;
+MTAW(STAM)
+ I $$W4MTAW!$$POS Q 1
+ Q 0
+ ;
+FAST(NMB) ;
+ I $$MTAW Q 1
+ I $G(NMB),$$TAW^W4DLPK(NMB) Q 1
+ Q 0
+ 
+ 
+ 

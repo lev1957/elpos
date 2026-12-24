@@ -1,0 +1,29 @@
+W4DTL(DAT) ; [ 31.01.19 13:50 ] [ 16.05.10 17:54 ] [ 01.05.10 12:34 ] [
+ I $E(DAT,1,2)=19!($E(DAT,1,2)=20),$E(DAT,7,8),DAT?8N.N Q $E(DAT,3,8)
+ I DAT?6N.N Q $E(DAT,1,6)
+ Q DAT
+ ;
+CR(DAT) ;
+ I $E(DAT,1,2)=19!($E(DAT,1,2)=20),$E(DAT,7,8) Q $E(DAT,1,8)
+ I $E(DAT)>8 Q 19_DAT
+ Q 20_DAT
+ ;
+CRYYMM(DAT) ;
+ Q $E($$CR(DAT),1,6)
+ ;
+FULL(DAT) ;
+ Q $E($$CR(DAT),1,8)
+ ;
+YYMM(DAT)
+ Q $E($$CRYYMM(DAT),3,6)
+ ;
+FYYMM(DAT)
+ Q $$CRYYMM(DAT)
+ ;
+NP(DAT) ;
+ I $L(DAT)<9 Q 0
+ Q $E(DAT,9,12)
+ ;
+DT(DAT) ;
+ Q $$^%L1DC($$W4DTL(DAT),4)
+ 

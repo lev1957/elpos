@@ -1,0 +1,205 @@
+W4DEFPRN(HZM,PRT) ; [ 11.12.18 18:20 ] [ 02.07.18 20:03 ] [ 14.06.18 07:07 ] 
+ ; -- INPUT : HZM,PRT,MDPMAIN,MDPMAIN1,MDPETEK,NMB,P1HZOP,P1HZMET,UR
+ ; -- OUTPUT : -- MDP
+ S MDP=0
+ ;
+ I $G(HZM)=""!($G(PRT)="") D ERMDP2 Q
+ S ^MDPMAIN(HZM,PRT)=$G(MDPMAIN)
+ ;
+ I $G(@$$^W4PRM@("TSFTIED")),$G(MDPMAIN)!$G(MDPMAIN1),$D(@$$^W4GL("P1EZ")@(PRT))!$D(@$$^W4GL("P1EZRI")@(PRT))!$D(@$$^W4GL("P1EZK")@(PRT))!$D(P1EZT) D  G:MDP DEFPRN1
+ .I $G(PRUR)=2,$G(MDPMAIN1) S MDP=MDPMAIN1 Q
+ .I $G(MDPMAIN) S MDP=MDPMAIN
+ ;
+ ;;I $$^W4FBAR,$G(MDPMAINB),'$G(DBL),$$FBAR(PRT) S MDP=MDPMAINB G DEFPRN1
+ ;
+ S MDP=$$PRINTIG^W3PRMDP(PRT)
+ ;
+ I MDP=0 D ERMDP2 Q
+ ;
+DEFPRN1 N MDP1
+ D DEFMDP1 ; --> MDP1
+ ;
+ I '$D(NMB) S NMB=$$NMB^W4HZMST(HZM)
+ N SUGS1 S SUGS1=$TR($$SUGL1^W4L(NMB),".","")
+ I SUGS1["TAKE" S SUGS1="TAW"
+ N SUGMDP1 S SUGMDP1=""
+ I $L(MDP1) S SUGMDP1=$P($G(@$$^W4PRM@("MDP",MDP1)),"\",4)
+ ;
+ I '$D(MDP1("L")),NMB,MDP1,$$^W4MSD(NMB),'$D(P1HZOP),SUGMDP1["xa",SUGS1["xa"!(SUGS1["TAW"&($G(@$$^W4PRM@("TAWHZ"))'=2)),'$G(@$$^W4PRM@("HZMBAR")) D ERMDP2 Q
+ I '$D(MDP1("L")),NMB,MDP1,$$^W4MSL(NMB),$$SHIVUK^W4L(NMB) D ERMDP2 Q
+ ;
+ I $D(P1HZOP),$G(P1HZOP)["BIT",'P1PCBIT!(P1HZOP="BIT") D ERMDP2 Q:P1HZOP="BIT1"  ;-- BITUL MI HAZMANA RISHONA LO LEHADPIS
+ I $G(P1HZOP)="NOPC" D ERMDP2 Q
+ ;
+ I $$MVALL D ERMDP2 Q
+ I +MDP1=0 D ERMDP2 Q
+ ;
+ I $$NOPCTAW,$$TAW^W4DLPK(NMB) D ERMDP2 Q
+ ;
+ I $D(MDP1("L")) D  G DEFPRN2
+ .S PRINT=MDP1 D TV^W4MDP($$LPSUG^W4PLUK($$^W4MYDVN))
+ ;
+ I '$D(MDP1("L")) D ^W4MDP(MDP1)
+ ;
+DEFPRN2 I $G(P1HZMET),'$G(MDPETEK) D ERMDP2 Q
+ I $G(P1HZMET),$$HZMDBL=2,MDP'["+",'$D(@$$^W4GL("P1EZ")@(PRT)),'$D(@$$^W4GL("P1EZK")@(PRT)),'$D(@$$^W4GL("P1EZRI")@(PRT)) D ERMDP2 Q
+ I $G(P1HZMET),$$HZMDBL=2,MDP'["+",$D(@$$^W4GL("P1EZ")@(PRT))!$D(@$$^W4GL("P1EZK")@(PRT))!$D(@$$^W4GL("P1EZRI")@(PRT)) D  Q:$G(ERMDP)
+ .I $G(PAR),$$PRINTIG^W3PRMDP(PAR)'["+" D ERMDP2
+ ;
+ I '$D(%MDP)!'$G(PRINT) D ERMDP(PRT) Q
+ S CEVA=$$CEVA^W4P(PRT)
+ ;
+ I $G(PRINT),'$D(PRINTF(PRINT))!$$LINETL!($$NIFRAD^W4MDP(MDP1)&$G(PRMAIN))!($G(@$$^W4PRM@("AINIFRAD"))&$D(P1EZT)),'$G(ERMDP)!($G(P1HZOP)="BIT") D
+ .N OKTL S OKTL=0
+ .I $D(PRINTF(PRINT)),$G(@$$^W4PRM@("AINIFRAD"))&$D(P1EZT)!$$LINETL,'$G(@$$^W4PRM@("MANATL")) D
+ ..I $G(UR)=2,$G(PAR),'$$^W4EZAT(PAR) Q
+ ..I $G(UR)=3,'$G(CODP3) Q
+ ..;
+ ..N N
+ ..S N="" F  S N=$O(@$$^W4PRM@("MDP",N)) Q:N=""  D  Q:OKTL
+ ...I +PRINT=+$P(^(N),"\",3),$P(^(N),"\",4)["gahn" S OKTL=1
+ ..Q:'OKTL
+ ..D HEADN
+ .;
+ .I $D(PRINTF(PRINT)),'OKTL Q
+ .;
+ .L +@$$^W4PC@(PRINT):4
+ .D BEEP
+ .D HEAD,HEAD1
+ .S QPAR(PRINT)=0
+ .S PRINTF(PRINT)=1
+ ;
+ Q
+ ;
+ERMDP2 ;
+ S ERMDP=2
+ Q
+ ;
+MVALL(STAM) ;
+ I $G(P1HZOP)&$G(P1HZOP("ALL")) Q 1
+ Q 0
+ ;
+HZMDBL(STAM) ;
+ Q $G(@$$^W4PRM@("HZMDBL"))
+ ;
+MDPS(PRINT) ;
+ Q $$MDPS^W4MDP(PRINT)
+ ;
+LINETL(STAM) ;
+ Q $G(@$$^W4PRM@("LINETL"))
+ ;
+DEFMDP(PRINT) ;
+ ;;W "PRINT="_PRINT,!
+ N N,SUG S N=""
+ N GMDP D GMDP
+ F  S N=$O(@GMDP@(N)) Q:N=""  I +PRINT=+$P(^(N),"\",3) D TV^W4MDP($P(^(N),"\")) Q
+ N W4PLUK S W4PLUK=$$^W4PLUK
+ I N="" F  S N=$O(@W4PLUK@(N)) Q:N=""  I +PRINT=+$$LP^W4PLUK(N) D TV^W4MDP($$LPSUG^W4PLUK(N)) Q
+ I '$D(%MDP("B")) D
+ .S N="" S SUG=6
+ .F  S N=$O(@GMDP@(N)) Q:N=""  S SUG=+$G(^(N)) Q:SUG
+ .I SUG D TV^W4MDP(SUG)
+ Q
+ ;
+ ;
+DEFMDP1 ; --- MDP --> MDP1
+ I MDP="" S MDP=$$ALLPRN
+ I MDP[":" S MDP=$$^W4DEFMDP(MDP,$G(NMB))
+ ;
+ S MDP1=$S($G(DBL):$P(MDP,"&",DBL),1:$P(MDP,"&"))
+ ;
+ ;;S ^AA(HZM,"DEFPRN2",+$G(PRT))="MDP="_$G(MDP)_" & MDP1="_$G(MDP1)_" & PRINT="_$G(PRINT)_" & ERMDP="_$G(ERMDP)
+ ;
+ K MDP1("L") I MDP1["L"!$$GETP^%W1PRM("PRINTLOCAL") D
+ .S MDP1=$$LP^W4PLUK($$^W4MYDVN),MDP1("L")=""
+ .I $G(P1HZMET) S MDPETEK=1
+ ;
+ ;
+ K MDP1("C") I MDP1["C",$$^W4MSL(NMB) D  I 'MDP1 D ERMDP2 Q
+ .S MDP1=$G(@$$^W4GL("LKHMDP")@(+$$SUGL^W4L(NMB)))
+ ;
+ I $G(NMB),$$^W4MSD(NMB),(HZSCR="P1HZTA"!(HZSCR="P1HZT1"))&$$^W4DLPK(NMB)!$$TAW^W4DLPK(NMB),'$G(@$$^W4PRM@("TAWHZ")) D ERMDP2 Q
+ ;
+ S MDP1=+MDP1
+ Q
+ ;
+ ;
+HEAD D HEAD^W4HZMPC 
+ Q
+ ;
+HEAD1 D HEAD1^W4HZMPC
+ Q
+ ;
+HEADN D HEADN^W4HZMPC
+ Q
+ ;
+ERMDP(PAR) ;
+ S ERMDP=1
+ I $$NOPCTAW S ERMDP=2
+ Q
+ ;
+NOPCTAW(STAM)
+ I $$MTAW^W4MTAW,'$G(@$$^W4PRM@("TAWHZ")) Q 1
+ I $G(NMB),$$TAW^W4DLPK(NMB),'$G(@$$^W4PRM@("TAWHZ")) Q 1
+ I $D(P1HZOP) Q 1
+ Q 0
+ ;
+BEEP ;
+ D BEEP^W4HZMPC
+ Q
+ ;
+GMDP ;
+ S GMDP=$$^W4PRM_"(""MDP"")"
+ Q
+ ;
+ALLPRN(STAM) ;
+ N PRN,N S PRN=""
+ S N="" F  S N=$O(@$$^W4PRM@("MDP",N)) Q:N=""  D
+ .N A S A=$G(^(N)) I $P(A,"\",4)["wacn" Q
+ .S PRN=PRN_"&"_N
+ S PRN=$E(PRN,2,120)
+ ;
+ I $$SF^W4PRM S PRN="1&3"
+ ;
+ Q PRN
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

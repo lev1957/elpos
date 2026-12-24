@@ -1,0 +1,24 @@
+WCLOADM(STAM) ; [ 08.09.10 14:12 ] [ 29.08.10 08:29 ] [
+ N STR,RES,MSG,A,MCD,MSG,N
+ D ^%L1TS
+ S STR=@$$^WCG@("APP")_"#"
+ S STR="MES"_$L(STR)_"~"_STR
+ S RES=$$^WCCON(STR)
+ I RES'=WCC("OK") Q WCC("NOCON")
+ S OK=0
+ D GA I RES'=WCC("OK") Q WCC("GENERR")
+ I $G(WCM(0))="ERR" Q WCC("GENERR")
+ K @$$^WCMSG
+ S N="" F  S N=$O(WCM(N)) Q:N=""  D
+ .S MSG=WCM(N)
+ .S MCD=$P(MSG,"|")
+ .S MCD=$$FUNC^%UCASE(MCD)
+ .S MCD=$TR(MCD,TSS,TS0)
+ .N NM S NM=$$SPA^%L1FRM($E(MCD,3,120))
+ .S MCD=+$TR($E(MCD,1,2)," ","")
+ .I MCD S @$$^WCMSG@(MCD)=NM
+END Q WCC("OK")
+ ;
+GA ;
+ D ^WCGETANS ; --> A , RES
+ Q

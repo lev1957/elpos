@@ -1,0 +1,143 @@
+W4PCLHB(NUMBER) ;        [ 29.12.25 17:43 ] [ 19.06.25 16:56 ] [ 25.11.24 11:11 ] 
+ ; --- PRINT INVOICE TO CSR PRINTER
+ N (JB,%ARG,%REM,NUMBER)
+PCHB ;
+ S CODDOC="H"
+ S ORDLIST=$P(NUMBER,";",2)
+ S ORDCONT=$P(NUMBER,";",3)
+ S NUMBER=$P(NUMBER,";")
+ ;
+ K %L1SCPC
+ ;
+ D KOT^W4KOTHSB
+ D ^W4HSBGET(NUMBER,CODDOC)
+ ;
+ S LKH=$G(W4HSB("LKH")) Q:'$L(LKH) "NOCUST"
+ D GLHB^W4LHBNEW
+ ;
+ S ETEK=1
+ I $D(@GLHB@(NUMBER,"MKR")) D
+ .S ETEK=0
+ .K @GLHB@(NUMBER,"MKR")
+ ;
+ D ^W4MDPPC I '$L($G(PRINT))!'$D(%MDP) Q "PRINTERNOTDEFINED"; ***
+ D ^W4PCESEK(MYNAME,1,GWPC,$G(%MDP("B")),$G(%MDP("N")))
+ ;
+ D ^W4HSBGET(NUMBER,CODDOC)
+ ;
+ D SETSCPC ; -- PARAMETRIM LE KOTERET
+ ;
+ S TMPPC=$$^W4MAIN("TMPSCPC")
+ K @TMPPC
+ ;
+ S K=0
+ S I="" F  S I=$O(@GLHB@(NUMBER,"HB",I)) Q:I=""  I I  D
+ .N ST S ST=$G(^(I))
+ .N BF,AF S BF=$P(ST,"\",1),AF=$P(ST,"\",3)
+ .I NUMBER<0 S BF=-BF,AF=-AF
+ .S ST=$J(BF,2,2)_"\"_$P(ST,"\",2)_"\"_$J(AF,2,2)
+ .S K=K+1
+ .S @TMPPC@(K)=ST
+ ;
+ S CODS="P1HBA1"
+ ;
+ S RES=$$^W4PCMK(CODS)
+ I RES'="OK"!'ORDLIST Q RES
+ ;
+ ;;I ORDCONT=1&'ETEK!(ORDCONT=2) D
+ D  I RES'="OK" Q RES
+ .D SETSCPC
+ .;
+ .K @TMPPC S K=0
+ .S I="" F  S I=$O(@GLHB@(NUMBER,"HZ",I)) Q:I=""  I I D
+ ..N ST S ST=$G(^(I))
+ ..S ST=$P(ST,"\",1,5)_"\"_$J($P(ST,"\",6),2,2)
+ ..I $G(@$$^W4PRM@("PCHBMAZM")) D
+ ...N HZ S HZ=$$SPA^%L1FRM($P(ST,"\")) Q:'HZ 
+ ...S $P(ST,"\",3)=$$MAZMIN^W4HZMST(HZ)
+ ..S K=K+1,@TMPPC@(K)=ST
+ .;
+ .S %L1SCPC(25)=I-1
+ .;
+ .S CODS="P1LHB1"
+ .;
+ .S RES=$$^W4PCMK(CODS)
+ ;
+ I ORDCONT=1&'ETEK!(ORDCONT=2) D
+ .N I,ORD S I="" F  S I=$O(@GLHB@(NUMBER,"HZ",I)) Q:I=""  I I D
+ ..N ST S ST=$G(^(I))  S ORD=$P(ST,"\") Q:'ORD
+ ..D ^W4PCHB(ORD,0)
+ ;
+ K @TMPPC
+ I 'ETEK G PCHB
+ Q "OK"
+ ;
+ ;
+SETSCPC ;
+ S %L1SCPC(2)=MYKTV
+ S %L1SCPC(71)=MYTEL
+ S %L1SCPC(77)=MYESEK
+ ;
+ D ^W4MEUHAD
+ ;
+ S %L1SCPC(5)=$G(W4HSB("LKH"))
+ S %L1SCPC(10)=$G(W4HSB("LKHNAME"))
+ S %L1SCPC(12)=$G(W4HSB("TZ"))
+ S %L1SCPC(15)=$G(W4HSB("KTV"))
+ S %L1SCPC(19)=""
+ I NUMBER<0 S %L1SCPC(19)="iekif"
+ S %L1SCPC(20)=NUMBER
+ I NUMBER<0 S %L1SCPC(20)=-NUMBER
+ I NUMBER<0 D
+ .N J F J="MAM","LMAM","TOT" D
+ ..S W4HSB(J)=-$G(W4HSB(J))
+ ;
+ S %L1SCPC(21)=$G(W4HSB("TODATE"))
+ S %L1SCPC(24)=$G(W4HSB("HBMAS"))
+ S %L1SCPC(28)=$J($G(W4HSB("MAM")),2,2)
+ S %L1SCPC(27)=$J($G(W4HSB("LMAM")),2,2)
+ S %L1SCPC(36)=" "
+ I $$USSUM^W4HBMAS($G(W4HSB("LMAM"))),'$G(W4HSB("HBMAS")) D
+ .S %L1SCPC(36)="ef zipeayg oiba zeneyz qn zekpl oi`"
+ ;
+ I $G(@$$^W4PRM@("ITRA")) S %L1SCPC(44)=": melyzl dxzi",%L1SCPC(45)=$J($$CBH^W4KLOST(LKH,%L1SCPC(21)),2,2)
+ I '$G(@$$^W4PRM@("ITRA")) S %L1SCPC(44)=""
+ ;
+ S %L1SCPC(8)=" "
+ I 'ETEK S %L1SCPC(22)="xewn"
+ E  D
+ .S %L1SCPC(8)=$G(W4HSB("ISSUETIME"))_" : xewn zwtd onf"
+ .S %L1SCPC(22)=" wzrd"
+ ;
+ D
+ .N I
+ .S I="" S I=$O(@GLHB@(NUMBER,"HZ",I)) Q:'I
+ .S %L1SCPC(25)=I-1
+ ;
+ I NUMBER<0,W4HSB("TOT")<0 S W4HSB("TOT")=-W4HSB("TOT")
+ S %L1SCPC(30)=$J(W4HSB("TOT"),2,2)
+ Q
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

@@ -1,0 +1,209 @@
+W4HZAIN(STPAR) ; [ 30.03.25 13:09 ] [ 25.03.25 14:28 ] [ 13.07.23 09:27 ] 
+ N (JB,%ARG,%REM,STPAR)
+ D PUT^%W3DEB("W4HZAIN","STPAR=STPAR")
+ D COLXY
+ ;
+ D INIT^W4HZTSFA(4)
+ S STPAR4=$$GETP^%W1PRM("STPAR4")
+ S STPAR40=STPAR4
+ D PUT^%W1PRM("STPAR40",STPAR40)
+ ;
+ S SHID4=$$GETP^%W1PRM("SHID4")
+ S SHID40=SHID4
+ D PUT^%W1PRM("SHID40",SHID40)
+ ;
+ S SET=$P(STPAR4,";")
+ S CM0=$P($$^W4RSTPAR,"~",5)
+ ;
+ D KOT^W4HZTSFA(SET,CM0)
+ D T^W4HZPRTN(4,COLX,COLY,KOT)
+ ;
+ S UR=$$UR^W4MENU
+ D PUT^%W3DEB("W4HZAIN","UR="_UR)
+ Q
+ ;
+ ;
+CURGRAI(STAM) ;
+ N A
+ S A=$$GETP^%W1PRM("STPAR40")
+ I A?1"A"1N.E Q A
+ ;
+ N PRT S PRT=$P($$^W4RSTPAR,"~",2)
+ I '$G(PRT) Q "NOK"
+ ;
+ N SET,SET1 S SET1="NOK"
+ I $D(@$$^W4GL("P1EZT")@(PRT)) D  I $E(SET1)="A" G ECAI
+ .S SET="" F  S SET=$O(@$$^W4GL("P1EZT")@(PRT,SET)) Q:SET=""  D  I SET1?1"A"1N.E Q
+ ..S I=$G(@$$^W4GL("P1EZT")@(PRT,SET)) I I=1 S SET1=SET
+ ;
+ I $D(@$$^W4GL("P1EZA")@(PRT)) D  I $E(SET1)="A" G ECAI
+ .S SET="" F  S SET=$O(@$$^W4GL("P1EZA")@(PRT,SET)) Q:SET=""  D  I SET1?1"A"1N.E Q
+ ..S I=$G(@$$^W4GL("P1EZA")@(PRT,SET)) I I=1 S SET1=SET
+ ;
+ECAI ;
+ Q SET1_";"_PRT
+ ;
+INIT(CD) ;
+ N STPAR0 S STPAR0=$$GETP^%W1PRM("STPAR0")
+ ;
+ I STPAR0?1"0~"1N.E D PUT^%W1PRM("STPAR00",STPAR0) Q 1
+ Q:$$^W4AIN 1
+ N STPAR00 S STPAR00=$$GETP^%W1PRM("STPAR00")
+ I STPAR00?1"0~"1N.E Q 1
+ N STPAR S STPAR=$$GETP^%W1PRM("STPAR")
+ I STPAR?1"0~"1N.E D PUT^%W1PRM("STPAR00",STPAR) Q 1
+ Q 1
+ ;
+DFLT(MAIN) ;
+ I $G(MAIN)="" Q ""
+ N REF S REF=$$REF^W4EZAT(MAIN) I REF="" Q ""
+ N HZM S HZM=$$GETP^%W1PRM("HZM")
+ N P1SETA S P1SETA=$$^W4GLSET(HZM)
+ N GLQNDF S GLQNDF=$$^W4GL("QNDEF")
+ ;
+ N MVRM,N,NP,NS,QNDEF,SQN S SQN=0
+ N SET S SET="" F  S SET=$O(@REF@(SET)) Q:SET=""  D
+ .S NS=$E(SET,2,10) Q:'NS
+ .S N="" F  S N=$O(@P1SETA@(NS,N)) Q:N=""  D
+ ..S NP=$G(^(N))
+ ..S QNDEF=$G(@GLQNDF@(MAIN,N)) Q:'QNDEF
+ ..S MVRM(NS,NP)=N_";"_QNDEF
+ ..S MVRM(NS)=$G(MVRM(NS))+QNDEF
+ ..S SQN=SQN+QNDEF
+ ;
+ N DFLT,ERR S ERR=0,DFLT=0
+ I SQN S DFLT=1
+ S NS="" F  S NS=$O(MVRM(NS)) Q:NS=""  D
+ .N MAX S MAX=$P($G(@P1SETA@(NS)),"\",2)
+ .I $G(MVRM(NS))>MAX,MAX'["^",MAX'[">" S ERR=1
+ .I $G(MVRM(NS))<MAX,MAX["^"!(MAX[">") S ERR=2
+ ;
+ I ERR D PUT^%W1PRM("DFLTERR",ERR_";"_MAIN)
+ Q DFLT
+ ;
+ ;
+AIDFLT(MAIN) ;
+ I $$DFLT(MAIN),'$$EDIT Q 1
+ Q 0
+ ;
+EDIT(STAM) ;
+ Q $L($$GETP^%W1PRM("SHID0"))
+ ;
+ ;
+COLXY ;
+ I $$^W4SMALL D ^W4SMXYAD Q
+ ;
+ S COLX=3,COLY=6
+ ;
+ I $G(@$$^W4PRM@("AIPX")) D
+ .S COLX=$G(@$$^W4PRM@("AIPX"))
+ ;
+ I $$^W4TABLET=1 D
+ .S COLX=3,COLY=5
+ ;
+ D TMPTFUR($$UR^W4MENU)
+ ;
+ N K,I S K=0,I="" F  S I=$O(@TMPTFUR@(I)) Q:I=""  I I S K=K+1
+ ;
+ I $G(@$$^W4PRM@("ADDSCRAU")) D
+ .I K>18,K<22 S COLY=7
+ .I K>21,K<25 S COLX=4,COLY=6
+ .I K>25,K<29 S COLX=4,COLY=7
+ ;
+ I $$AIG D
+ .S COLX=2,COLY=6
+ .I $$^W4TABLET=1 S COLX=2,COLY=4
+ .I $G(@$$^W4PRM@("AIGX")) S COLX=$G(@$$^W4PRM@("AIGX"))
+ .I K>12,K<15 S COLY=7
+ .I K>14 S COLX=3,COLY=7
+ ;
+ I $$GRITVW^W4PRM S COLY=5
+ ;
+ I $$UR^W4MENU=3,'$$^W4AIN S COLY=K\COLX D
+ .I K-1#COLX S COLY=COLY+1
+ ;
+ I $$^W4TABLET=2 S COLX=2,COLY=8
+ ;
+ I COLY<4 S COLY=4
+ Q
+ ;
+AIG(STAM) ;
+ Q $G(%ARG("AIG"))
+ ;
+AIP(STAM) ;
+ Q $G(%ARG("AIP"))
+ ;
+TMPTFUR(UR) S TMPTFUR="^[$$^W3MAIN]TMPTF($$^%W1JB,"_+UR_")"
+ Q
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

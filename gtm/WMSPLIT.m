@@ -1,0 +1,5 @@
+WMSPLIT(GL,STR,DLM) ; [ 24.08.15 03:10 ] [ 06.05.08 11:39 ] [ 24.04.08 12:50 ]
+ N I K M1M F I=1:1:$L(STR,DLM) D
+ .S @GL@(I)=$E($P(STR,DLM,I),1,400)
+ .S M1M(I)=$P(STR,DLM,I)
+ Q

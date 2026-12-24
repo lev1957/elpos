@@ -1,0 +1,3 @@
+W3PRICE ; [ 28.04.08 10:50 ] [
+ D ^W3TBL1("NIS","W3PRICE")
+ Q

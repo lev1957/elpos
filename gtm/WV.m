@@ -1,0 +1,87 @@
+WV ; [ 04.11.24 14:04 ] [ 11.09.24 04:53 ] [ 10.09.24 14:12 ] 
+PUTBON(HZM,IND,NM,VL) ;
+ I $G(NM)="" S @$$^W4ORD@(HZM,"VC",IND)=VL G EPUTBON
+ S @$$^W4ORD@(HZM,"VC",IND,NM)=$E(VL,1,400)
+ I $L($G(VL))>400 D
+ .S @$$^W4ORD@(HZM,"VC",IND,NM_1)=$E(VL,401,800)
+EPUTBON D  Q
+ .N CARD
+ .S CARD=$$GET^W4TMPANS("VCARD","CARDNUMBER") Q:'CARD
+ .S @$$^W4GL("W4VCI")@(CARD,HZM,"DISC")=$G(@$$^W4GL("W4VCI")@(CARD,HZM,"DISC"))+VL
+ ;
+GETBON(HZM,IND,NM) ;
+ I $G(NM)="" Q $G(@$$^W4ORD@(HZM,"VC",IND))
+ Q $G(@$$^W4ORD@(HZM,"VC",IND,NM))
+ ;
+KILBON(HZM,IND,NM) ;
+ I $G(NM)="" K @$$^W4ORD@(HZM,"VC",IND) Q
+ K @$$^W4ORD@(HZM,"VC",IND,NM)
+ Q
+ ;
+DBON(HZM,IND,NM)
+ I $G(NM)="" Q $D(@$$^W4ORD@(HZM,"VC",IND))
+ Q $D(@$$^W4ORD@(HZM,"VC",IND,NM))
+ ;
+ISDISC(HZM,IND)
+ I $G(IND)="" S IND=$O(@$$^W4ORD@(HZM,"VC",999),-1) I 'IND Q 0
+ I $G(@$$^W4ORD@(HZM,"VC",IND,"DISC")) Q $S($D(@$$^W4ORD@(HZM,"VC",IND,"PRPAY")):2,1:1)
+ Q 0
+ ;
+WASITBON(HZM,IND); -- 04/11/24
+ I $G(IND)="" S IND=$O(@$$^W4ORD@(HZM,"VC",999),-1) I 'IND Q 0
+ N PRM S PRM=$G(@$$^W4ORD@(HZM,"VC",IND,"PRM"))
+ I PRM["TRANSITEMS" Q 1
+ Q 0
+ ;
+WASBON(HZM); -- 04/11/24
+ I $$ISDISC(HZM)!$$WASITBON(HZM) Q 1
+ Q 0
+ ;
+LIBON(HZM) ;
+ N IND
+ S IND=$O(@$$^W4ORD@(HZM,"VC",999),-1) I 'IND Q 0
+ I '$D(@$$^W4ORD@(HZM,"VC",IND,"DISC")) Q 0
+ Q IND
+ ;
+PUT(HZM,IND,NM,VL) ;
+ I $G(NM)="" S @$$^W4ORD@(HZM,"CB","VC",IND)=VL G EPUT
+ S @$$^W4ORD@(HZM,"CB","VC",IND,NM)=$E(VL,1,400)
+ I $L($G(VL))>400 D
+ .S @$$^W4ORD@(HZM,"CB","VC",IND,NM_1)=$E(VL,401,800)
+EPUT Q
+ ;
+GET(HZM,IND,NM) ;
+ I $G(NM)="" Q $G(@$$^W4ORD@(HZM,"CB","VC",IND))
+ Q $G(@$$^W4ORD@(HZM,"CB","VC",IND,NM))
+ ;
+IFVC(HZM,IND) ;
+ I '$G(IND),$D(@$$^W4ORD@(HZM,"CB","VC")) Q 1
+ I $D(@$$^W4ORD@(HZM,"CB","VC",IND)) Q 1
+ Q 0
+ ;
+D(HZM,IND,NM)
+ I $G(NM)="" Q $D(@$$^W4ORD@(HZM,"CB","VC",IND))
+ Q $D(@$$^W4ORD@(HZM,"CB","VC",IND,NM))
+ ;
+LI(HZM) ;
+ Q $O(@$$^W4ORD@(HZM,"CB","VC",999),-1)
+ ;
+LASTSTR(HZM) ;
+ N LI S LI=$$LI(JZM) I 'LI Q ""
+ Q $G(@$$^W4ORD@(HZM,"CB","VC",LI))
+ ;
+LASTPRN(HZM)
+ N LI S LI=$$LI(JZM) I 'LI Q ""
+ Q $G(@$$^W4ORD@(HZM,"CB","VC",LI,"PRINTMSG"))
+ ;
+NOBONUS(STAM) ;
+ Q +$G(@$$^W4PRM@("VCNOBONUS"))
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

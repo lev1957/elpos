@@ -1,0 +1,15 @@
+W4HZMH(HZM) ; [ 20.08.23 07:55 ] [ 10.06.18 08:02 ] [ 28.12.16 11:46 ] 
+ N (JB,%ARG,%REM,HZM)
+ I '$$HZM^W4MSL(HZM) Q 0
+ ;
+ N CDHZMH S CDHZMH=$$HZMH^W3PRM I 'CDHZMH Q 0
+ N I,PAR,OK,DLM S OK=0
+ N GL S GL=$$^W4ORD_"(HZM)",DLM="\"
+ F I=1:1 Q:'$D(@GL@(I))  S PAR=$P(^(I),DLM) I $L(PAR),PAR=CDHZMH S OK=1 Q
+ Q OK
+ 
+ 
+ 
+ 
+ 
+ 

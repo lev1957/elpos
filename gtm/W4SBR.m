@@ -1,0 +1,41 @@
+W4SBR(CD) ; [ 24.05.12 09:12 ] [ 23.05.12 20:40 ] [
+ N (JB,%ARG,%REM,CD)
+ N REF S REF=$$REF^W4EZAT(CD)
+ ;
+ N SET S SET="" F  S SET=$O(@REF@(SET)) Q:SET=""  D
+ .S NP1=$G(^(SET))
+ .S IND(SET)=NP1
+ .S NSET=$E(SET,2,6)
+ .S PAR="" F  S PAR=$O(@$$^W4GL("P1SETA")@(NSET,PAR)) Q:PAR=""  D
+ ..S NP2=$G(^(PAR))
+ ..S IND(PAR)=NP1_";"_NP2_";"_SET
+ ;
+ S (INDS,INDP)=0
+ F I=1:1 Q:'$D(@$$^W4TMPORD@(I))  D
+ .S A=$G(^(I))
+ .S LV=$P(A,"~")
+ .S CD=$P(A,"~",2)
+ .I LV=0,$D(IND(CD)) D  Q
+ ..S INDS=$P(IND(CD),";")
+ ..S INDP=$P(IND(CD),";",2)
+ ..D SETTREE
+ .I LV>0 D SETTREE
+ ;
+ S TMP=$$^W4MAIN("TMP")
+ K @TMP
+ M @TMP=@$$^W4TMPORD
+ ;
+ K @$$^W4TMPORD S K=0
+ S INDS="" F  S INDS=$O(TREE(INDS)) Q:INDS=""  D
+ .S INDP="" F  S INDP=$O(TREE(INDS,INDP)) Q:INDP=""  D
+ ..S SH="" F  S SH=$O(TREE(INDS,INDP,SH)) Q:SH=""  D
+ ...S K=K+1 M @$$^W4TMPORD@(K)=TREE(INDS,INDP,SH)
+ ...S IS=$G(TO(+INDS,+INDP,SH))
+ ...D ^W4SRVTO(TMP,IS,$$^W4TMPORD,K)
+ Q
+ ;
+SETTREE ;
+ S SH=$O(TREE(+INDS,+INDP,9999),-1)+1
+ M TREE(+INDS,+INDP,SH)=A
+ S TO(+INDS,+INDP,SH)=I
+ Q

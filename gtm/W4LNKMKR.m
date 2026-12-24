@@ -1,0 +1,8 @@
+W4LNKMKR ; [ 16.07.23 12:06 ] [ 
+ N (JB)
+ S N="" F  S N=$O(@$$^W4ORD@(N)) Q:N=""  D
+ .S MKR=$$MKRDLV^W4HZMST(N) Q:'MKR
+ .I MKR=10 S @$$^W4GL("HZLINKTB")@(HZMLAK)=HZMS Q
+ .I MKR=12 S @$$^W4GL("HZLINKMSH")@(HZMLAK)=HZMS Q
+ Q
+ 

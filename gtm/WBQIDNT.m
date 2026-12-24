@@ -1,0 +1,5 @@
+WBQIDNT ; [ 22.06.15 05:43 ] [
+ Q
+SAVE(PRM) ;
+ I $G(SCRN)="" Q "NOSCRN"
+ Q $$^WBSV2ANS(SCRN,PRM)

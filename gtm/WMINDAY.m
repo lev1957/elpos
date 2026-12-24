@@ -1,0 +1,9 @@
+WMINDAY(STAM) ; [ 10.10.15 12:10 ] [ 18.09.15 11:52 ] [
+ S RES=$$^WMTRANS("DAY",$$DAY^WMPREPSN)
+ I $P(RES,"\")'=M1C("OK") G END
+ D ^WMRCV2V("DAY")
+ I $G(RCD) Q RCD_"\"_$$^WMGM(RCD,$$^WMERNM("DAY"))
+ ;
+ S KOT="inei legz`"
+ D ^WMPCMSG($$^WMANS("DAY","MES0"),,KOT)
+END Q RES

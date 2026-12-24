@@ -1,0 +1,42 @@
+WCCON(STR) ; GET CONNECTION TO SERVER ; [ 15.07.16 15:28 ] [ 11.03.14 15:35 ] [ 03.08.11 08:51 ]
+ N A D ^WCIN
+ N H S H=$$^W4DZ
+ I '$$^WCNALAN S PORTN=@$$^WCG@("PORT") O PORTN::2 E  Q WCC("NOCON")
+ ;
+ I $$^WCNALAN D  I ER Q WCC("NOCON")
+ .S ER=0
+ .S ADDR=@$$^WCG@("IPA")
+ .S PORTN="SCK$"_$J,PORT=@$$^WCG@("PORT")
+ .S NP=$$NP
+ .S @$$^WCGP@(H,JB,NP,"BEG")=$H
+ .S ER=$$^%L2NALAN(ADDR,PORT) I ER C PORTN
+ .S @$$^WCGP@(H,JB,NP,"FIN")=$H
+ .S NP=$$NP
+ .S @$$^WCGP@(H,JB,NP,"EROP")=ER_"*"_ADDR_"*"_PORT_"*"_PORTN
+ ;
+ S ZT=$ZT
+ S $ZT="G NOOP^WCCON"
+ U PORTN:(NOWRAP:NOECHO:NOESC:NOCENABLE:PASTHRU)
+ ;
+ I '$$^WCNALAN F  R *A:1 E  Q
+ S $ZT=$G(ZT)
+ ;
+ N ST,NP S ST=$P(STR,"~")_"~"_$$^WCENCR($P(STR,"~",2,255))
+ W ST
+ ;
+ S NP=$$NP
+ S @$$^WCGP@(H,JB,NP,"SND")=STR
+ S @$$^WCGP@(H,JB,NP,"SND","H")=$P($H,",",2)
+ S @$$^WCGP@(H,JB,NP,"SND","ENC")=ST
+END Q WCC("OK")
+ ;
+CLOSE ;
+ C $$^WCPORT
+ Q
+NOOP ;
+ Q 6
+ ;
+NP(STAM) ;
+ Q $O(@$$^WCGP@(H,JB,9999999),-1)+1
+ 
+ 

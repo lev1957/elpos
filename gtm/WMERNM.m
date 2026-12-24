@@ -1,0 +1,6 @@
+WMERNM(FUNC) ; [ 10.10.15 12:18 ] [
+ N ERR S ERR=$$^WMANS(FUNC,"ERR")
+ I ERR=""!(ERR=0) D
+ .S ERR=$P($$^WMANS(FUNC,"ERR0"),"{")
+ .S ERR=$$INVH^%L1FRM(ERR)
+ Q ERR

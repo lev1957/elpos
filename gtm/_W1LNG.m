@@ -1,0 +1,35 @@
+%W1LNG(STAM) ; [ 11.08.25 11:38 ] [ 22.07.17 13:24 ] [ 16.07.17 18:32 ] 
+ N (JB,%W1LNG)
+ I $G(%W1LNG)?1U.U Q %W1LNG
+ S %LNG=$$GET^%W1PRM("LNG")
+ I $L(%LNG),%LNG'["UNDEF" S %W1LNG=%LNG G END
+ N MSD S MSD=$$GETP^%W1PRM("MSD")
+ ;
+ I MSD,$L($$LNG^W3PRM(MSD)) S %LNG=$$LNG^W3PRM(MSD) G END
+ ;
+ N MSDR S MSDR=$$GET^%W1PRM("MSDR")
+ I MSDR Q $$LNG^W3MSDR(MSDR)
+ S %LNG=$G(^[$$^%W1UCI(+$G(JB))]W1LNG,"H")
+END I %LNG'?1U.U S %LNG="H"
+ Q %LNG
+ ;
+SHIFT(STAM) ;
+ I $$%W1LNG="H" Q 1392
+ I $$%W1LNG="E" Q 0
+ Q 0
+ ;
+ENG ; 
+ S %W1LNG="E" D ^%L1TS
+ Q
+HBR ; 
+ S %W1LNG="H" D ^%L1TS
+ Q
+ ;
+TMPENG() ;
+ N LNG S LNG=$G(@$$^W4GL("W1LNG"))
+ I LNG="H"!(LNG=""),$$GETP^%W1PRM("LNG")="E" Q 1 
+ Q 0 
+ 
+ 
+ 
+ 

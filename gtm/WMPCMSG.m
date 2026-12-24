@@ -1,0 +1,25 @@
+WMPCMSG(MES,STR,KOT,GL) ; [ 07.08.16 17:11 ] [ 16.09.15 10:18 ] [ 13.09.15 12:52 ] 
+ N N,A,I,IND,LAB
+ I $G(MES)="" Q
+ D ^%L1TS
+ D ^WMHEAD
+ D ^W4MDPPC I $G(PRINT)="" Q
+ I $L($G(STR)) D ^WMPC(STR,1,0) D PC
+ D ^WMPC(MES,1,1)
+ D PC
+ D ^W4CUT(PRINT,%MDP("CUT"))
+ Q
+ ;
+ ;
+PC ;
+ I $G(GL)'="" M @GL=@$$TMPPC
+ N IND,I S N="",I=0 F  S N=$O(@$$TMPPC@(N)) Q:N=""  D
+ .S A=$G(^(N)),I=I+1
+ .S IND=$O(@$$^W4PC@(PRINT,9999999),-1)+1
+ .I I=1 S @$$^W4PC@(PRINT,IND)="" S IND=IND+1
+ .S @$$^W4PC@(PRINT,IND)=A
+ Q
+ ;
+TMPPC(STAM) ;
+ Q $$^W4MAIN("TMPPC")
+ 

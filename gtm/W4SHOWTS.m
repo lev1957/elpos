@@ -1,0 +1,35 @@
+W4SHOWTS(HZM,CODTS) ; [ 06.07.21 14:18 ] [ 
+ N CODTS1,LKHN,A
+ I $G(CODTS)="" S CODTS=$$CODTS^W4HZMST(HZM)
+ ;
+ I CODTS=1 Q $$^%W1DICT("CASH")
+ ;
+ I CODTS=2 D  Q $$^%W1DICT(CODTS1)
+ .S CODTS1="CHECK"
+ .I $O(@$$^W4ORD@(HZM,"CB","CH",1)) Q
+ .S A=$G(^(1))
+ .N CH S CH=$P(A,"*",2)
+ .I CH="B" S CODTS1="MVBANK" 
+ .
+ I CODTS=3,$D(W4SHOWTS("CA")) Q $$^%W1DICT("CA")
+ I CODTS=3 Q $$^%W1DICT("CRCARD")
+ ;
+ I CODTS=4 D  Q $$^%W1DICT(CRED)
+ .S CRED="CREDIT"
+ .I $O(@$$^W4ORD@(HZM,"CB","ASR",1)) Q
+ .S A=$G(^(1))
+ .N LK S LK=$P(A,"*") Q:'LK
+ .I LK=$G(@$$^W4PRM@("10BIS"))!(LK=$G(@$$^W4PRM@("WEB","10BIS"))) S CRED="10BIS" Q
+ .I LK=$G(@$$^W4PRM@("CIBUS"))!(LK=$G(@$$^W4PRM@("WEB","CIBUS"))) S CRED="CIBUS" Q
+ .I LK=$G(@$$^W4PRM@("CPHON"))!(LK=$G(@$$^W4PRM@("WEB","CPHON"))) S CRED="COUPONPHONE" Q
+ ;
+ Q $$^W3SHOWTS(CODTS)
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

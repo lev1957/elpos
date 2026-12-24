@@ -1,0 +1,17 @@
+W4MSL(NMB) ; [ 11.07.23 12:18 ] [ 24.10.13 10:43 ] [ 27.03.10 20:27 ] 
+ I $L($G(NMB))<4 Q 0
+ ;;I '$G(NMB) Q 0
+ Q 1
+ ;
+HZM(HZM)
+ I '$G(HZM) Q 0
+ N NMB S NMB=$$NMB^W4HZMST(HZM)
+ Q $$W4MSL(NMB)
+ ;
+MSL(HZM)
+ I '$G(HZM) Q 0
+ N NMB S NMB=$$NMB^W4HZMST(HZM)
+ I $$W4MSL(NMB) Q 1
+ I $$TAWM^W4DLPK(NMB) Q 1
+ Q 0
+ 

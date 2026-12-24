@@ -1,0 +1,154 @@
+W3RCVRSD ; [ 27.07.26 17:42 ] [ 12.05.26 17:47 ] [ 24.12.20 13:01 ] 
+ N FLIN,MSD,UCI,OKP,OKL,OKF
+ S $ZT="ZG "_$ZL_":ER^W3RCVRSD"
+ ;
+CYC I $G(^[$$^W3MAIN]STLOOP("W3RCVRSD")) H
+ ;
+ G HW
+ ;
+HW ;
+ S OKF=0
+ D RCV("HZ2MSD","HZ2MSD") ; --- HAZMANOT LE MISSADOT AHEROT
+ D RCV("HZ2WEB","HZ2WEB") ; --- HAZAOT MAHIR
+ D RCV("HZ2MM","HZ2MM") ; --- MI MSD -> RAV MISSADOT
+ D RCV("MRK2WEB","MRK2WEB")
+ D RCV("HZLINKWI","HZLNK")
+ D RCV("PARSEND","P")
+ D RCV("LKHSEND","L")
+ D RCV("P1IRSND","I")
+ D RCV("p1sendw","S")
+ ;;D RCV("P1TA2HRZ","T2H")
+ D RCV("ZP","ZAPA")
+ D RCV("ZPB","ZAPAB")
+ D RCV("WEBMSG","WEBMSG")
+ D RCV("W4MNYPR","W4MNYPR")
+ I +$$T^%L1TIME($H)=6,'$D(^|$$^W3MAIN|W4GIBNET(+$H,1)) D ^W4GIBNET
+ ;;I $$T^%L1TIME($H)>22,'$D(^|$$^W3MAIN|W4GIBNET(+$H,2)) D ^W4GIBNET
+ ;
+END S ^[$$^W3MAIN]W3RCVRSD=$ZD($H,"DD.MM.YY  24:60")_"\"_$J
+ N H2 S H2=$P($H,",",2)
+ I H2>10800,H2<11000 D
+ .K ^|$$^W3MAIN|TMP
+ .N I S I="" F  S I=$O(^CacheTempJSP(I)) Q:I=""  I $E(I,1,5)<($H-1) K ^(I)
+ H 2 G CYC
+ ;
+ER D SVER^%L1X
+ H
+ ;
+PRIEM(FL,UCI,PRKILL)
+ N OKP S OKP=0
+ N FLP,FLE,FLA S FLP=FL
+ N NAME S NAME=$ZPARSE(FLP,"NAME")
+ S FL=$P(NAME,"_") I FL="" S OKP=0 G EP
+ N DIR S DIR=$ZPARSE(FLP,"DIR")
+ ;
+ S FLE=DIR_FL_"E"_"_"_$P(NAME,"_",2,22)
+ S FLA=DIR_FL_"A"_"_"_$P(NAME,"_",2,22)
+ ;
+ ZSY "rm -f "_FLE
+ ZSY "rm -f "_FLA
+ ;
+ I FLP'[".END",$$^%L1ZOS(10,FLP)>0,$$^%L1ZOS(10,FLP_".END")<0 D
+ .N II F II=1:1:5 Q:$$^%L1ZOS(10,FLP_".END")>-1  H 1
+ D  G EP
+ .I $G(PRKILL),FL'["/",FL'["." K @("^["""_UCI_"""]"_FL)
+ .F JJJ=1:1:5 X "I $$GR^W3G2F(FLP,UCI) S OKP=1" Q:OKP  H 1
+ .;
+ .I OKP ZSY "mv "_FLP_" "_FLA
+ .I 'OKP ZSY "mv "_FLP_" "_FLE
+ ;
+ ;;I FLP[".END",$$^%L1ZOS(10,FLP)>0,$$^%L1ZOS(10,$P(FLP,".END"))<0 D
+ .S OKP=0 ZSY "mv "_FLP_" "_FLE
+ ;
+EP Q OKP
+ ;
+ ;
+ERR(CDER,IND,FL) S ^[$$^W3MAIN]W3RCVER(+$H,$P($H,",",2))=$G(CDER)_"\"_IND_"\"_FL
+ Q
+CLRMSD(MSD)
+ I MSD["-" S MSD=$P(MSD,"-")
+ Q MSD
+ ;
+ ;
+RCV(NMFL,IND) ;
+ N FLIN,MSD
+ N DIRCV S DIRCV=$G(^[$$^W3MAIN]PL("SND","DIRCV"))
+ I $E(DIRCV,$L(DIRCV))'="/" S DIRCV=DIRCV_"/"
+ ;
+ S FLIN=DIRCV_NMFL_"_*"
+ S FLIN=$ZSEARCH(FLIN) I FLIN'[NMFL_"_" G RCVE
+ S MSD=$P($P(FLIN,"_",2),".")
+ S MSD=$$CLRMSD(MSD) I MSD="" D ERR(-1,IND,FLIN) G RCVE
+ ;
+ S UCI=$G(^[$$^W3MAIN]UCI(MSD))
+ I NMFL="HZLINKWI"!(NMFL="HZ2MSD")!(NMFL="HZ2WEB")!(NMFL="HZ2MM")!(NMFL["WEBMSG") S UCI=$$^W3MAIN
+ ;
+ I NMFL="p1sendw" D
+ .I $P($H,",",2)>(5*3600),$P($H,",",2)<(6*3600),'$D(^[$$^W3MAIN]NEWDAY(+$H,MSD)) D
+ ..N N S N="" F  S N=$O(^[UCI]PRTNO(N)) Q:N=""  D
+ ...I $G(^(N))=0 K ^[UCI]PRTNO(N)
+ ..S ^[$$^W3MAIN]NEWDAY(+$H,MSD)=$H
+ S OKP=$$PRIEM(FLIN,UCI)
+ ;
+ I 'OKP D ERR(-2,IND,FLIN) G RCVE
+ ;
+ I NMFL="HZ2MSD" D
+ .N HZM S HZM=$P($P($P(FLIN,"_",2),"."),"-",2) Q:'HZM
+ .N MSDTO S MSDTO=$P($P($P(FLIN,"_",2),"."),"-",3) Q:'MSDTO
+ .D ^W3TR2HZ(MSD,MSDTO,HZM)
+ ;
+ I NMFL="HZ2WEB" D
+ .N HZM S HZM=$P($P($P(FLIN,"_",2),"."),"-",2) Q:'HZM
+ .D ^W3TR2WEB(MSD,HZM)
+ ;
+ I NMFL="HZ2MM" D
+ .N DT S DT=$P($P($P(FLIN,"_",2),"."),"-",2) Q:'DT
+ .N TO S TO=$P($P($P(FLIN,"_",2),"."),"-",3) Q:'TO
+ .N HZM S HZM=$P($P($P(FLIN,"_",2),"."),"-",4) Q:'HZM
+ .D ^W3TR2MM(DT,MSD,TO,HZM)
+ ;
+ I NMFL="PARSEND" D ^W3TR2P(UCI) S OKF=1
+ ;
+ I NMFL="LKHSEND" D ^W3TR2L(UCI) S OKF=OKF+2
+ ;
+ I NMFL="P1IRSND" D  S OKF=OKF+4
+ .K ^[UCI]P1IR
+ .M ^[UCI]P1IR=^[UCI]P1IRSND(9000)
+ .K ^[UCI]P1IRSND(9000)
+ ;
+ I NMFL="p1sendw" D ^W3TR2S(UCI) S OKF=OKF+8
+ ;
+ I NMFL="p1sendw" D
+ .I MSD=1,OKF S %ARG("TRG")=OKF D ^W3TRM(MSD) ; --- SF -> SITE
+ .;
+ I NMFL="ZAPAB" D
+ .N DT S DT=$P($P($P(FLIN,"_",2),"."),"-",2) Q:'DT
+ .D ^W3ZAPA(MSD,DT)
+ ;
+RCVE Q
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

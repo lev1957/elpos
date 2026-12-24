@@ -1,0 +1,8 @@
+W4TABLET(STAM) ; [ 12.06.18 21:15 ] [ 07.08.17 08:19 ] [ 15.05.17 12:11 ] 
+ I $G(%ARG("TABLET")) Q %ARG("TABLET")
+ Q +$$GETP^%W1PRM("TABLET")
+ ;
+NO(STAM) ; 
+ Q 'W4TABLET 
+ 
+ 

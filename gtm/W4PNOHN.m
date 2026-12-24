@@ -1,0 +1,14 @@
+W4PNOHN(HZM) ; [ 21.12.14 06:36 ] [
+ N I,CD,OK S OK=0
+ F I=1:1 Q:'$D(@$$^W4ORD@(HZM,I))  D  Q:OK
+ .S CD=$$PAR^W4HZMST(HZM,I)
+ .I CD,$L($$SMB^W4BLNMVC(CD)) S OK=1
+ Q OK
+ ;
+TMP(JB) ;
+ N N,CD,OK S OK=0
+ S TMPORD=$$^W4TMPORD
+ S N="" F   S N=$O(@TMPORD@(N)) Q:N=""  I N D  Q:OK
+ .S CD=$$CDST^W3HZMST(JB,N)
+ .I CD,$L($$SMB^W4BLNMVC(CD)) S OK=1
+ Q OK

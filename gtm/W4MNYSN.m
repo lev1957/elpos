@@ -1,0 +1,31 @@
+W4MNYSN(JB,DT1,DT2) ; [ 23.06.23 14:46 ] [ 22.11.21 13:21 ] [ 24.01.21 11:40 ] 
+ N (JB,%ARG,%REM,DT1,DT2)
+ S DT1=$$^%L1DC(DT1,3)
+ S DT2=$$^%L1DC(DT2,3)
+ ;
+ N FL,GLOB,ADDR,ZSY S ZSY=0
+ S WEBMSD=$G(@$$^W4PRM@("WEB","MSD")) Q:'WEBMSD
+ S DIR="/tmp/"
+ S URL=$$OU^W3ASKURL_"w3ansmny.jsp?"
+ S PRM="MSD="_WEBMSD
+ ;
+ F DT=DT1:1:DT2 D
+ .D ^W4MNYHSV(DT)
+ .S FL=DIR_"tmpmny"
+ .I $D(@$$^W4GL("W4MNYPR")@(WEBMSD,DT))#2 D
+ ..S CONT=DT_"\"_@$$^W4GL("W4MNYPR")@(WEBMSD,DT)
+ ..D SEND^W3ASKFD1(FL,URL,PRM,CONT) ;
+ .;
+ Q
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

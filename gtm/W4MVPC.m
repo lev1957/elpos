@@ -1,0 +1,5 @@
+W4MVPC(STAM) ; [ 10.07.18 13:27 ] [ 
+ I '$$ASKMVPC^W4PRM Q 0
+ Q 1 
+ 
+ 

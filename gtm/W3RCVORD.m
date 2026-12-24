@@ -1,0 +1,96 @@
+W3RCVORD ; [ 09.11.15 15:45 ] [ 07.11.15 12:24 ] [ 10.01.14 14:56 ]
+SUBMIT(PRM) ;
+ D PUT^%W3DEB("W3RCVORD-SUBMIT","PRM=PRM")
+ N HZ,TIME,JB,NSNIF
+ S HZ=$P(PRM,"~")
+ S TIME=$P(PRM,"~",2)
+ S JB=$P(PRM,"~",3)
+ S NSNIF=$P(PRM,"~",4)
+ I $D(@$$^W3ORD(HZ)@(HZ,"S")) Q
+ D KILL^%W3DEB("W3RCVORD")
+ D PUT^%W3DEB("W3RCVORD","PRM=PRM & JB=JB")
+ S @$$^W3ORD(HZ)@(HZ,"S")=TIME
+ ;;S $P(@$$^W3ORD(HZ)@(HZ),"~",35)=TIME ; *** 07/10/10
+ K ^[$$^W3MAIN]W3LINKO(HZ) ; *** 07/10/10
+ ;
+ ;;I '$$AUTOSEND^W3PRM,$$^W4MM D
+ I $$^W4MM,'$$AUTOFAX^W4PRM D
+ .N MSD S MSD=$G(@$$^W3ORD(HZ)@(HZ,"MSD")) Q:MSD=""
+ .D SNDFAX^W3TSTORD(MSD,HZ)
+ Q
+ ;
+DELETE(PRM) ;
+ N HZ,WHO
+ D PUT^%W3DEB("W3RCVORD","PRM=PRM")
+ S HZ=$P(PRM,"~")
+ S WHO=$P(PRM,"~",2)
+ I $$^%W1LNG="H" S WHO=$$INV^%L1FRM(WHO)
+ S @$$^W3ORD(HZ)@(HZ,"D")=$H_"~"_WHO
+ K ^[$$^W3MAIN]W3LINKO(HZ)
+ Q
+SND(HZ,NSNIF) ;
+ I '$G(NSNIF) S NSNIF=1
+ N JB S JB=HZ
+ S $P(@$$^W3ORD(HZ)@(HZ),"~",36)=$H
+ S @$$^W3ORD(HZ)@(HZ,"CS")=$$CSS(HZ)
+ D SHD(HZ)
+ Q
+SHD(HZ) ;
+ I HZ Q:'$$SEND^W3PRM(NSNIF)
+ I $G(^[$$^W3MAIN]W3PRM("NOSEND")) Q
+ N JB0 S JB0=JB
+ N SHD,JB S JB=HZ K %L2MODEM S OKSHD=-100
+ N MSD S MSD=$$GET^%W1PRM("MSD")
+ I 'HZ S MSD=1
+ ;
+ S %L2MODEM("GLOB")=$$^W3ORD(+HZ)_"("_+HZ_")"
+ S %L2MODEM("FL")="/pos/orders/W3ORD_"_MSD_"."_HZ
+ S %L2MODEM("ADDR")=$$SEND^W3PRM(NSNIF)
+ I 'HZ D
+ .N JB S JB=JB0
+ .S %L2MODEM("ADDR")=$$SEND^W3PRM(1)
+ S %L2MODEM("NODISP")=1
+ S %L2MODEM("WEB")=1
+ ;
+ N SHD S SHD=0
+ S ^DDD=1
+ D ^%L2MODEM
+ S ^DDD=2
+ ;
+ S ^[$$^W3MAIN]W3ORDSND(HZ)=$H_";"_$S($D(%L2MODEM("ER")):"NOK",1:"OK")_";"_$G(%L2MODEM("FL"))_";"_$G(%L2MODEM("ADDR"))_";"_$G(%L2MODEM("ER"))
+ D SNDMSH^W3ANSFDB(HZ)
+ ;
+ S IND=$O(^[$$^W3MAIN]W3ORDSND(HZ,"ER",""),-1)+1
+ ;
+ I 'HZ,$D(%L2MODEM("ER")) S ^[$$^W3MAIN]W3ORDSND(HZ,"ER",IND)=$H_";NOK;"_$G(%L2MODEM("FL"))_";"_$G(%L2MODEM("ADDR"))_";"_$G(%L2MODEM("ER"))
+ S ^DDD=3
+ I $D(%L2MODEM("ER")) Q
+ ;
+ N I F I=1:1:12 D  S OKSHD=$$PRIEM(FLP) Q:OKSHD>-100  H 1
+ .S FLP=$G(@$$^W4PL@("SND","DIRCV"))_"W3ORDB_"_MSD_"."_HZ
+ S ^DDD=4
+ ;
+ S ^[$$^W3MAIN]W3ORDSND(HZ)=$H_";"_$S(OKSHD<0:"NOK1",1:"OK")_";"_$G(%L2MODEM("FL"))_";"_$G(%L2MODEM("ADDR"))_";"_OKSHD
+ I 'HZ,OKSHD<0 S ^[$$^W3MAIN]W3ORDSND(HZ,"ER",IND)=$H_";NOK1;"_$G(%L2MODEM("FL"))_";"_$G(%L2MODEM("ADDR"))_";"_OKSHD
+ S ^DDD=5
+ Q
+ ;
+CSS(HZW) N I,CSH S I=0,CSH=0
+ N JB S JB=HZW
+ N II F II=1:1:$L(@$$^W3ORD(HZW)@(HZW))  D CSH(^(HZW))
+ N N,N1
+ S N="" F  S N=$O(@$$^W3ORD(HZW)@(HZW,N)) Q:N=""  I N'="CS" D CSH($G(^(N))) D
+ .S N1="" F  S N1=$O(@$$^W3ORD(HZW)@(HZW,N,N1)) Q:N=""  Q:N1=""  D CSH($G(^(N1)))
+ Q CSH
+CSH(A) N J F J=1:1:$L(A) S I=I+1,CSH=CSH+($A(A,J)*I)
+ Q
+PRIEM(FL)
+ S $ZT="ZG "_$ZL_":ER"
+ N OKP S OKP=-100
+ I '$D(@$$^W4GL("PL")@("SND","DIRCV")) S @$$^W4GL("PL")@("SND","DIRCV")="/home/gtmjsp/upload/"
+ N FLP S FLP=FL I FL'["/" S FLP=$G(@$$^W4GL("PL")@("SND","DIRCV"))_FL
+ I $$^%L1ZOS(10,FLP)>0 H 1 D
+ .O FLP:(REWIND:READONLY) U FLP R OKP C FLP
+ Q OKP
+ER D SVER^%L1X
+ Q -100

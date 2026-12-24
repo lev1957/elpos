@@ -1,0 +1,101 @@
+W4MRMMLY ; DOCH RAMAT MLAY [ 10.04.23 14:19 ] [ 09.04.23 15:26 ] [ 
+ N (JB,%ARG,%REM)
+ S $ZT="S zr=$R X ^ZT  ZG "_$ZL_":ERWB^%L1X"
+ Q:'$G(JB)
+ D ^W4IN K %L1PC S SHL=""
+ ;
+ K %L1PC
+ S %REPN=$G(%ARG("REPN"))
+ S %REPN("PRTN")=$$^%W1JB
+ ;
+ K @$$^%W1GLPRM
+ M @$$^%W1GLPRM@("REPN")=%REPN
+ Q
+ ;
+ ;
+DEP(PAR) ;
+ Q $$MLDEP^W4MLPRT(PAR)
+ ;
+KVZ(PAR) ;
+ Q $$MLSUGP^W4MLPRT(PAR)
+ ;
+EM(PAR) ;
+ N EM S EM=$$MLEMSFR^W4MLPRT(PAR)
+ I EM="" S EM=1
+ Q EM
+ ;
+EM1(PAR) ;
+ N EM S EM=$$EM(PAR)
+ N EM1 S EM1=$G(@$$^W4GL("MLMIDA")@(EM))
+ I EM1="" S EM1="dcigi"
+ Q EM1
+ ;
+ ;
+PAR ;
+ N KVZ,DEP
+ I $G(MEPAR),PAR<MEPAR S OK=0 Q
+ I $G(ADPAR),PAR>ADPAR S OK=0 Q
+ I $G(SPK),$G(MESPK),SPK<MESPK S OK=0 Q
+ I $G(SPK),$G(ADSPK),SPK>ADSPK S OK=0 Q
+ S DEP=$$DEP(PAR)
+ I $G(MEDEP),DEP<MEDEP S OK=0 Q
+ I $G(ADDEP),DEP>ADDEP S OK=0 Q
+ S KVZ=$$KVZ(PAR)
+ I $G(MEKVZ),KVZ<MEKVZ S OK=0 Q
+ I $G(ADKVZ),KVZ>ADKVZ S OK=0 Q
+ ;
+ S PAR1="" Q:$G(PAR)=""
+ S PAR1=$$MLNAME^W4MLPRT(PAR)
+ S KVZ1=$$KVZ1(PAR)
+ S DEP1=$$DEP1(PAR)
+ S x1=$$EM1(PAR)
+ S x2=$$MLRAMA^W4MLPRT(PAR)
+ I $$MLMIN S x2=$$MLMIN^W4MLPRT(PAR)
+ S x3=$$MLITRA^W4MLPRT(PAR)
+ S x4=x3-x2
+ I x4'<0 S OK=0 Q
+ Q
+ ;
+KVZ1(PAR) ;
+ N KVZ
+ S KVZ=$$KVZ(PAR),KVZ1=""
+ I $L(KVZ) S KVZ1=$G(@$$^W4GL("MLSUGP")@(KVZ))
+ Q KVZ1
+ ;
+DEP1(PAR) ; 
+ N DEP
+ S DEP=$$DEP(PAR),DEP1=""
+ I $L(DEP) S DEP1=$G(@$$^W4GL("MLDEP")@(DEP))
+ Q DEP1
+ ;
+MLMIN() ;
+ Q $G(@$$^%W1GLPRM@("REPN"))="W4MLMIN"
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

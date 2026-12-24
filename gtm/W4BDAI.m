@@ -1,0 +1,41 @@
+W4BDAI(CD,COL,NN) ; [ 06.01.22 15:29 ] [ 01.09.14 17:14 ] [ 30.08.14 08:35 ] 
+ ; -- CD  -  ITEM CODE TO BE MOVED TO LUNCH
+ ;    COL -  ITEM QN
+ ;    NN  -  ORDER'S LINE NUMBER TO BE TESTED FOR LUNCH
+ ;---------------------------------------------------------
+ N MNS,CDNS,CDSH,MAX,KF,MAX,N,A,NS,GLSET,N
+ S GLSET=$$^W4GL("P1SETA")
+ I '$G(CD) Q "NOCD"
+ S CDNN=$$CDST^W3HZMST(JB,NN) I 'CDNN Q "NOCDNN"
+ S NSCD=$$NS(CDNN,CD) I 'NSCD Q "NONSCD"  ; NSCD - SET NUMBER
+ ;
+ S MAX=$$QNMAXN^W3SET(NSCD)
+ I 'MAX S MAX=99
+ ;
+ S KF=$$QNST^W3HZMST(JB,NN)
+ S MAX=MAX*KF
+ ;
+ ; ------- CHECK IF POSSIBLE ADD ITEM TO LUNCH
+ ;
+ S N=NN F  S N=$O(@$$^W4TMPORD@(N)) Q:N=""  I N,$$LVST^W3HZMST(JB,N)=1 D
+ .S CDN=$$CDST^W3HZMST(JB,N) Q:'CDN
+ .S NS=$$NS(CDNN,CDN) Q:'NS
+ .S MNS(NS)=$G(MNS(NS))+$$QNST^W3HZMST(JB,N)
+ ;
+ I $G(MNS(NSCD))+COL>MAX Q "MAX"
+ Q NN
+ ;
+ ;
+NS(MAIN,CD) ;
+ N NS,OK S OK=""
+ N GLEZ I '$$^W4EZAT(MAIN) Q 0
+ S GLEZ=$S($$DD^W4EZA(MAIN):$$^W4GL("P1EZA"),1:$$^W4GL("P1EZT"))
+ ;
+ N N S N="" F  S N=$O(@GLEZ@(MAIN,N)) Q:N=""  D  Q:OK
+ .S NS=$E(N,2,10)
+ .I $D(@$$^W4GL("P1SETA")@(NS,CD)) S OK=NS
+ ;
+ Q OK
+ 
+ 
+ 

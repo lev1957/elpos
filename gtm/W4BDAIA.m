@@ -1,0 +1,41 @@
+W4BDAIA(CD,COL) ; [ 29.06.22 21:18 ] [ 06.01.22 15:16 ] [ 16.11.16 18:49 ] 
+ ; -- CD  -  ITEM CODE TO BE MOVED TO LUNCH
+ ;    COL -  ITEM QN
+ ;---------------------------------------------------------
+ N (JB,%ARG,%REM,CD,COL)
+ S GLSET=$$^W4GL("P1SETA")
+ I '$G(CD) Q "NOCD"
+ S STPAR=$$GETP^%W1PRM("STPAR")
+ ;
+ S CDNN=$$CD^W3HZMST(STPAR) I 'CDNN Q "NOCDNN"
+ S NSCD=$$NS(CDNN,CD) I 'NSCD Q "NONSCD"  ; NSCD - SET NUMBER
+ ;
+ S MAX=$$QNMAXN^W3SET(NSCD)
+ I 'MAX S MAX=99
+ ;
+ S KF=$$QN^W3HZMST(STPAR)
+ I 'KF S KF=$$GETP^%W1PRM("QNAT")
+ S MAX=MAX*KF
+ ;
+ ; ------- CHECK IF POSSIBLE ADD ITEM TO LUNCH
+ ;
+ S N="" F  S N=$O(@$$^W4TMPORD@(N)) Q:N=""  I $E(N)?1N D
+ .I $$LVST^W3HZMST(JB,N) Q
+ .S CDN=$$CDST^W3HZMST(JB,N) Q:'CDN
+ .S NS=$$NS(CDNN,CDN) Q:'NS
+ .S MNS(NS)=$G(MNS(NS))+$$QNST^W3HZMST(JB,N)
+ ;
+ I $G(MNS(NSCD))+COL>MAX Q "MAX"_(MAX-$G(MNS(NSCD)))
+ Q 1
+ ;
+ ;
+NS(MAIN,CD) ;
+ Q $$NS^W4BDAI(MAIN,CD)
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

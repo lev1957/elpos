@@ -1,0 +1,44 @@
+W4KLFL(NMB) ; [ 07.04.22 12:07 ] [ 05.06.17 15:08 ] [ 14.02.17 20:07 ] 
+ I $G(NMB),$G(@$$^W4GL("FLAG")@(NMB))=$$^W4MYDVN D
+ .D KILLFLAG(NMB)
+ Q
+ ;
+SET(NMB) ;
+ Q:'$G(NMB)
+ S @$$^W4GL("FLAG")@(NMB)=$$^W4MYDVN
+ D ^W4CHANGE($$^W4MYDVN,NMB)
+ Q
+ ;
+BUSY(NMB)
+ N FLAG
+ I '$G(NMB) Q 0
+ I $$^W4MSL(NMB),$G(@$$^W4PRM@("NODLVBSY")) Q 0
+ S FLAG=$G(@$$^W4GL("FLAG")@(NMB))
+ I '$L(FLAG) Q 0
+ I FLAG=0 Q 0
+ I FLAG>300,FLAG<100000 Q 0
+ I $G(NMB),FLAG'=$$^W4MYDVN Q FLAG
+ Q 0
+ ;
+KILLFLAG(NMB) ;
+ Q:'$G(NMB)
+ K @$$^W4GL("FLAG")@(NMB) D ^W4KLNEW(NMB)
+ D ^W4CHANGE($$^W4MYDVN,NMB)
+ Q
+ ;
+SETALL ;
+ N N S N="" F  S N=$O(@$$^W4GL("LKH")@(N)) Q:N=""  Q:N>999  I $L(N)<4 D SET(N)
+ Q
+ ;
+CLEARALL ;
+ N N S N="" F  S N=$O(@$$^W4GL("LKH")@(N)) Q:N=""  Q:N>999  I $L(N)<4 D KILLFLAG(N)
+ Q
+ ;
+CLEARPOS ;
+ N N S N=""
+ F  S N=$O(@$$^W4GL("FLAG")@(N)) Q:N=""  I $G(^(N))=$$^W4MYDVN D
+ .D KILLFLAG(N)
+ Q
+ 
+ 
+ 

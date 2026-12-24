@@ -1,0 +1,4 @@
+WMPAR(PAR) ; [ 23.08.15 15:19 ] [ 15.04.08 10:50 ] [
+ N PRT S PRT=PAR
+ I $E(PAR)="M" S PRT=$G(@$$^W4PRM@("MP","PAR"),77777)
+ Q PRT

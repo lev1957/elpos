@@ -1,0 +1,81 @@
+W4TIPCB(HZ,IND,KLAL) ; [ 28.11.24 16:05 ] [ 27.11.24 13:47 ] [ 26.11.24 15:38 ] 
+ N (JB,%ARG,HZ,IND,KLAL)
+ ;
+ I $D(@$$^W4ORD@(HZ,"TIPCB",IND)) Q "TIPCBEXIST"
+ ;
+ S SNIF=$$SNIF
+ I 'SNIF S SNIF=0
+ ;
+ I $G(KLAL) S OV=SNIF_".99999" G M
+ ;
+ S SL=$$PSL^W4HZMST(HZ) I 'SL Q "NOSL"
+ S TEL=$$TEL^W4SL(SL)
+ S NM=$$NM^W4SL(SL)
+ ;
+ S OV=SL S OV=$$SL2OV^W4CLKVW(SL) S OV=$$DOP^W4NAME(OV) I 'OV S OV=+SL
+ ;
+ S OV=SNIF_"."_OV_""
+ I '$$D^W4L(OV) D CRLKH(OV,NM,TEL)
+M ;
+ S VTS=$$GET^W4GTVCH(HZ,IND,"V","VTS") I VTS="" Q "NOVTS"
+ S NCA=$E(VTS,3)
+ S TIPCA=$$GET^W4GTVCH(HZ,IND,"V","TIPCA") I 'TIPCA Q "NOTIPCA"
+ ;
+ S GLTMP=$$^W4MAIN("TMPCB") K @GLTMP
+ S TZ=""
+ S ST=OV_";"_TZ_";"
+ ;
+ S @GLTMP@("S21",1)=VTS_"*"_NCA_"****"_TIPCA_"*"_TIPCA
+ S RES=$$PUT^W4LCBCR(ST) ;
+ I RES D
+ .S @$$^W4ORD@(HZ,"TIPCB",IND)=RES_"\"_$ZD($H,"DD.MM.YY 24:60")_"\"_$J(TIPCA,2,2)
+ .S @$$^W4GL("KLF")@(OV,"CBP",+RES)="[ "_IND_" ] "_HZ_" "_$$TV^%W1DICT($$^%W1LNG,"ORDER")
+ Q RES
+ ;
+ ;
+SNIF() ;
+ N SNIF
+ S SNIF=$G(@$$^W4PRM@("WEB","MSD"))
+ I 'SNIF S SNIF=$G(@$$^W4PRM@("IT4WEB","MSD"))
+ Q SNIF
+ ;
+ ;
+CRLKH(LKH,LKHNAME,TEL) ;
+ S @$$^W4GL("LKH")@(LKH)=LKHNAME
+ ;
+ D PUT^W4L(LKH,.1,"GDCR")
+ ;
+ D PUT^W4L(LKH,1,"ISCR")
+ D PUT^W4L(LKH,TEL,"TELB")
+ ;
+ I $G(@$$^W4PRM@("TIPCB","SUGL")) D
+ .N SUGL S SUGL=$G(^("SUGL"))
+ .D PUT^W4L(LKH,SUGL,"SUGL")
+ ;
+ I $G(@$$^W4PRM@("TIPCB","ACC")) D
+ .N HESB S HESB=$G(^("ACC"))
+ .D PUT^W4L(LKH,HESB,"HESB")
+ ;
+ Q
+ ;
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

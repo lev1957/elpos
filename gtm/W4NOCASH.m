@@ -1,0 +1,16 @@
+W4POSPRM ; [ 30.07.10 12:22 ] [
+NOCASH(STAM) ;
+ I $G(@$$^W4GL("PLUK")@($$^W4MYDVN,"MZM")) Q 0
+ Q 1
+NOCHK(STAM) ;
+ I $G(@$$^W4GL("PLUK")@($$^W4MYDVN,"NOCHK")) Q 1
+ Q 0
+NOPAY(STAM) ;
+ I $G(@$$^W4GL("PLUK")@($$^W4MYDVN,"HSB")) Q 0
+ Q 1
+NOBIT(STAM) ;
+ I $G(@$$^W4GL("PLUK")@($$^W4MYDVN,"BIT")) Q 0
+ Q 1
+NOHNH(STAM) ;
+ I $G(@$$^W4GL("PLUK")@($$^W4MYDVN,"HNH")) Q 0
+ Q 1

@@ -1,0 +1,23 @@
+WCGCCI(UID,CID) ; ADD KEYPAD ORDER [ 06.09.10 09:39 ] [ 03.09.10 12:25 ] [
+ N $ZT S $ZT="S zr=$R X ^ZT  ZG "_$ZL_":SVER^%L1X"
+ N STR,STROU,RES D ^WCIN
+ K WCV
+ S STR=UID_"#"_@$$^WCG@("NCOID")_"#"_@$$^WCG@("RID")_"#"_@$$^WCG@("PID")_"#"_CID
+ S STR="CCI"_$L(STR)_"~"_STR
+ S RES=$$^WCCON(STR)
+ S WCV("RES")=RES
+ I RES'=WCC("OK") Q
+ D GETANS I RES'=WCC("OK") G ER
+ S WCV("CDID")=$G(WCM(1))
+ I WCV("CDID")<1000 S RES=WCV("CDID") G ER
+ S WCV("UNAME")=$G(WCM(2))
+ S WCV("BDATE")=$G(WCM(3))
+ S WCV("STARS")=$G(WCM(4))
+ I $G(WCM(4))["_" S WCV("STARS")=$P(WCM(4),"_",2)
+ S WCV("RES")=WCC("OK")
+ Q
+GETANS ;
+ D ^WCGETANS
+ Q
+ER ;
+ S WCV("RES")=RES Q

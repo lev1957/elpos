@@ -1,0 +1,36 @@
+%L1HFS ; DOS-FILE EDITOR  [ 29.06.03 22:39 ] [ 13.04.01  1:54 PM ] [ 03.08.00  2:40 PM ]
+ N (%NMF,%UPRCOD,%XMSG,%TIP) D ^%L1C ; [ 10/24/97  2:46 PM ]
+ U 0 S PRT=$P S %S="" I $D(%NMF) S %NMF1="" G IN
+Z1 Q:$D(%NMF1)  X %chista S %FL="" U 0 S %SAY="HFS-FILE EDITOR" X %XMSGV
+ W !!,"FULL NAME OF HOST FILE (INPUT): " D ^%ZMSL
+ I %S="?"!(%TO="F7") D O13^%L1OS S %S=$S($G(%PATH)'="":%PATH_"\",1:"")_$TR($E(%L2VNM,1,8)_"."_$E(%L2VNM,11,13)," ","") G Z1
+ G:%S=""!(%TO="END") END
+ S %NMF=%S
+IN U 0 W !!?5,%NMF
+ S %ER=$$^%L1ZOS(10,%NMF) I %ER<0 D ^%L1OS1 S %Q("Z")="ENTER DATA",%Q("U")="N" D ^%S1ASK G:'YES Z1
+ZF S %GETIN=2,%GET="DOS FORMAT - 1, LINUX FORMAT - 2 :" D NE^%L1GET I %S=""!(%TO="END") G Z1
+ I %S'=1,%S'=2 W *7 G ZF
+ S %DOS=2-%S
+ O %NMF:(READONLY:REWIND:EXCEPTION="g TE^%L1HFS"):2 E  U 0 W !,"*** DEVICE 51 IN USE !" G Z1
+ I $ZEOF D OE G Z1
+ C %NMF G:$$^%L1ZOS(10,%NMF)<0 Z11 O %NMF:(READONLY:REWIND)
+ U %NMF:(TERM=$C(13,10,27)) K ^S000(PRT)
+ F %I=1:1 R %STRING Q:$ZEOF  D  I '(%I#50) U 0 W "." U %NMF
+ .S ^S000(PRT,%I)=$P($P($E(%STRING,1,255),$C(13)),$C(10))
+ .I $L(%STRING)>255 S %I=%I+1 S ^S000(PRT,%I)=$E(%STRING,256,512)
+ C %NMF
+Z11 S U=1 K L,R,LR D ^%S2ERG
+Z2 U 0 X %chista S %S=%NMF W !!,"FULL NAME OF HOST FILE (OUTPUT): " D ^%ZMSL G:%S="" Z1
+ I %S="?" D DIR^%OS G Z2
+ I $$^%L1ZOS(10,%S)'<0 S %Q("Z")="FILE IN DIRECTORY! ARE YOU SURE",%Q("U")="N" D ^%S1ASK G:'YES Z2 S %M="D",%P=1,%EXIST=1 S %ER=$$^%L1ZOS(2,%S) I %ER<0 D ^%L1OS1 G Z2
+ O %S:(WRITE:NEWVERSION)
+ ;I $ZC'=0 D OE G Z2
+ U %S F %I=1:1 Q:'$D(^S000(PRT,%I))  W ^(%I),!
+ C %S
+ I %DOS ZSY "unix2dos "_%S
+ K ^S000(PRT) G Z1
+END C 51 Q
+L N  D ^%L1C S %LOOK="" G Z1
+TE W *7,!,"READ ERROR $ZC=",$ZC Q
+OE W *7,"*** OPEN ERROR ! $ZC=",$ZC Q
+C Q

@@ -1,0 +1,33 @@
+W3CPN ; [ 24.10.10 20:58 ] [ 11.08.10 17:40 ] [ 02.05.10 18:25 ]
+ Q
+ N I,A,DAT,OK,FL,PATH
+ N $ZT S $ZT="S zr=$R X ^ZT  ZG "_$ZL_":SVER^%L1X"
+CYC ;
+ S DAT=$ZD($H,"YEARMMDD")
+ ;S DAT=$ZD($H,"DDMMYEAR")
+ S PATH="/tmp/"
+ S FL=PATH_"kp"_DAT
+ I $$^%L1ZOS(10,FL)<0 G WAIT
+ O FL:(REWIND:READONLY)
+ F I=1:1 U FL R A Q:$ZEOF  D
+ .I I>$G(^W3CPN(DAT)) D
+ ..S OK=$$RCVORD(A)
+ ..S ^W3CPN(DAT,I)=OK_"\"_$ZD($H,"DD.MM.YY  24:60")
+ ..S ^W3CPN(DAT)=I
+ C FL
+WAIT H 20
+ G CYC
+ ;
+RCVORD(ST)
+ N (ST)
+ S JB=$$^%W1SsID("W3CPN")
+ F J=1:1:$L(ST,"&") D
+ .S COUP=$P(ST,"&",J) Q:ST'["="
+ .S A=$P(COUP,"=") Q:A=""
+ .S B=$P(COUP,"=",2)
+ .S %ARG(A)=B
+ ;
+ D PUT^%W3DEB("W3ORDRCV","ARG=[%ARG")
+ I $G(%ARG("PSTART"))["V1.START" D ^W3CPHONE
+ ;
+ Q 1

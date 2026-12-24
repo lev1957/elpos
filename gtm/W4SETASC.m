@@ -1,0 +1,141 @@
+W4SETASC(PRM) ; [ 17.11.16 13:13 ] [ 16.11.16 18:37 ] [ 13.11.16 17:14 ] 
+ N (JB,%ARG,%REM,PRM)
+ D PUT^%W3DEB("W4SETASC","PRM=PRM")
+ S QNM=""
+ I PRM[";" S QNM=$P(PRM,";",2),PRM=$P(PRM,";")
+ ;
+ S FROM=PRM I FROM="" Q "NOFROM"
+ S TMPOLD="^[$$^W3MAIN]TMPORD(JB,""OLD"")"
+ S STOLD=$G(@TMPOLD@(FROM)) I STOLD="" Q "NOSTOLD"
+ S CDSUN=$$CD^W3HZMST(STOLD) I CDSUN="" Q "NOCDSUN"
+ S NMSUN=$$NM^W3HZMST(STOLD)
+ I '$G(QNM) S QN=$$QN^W3HZMST(STOLD) S:'QN QN=1
+ I $G(QNM) S QN=QNM
+ S ASCWORD="jeiy"
+ ;
+ S I=0,STCMNT="1~"_CDSUN_"-C0~"_ASCWORD,SDV=1,STSF=0
+ S N=FROM F J=1:1 S N=$O(@TMPOLD@(N)) Q:N=""  S A=$G(^(N)) Q:$P(A,"~")=0  I N D
+ .S A=$G(^(N))
+ .I J=1,$$CDC^W3HZMST(A) D  Q
+ ..I $P(A,"~",3)'[ASCWORD D
+ ...S $P(A,"~",3)=$P(A,"~",3)_" [ "_ASCWORD_" ]"
+ ..S STCMNT=A,SDV=0
+ .
+ .S I=I+1
+ .S STOLD(I)=A
+ .S STSF=STSF+$$MHP^W3HZMST(A)
+ ;
+ N STPAR0 S STPAR0=$$GETP^%W1PRM("STPAR0") I STPAR0="" Q "NOSTPAR0"
+ S CDMAIN=$$CD^W3HZMST(STPAR0) I CDMAIN="" Q "NOCDMAIN"
+ S NMMAIN=$$NM^W3HZMST(STPAR0)
+ ;
+ S NSFROM=$$NS^W4BDAI(CDMAIN,CDSUN) I NSFROM="" Q "NONSFROM"
+ S TMPORD=$$^W4TMPORD
+ ;
+ I '$$^W4BDAIA(CDSUN,QN) Q "ITSNOTSUITLUNCH"
+ ;
+ S MHT=$J($$MHT^W4HZTSF(CDMAIN,CDSUN),2,2)
+ ;
+ D CHNOLD(FROM,$G(QNM))
+ ;
+ S STN="0~"_$P(STOLD,"~",2,7)
+ I $G(QNM) S $P(STN,"~",5)=QNM
+ S $P(STN,"~",4)=MHT
+ S $P(STN,"~",6)=""
+ S $P(STN,"~",12)=$P(STOLD,"~",12) ; @@@
+ S $P(STN,"~",13)=$P(STOLD,"~",13) ;  - "HZ"
+ ;
+ ;
+ S OK=0,N1=0
+ S N="" F  S N=$O(@TMPORD@(N)) Q:N=""  I N D  Q:OK
+ .S A=$G(^(N)),N1=N
+ .I $P(A,"~",2)=("A"_NSFROM) D  S OK=1 Q
+ ..D ADDTOAI(N+1)
+ ..D SDVIG(N+1,1+SDV+$O(STOLD(999),-1))
+ ;
+ I 'OK D  ;--- GROUP FOR NEW ITEM NOT FOUND
+ .D ADD^%L1GSEQ(TMPORD,N1+1,"0~A"_NSFROM_"~"_$$NMSET^W3SET(NSFROM))
+ .D ADDTOAI(N1+2)
+ .D SDVIG(N1+1,2+SDV+$O(STOLD(999),-1))
+ ;
+ Q 1
+ ;
+ ;
+CHNOLD(FROM,QNM) ;
+ N SH0,OK,I,A,CDASC
+ D CHNTMPOLD(FROM,$G(QNM))
+ ;
+ S SH0="",OK=0
+ ;
+ F I=1:1 Q:'$D(@TMPOLD@(I))  D  Q:OK
+ .S A=$G(^(I)) I $P(A,"~")=0 S SH0=SH0+1
+ .I $L($$GETP^%W1PRM("SHID0")),I=+$E($$GETP^%W1PRM("SHID0"),3,5) S OK=1
+ ;
+ I 'OK S SH0=SH0+1
+ ;
+ S @TMPOLD@("TOAI",FROM)=CDSUN_"~"_QN_"~"_CDMAIN_"~"_$$MHP^W3HZMST(STOLD)_"~"_MHT_"~"_STSF_"~"_SH0_"~"_$$GETP^%W1PRM("MLZR")
+ D PUT^%W1PRM("WASTOAI",1)
+ Q
+ ;
+ ;
+ADDTOAI(N) ;
+ N CDASC,BG S BG=1
+ S CDASC=+$$TOAICD^W4PRM
+ D ADD^%L1GSEQ(TMPORD,N,STN)
+ ;
+ I $L($G(STCMNT)) D
+ .S $P(STCMNT,"~",12,13)="@@@!~HZ"
+ .D ADD^%L1GSEQ(TMPORD,N+1,STCMNT)
+ .I SDV=0 D
+ ..N CDSUN,NMSUN S CDSUN="",NMSUN=$$NMST^W3HZMST(JB,FROM+1,TMPOLD)
+ ..D CHNTMPOLD(FROM+1)
+ ;
+ N I,CDSUN,NMSUN,STN,STO
+ F I=BG:1 Q:'$D(STOLD(I))  D
+ .S STO=$G(STOLD(I))
+ .S STN=$P(STO,"~",1,7)
+ .S $P(STN,"~",6)=""
+ .S $P(STN,"~",12)=$P(STO,"~",12) ; @@@
+ .S $P(STN,"~",13)=$P(STO,"~",13) ;  - "HZ"
+ .D ADD^%L1GSEQ(TMPORD,N+I+1,STN)
+ .
+ .S CDSUN=$$CD^W3HZMST(STO)
+ .S NMSUN=$$NM^W3HZMST(STO)
+ .N IND S IND=FROM+I+(SDV=0)
+ .D CHNTMPOLD(IND)
+ Q
+ ;
+ ;
+CHNTMPOLD(IND,QNM) ;
+ I $G(QNM)>0 D  Q
+ .N ST S ST=$G(@TMPOLD@(IND))
+ .S $P(ST,"~",5)=$P(ST,"~",5)-QNM
+ .I $L(CDSUN) S $P(ST,"~",7)=NMMAIN_" "_CDMAIN_" -l "_$S(QNM=1:"cg` hixt",1:"mihixt "_QNM)_" jeiy"
+ .S @TMPOLD@(IND)=ST
+ ;
+ N CDASC S CDASC=+$$TOAICD^W4PRM
+ N TO I $G(CDSUN) S TO=NMMAIN_" "_CDMAIN_" -l """_NMSUN_""" jeiy"
+ I '$G(CDSUN) S TO=NMSUN
+ S $P(@TMPOLD@(IND),"~",2,3)=CDASC_"~"_TO
+ S $P(@TMPOLD@(IND),"~",4)=""
+ S $P(@TMPOLD@(IND),"~",5)=QN
+ S $P(@TMPOLD@(IND),"~",12,13)="@@@!~HZ"
+ Q
+ ;
+SDVIG(FROM,STEP) ;
+ N LAST S LAST=$O(@$$^W4TMPORD@(99999),-1)
+ N K F K=LAST:-1:FROM D
+ .D OUTIND^W4SRVTO($$^W4TMPORD,K,$$^W4TMPORD,K+STEP,1)
+ Q
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

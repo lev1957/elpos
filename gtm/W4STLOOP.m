@@ -1,0 +1,2 @@
+W4STLOOP(STAM) ; [ 04.01.13 13:00 ] [
+ Q $$^W4GL("STLOOP")

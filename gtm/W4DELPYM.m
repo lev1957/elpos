@@ -1,0 +1,97 @@
+W4DELPYM(PRM) ; HAZMANA SGURA --> HAKAMAT AZMANA HADASHA [ 15.10.24 12:13 ] [ 20.03.17 18:10 ] [ 17.03.17 13:20 ] 
+ N (JB,%ARG,PRM)
+ N $ZT S $ZT="S zr=$R X ^ZT  ZG "_$ZL_":SVER^%L1X"
+ S WHO=$$GET^W4TMPANS("DELPAYM","WHOSUBMIT")
+ S WHO=$$DOP^W4NAME(WHO)
+ I WHO="00000",$$PSWDRG^W4PRM S WHO=$$DOP^W4NAME($$GETP^%W1PRM("MNL"))
+ K @$$^W4MAIN("TMPANS")
+ ;
+ S PRM=$$CLEAR^%L1FRM(PRM)
+ S VT=$P(PRM,";")
+ I VT<1!(VT>3) Q "ER:-.1:VTNODEL" ; -- WAS > 4
+ S IND=$P(PRM,";",2)
+ S NOM=$P(PRM,";",3)
+ ;
+ S HZM=$$GETP^%W1PRM("HZM")
+ I HZM="" Q "ER:-.9:ORDERNUMBERNOTDEFINED"
+ I $G(@$$^W4ORD@(HZM,"CB",IND,NOM,"DEL")) S HZMDEL=$P(^("DEL"),"\",4) Q "ER:"_HZMDEL_":PAYMENTALREADYDELETED"
+ ;
+ S NMB=$$NMB^W4HZMST(HZM)
+ I $$^W4HZFR(NMB),$$^W4MSD(NMB) Q "ER:-.11:TABLEOPENEDNODELETE"
+ ;
+ D PUT^%W1PRM("DELPAYMORD",HZM)
+ ;
+ N HZMT S HZMT=-JB ; --- HAKAMAT HAZMANA FICTIVIT IM TASHLUM LE BITUL
+ ;
+ S HD=$G(@$$^W4ORD@(HZM))
+ ;
+ F I=8,9,10,11,12,17,19,24 D
+ .S $P(HD,"\",I)=""
+ S @$$^W4ORD@(HZMT)=HD
+ ;
+ N A S A=$G(@$$^W4ORD@(HZM,"CB",IND,NOM))
+ ;
+ M @$$^W4ORD@(HZMT,"CB",IND,NOM)=@$$^W4ORD@(HZM,"CB",IND,NOM)
+ ;
+ I IND="ASR",$D(@$$^W4ORD@(HZM,"CB","VC",NOM)) D
+ .M @$$^W4ORD@(HZMT,"CB","VC",NOM)=@$$^W4ORD@(HZM,"CB","VC",NOM)
+ ;
+ K @$$^W4ORD@(HZMT,"CB",IND,"DEL")
+ ;
+ S TIP=0,SUM=0
+ ;
+ I VT=1 D
+ .S SUM=+A,TIP=$P(A,"*",6),RZD=2
+ ;
+ I VT=2 D
+ .S SUM=+A,TIP=$P(A,"*",7),RZD=3
+ ;
+ I VT=3 D
+ .S SUM=$P(A,"*",6),TIP=$P(A,"*",27),RZD=4
+ ;
+ I VT=4 D
+ .S SUM=$P(A,"*",4),TIP=$P(A,"*",20),RZD=5
+ ;
+ S SUMN=SUM-TIP
+ S @$$^W4ORD@(HZMT,1)="0\\"_HZM_" dpnfda melyz oewiz\"_$J(SUMN,2,2)_"\1\\"_$J(SUMN,2,2)
+ S $P(@$$^W4ORD@(HZMT,1),"\",10)="@@!"
+ ;
+ S $P(@$$^W4ORD@(HZMT,"CB"),"\",RZD)=SUM
+ S $P(@$$^W4ORD@(HZMT,"CB"),"\",10)=TIP
+ S $P(@$$^W4ORD@(HZMT),"\",11)=SUMN
+ I VT'=4 S $P(@$$^W4ORD@(HZMT),"\",12)=SUM
+ I VT=4 D
+ .S $P(@$$^W4ORD@(HZMT),"\",17)=SUM
+ ;
+ K @$$^W4TMPORD
+ I $$^W4GETHZ(HZMT)'=1 Q "ER:-.2:ERROR"
+ ;
+ D PUT^W4TMPANS("DEL","CAUSEDEL","0::melyz oewiz")
+ D PUT^W4TMPANS("DEL","EXIT2KITCHEN?",0)
+ ;
+ N RES S RES=$$TV1^W4HZBIT(HZMT,1) ; ----- BITUL+SHIHZUR !!!!!!!!!!!!!!!!
+ ;
+ I $E(RES,1,2)="OK",$P(RES,":",2)>0 D
+ .S MORD=$$GET^W4TMPANS("FNDORD","MORD")
+ .I $P(MORD,",",2)>0 D
+ ..S @$$^W4ORD@(HZM,"CB",IND,NOM,"DEL")=$H_"\"_WHO_"\"_$$^W4MYDVN_"\"_$P(MORD,",",2)_"\"_$P(MORD,",",3)
+ ;
+ I $E(RES,1,2)="ER" D KILL^%W1PRM("DELPAYMORD")
+ ;
+ K @$$^W4TMPORD
+ K @$$^W4ORD@(HZMT)
+ D KILL^%W1PRM("HZM")
+ D KILL^%W1PRM("NMB")
+ Q RES
+ ;
+ ;
+WHO(STAM) ;
+ N WHO S WHO=$$GET^W4TMPANS("DELPAYM","WHOSUBMIT")
+ I WHO="00000",$$PSWDRG^W4PRM S WHO=$$DOP^W4NAME($$GETP^%W1PRM("MNL"))
+ I 'WHO Q $$GETP^%W1PRM("MLZR")
+ Q WHO
+ 
+ 
+ 
+ 
+ 

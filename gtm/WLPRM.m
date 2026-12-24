@@ -1,0 +1,41 @@
+WLPRM ; [ 11.11.21 18:27 ] [ 14.08.15 02:51 ] [ 28.05.15 17:59 ] 
+GET ;
+ N LKM,I
+ F I="NKD","NOKFL","PAR","PARMDN","PARUPD","PARYMH","PARNSN","PARMHZT","PARBON","PARNKD" D
+ .S @I=$G(@$$^W4PRM@($$LKM,I))
+ Q
+ ;
+SAVE(PRM) ;
+ D PUT^%W3DEB("WMCSETU","PRM=PRM")
+ D ^%W1GETPR(PRM)
+ ;
+ S RES=1
+ K @$$^W4PRM@($$LKM)
+ S @$$^W4PRM@($$LKM)=LKM
+ F I="NKD","NOKFL","PAR","PARMDN","PARUPD","PARYMH","PARNSN","PARMHZT","PARBON","PARNKD" D
+ .N VL S VL=$G(@I)
+ .S @$$^W4PRM@($$LKM,I)=$G(@I)
+ .I $E(I,1,3)="PAR",VL S @$$^W4GL("PRTBH")@(VL)=""
+ Q RES
+ ;
+ ;
+PAR(STAM) ;
+ Q $G(@$$^W4PRM@($$LKM,"PAR"))
+ ;
+PARBON(STAM) ;
+ Q $G(@$$^W4PRM@($$LKM,"PARBON"))
+ ;
+PARNKD(STAM) ;
+ Q $G(@$$^W4PRM@($$LKM,"PARNKD"))
+ ;
+NKD(STAM) ;
+ Q $G(@$$^W4PRM@($$LKM,"NKD"))
+ ;
+NOKFL(STAM) ;
+ Q $G(@$$^W4PRM@($$LKM,"NOKFL"))
+ ;
+LKM(STAM) Q "LKM"
+ 
+ 
+ 
+ 

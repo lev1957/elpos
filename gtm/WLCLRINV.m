@@ -1,0 +1,35 @@
+WLCLRINV(HZM,GL,BIT) ; [ 23.09.25 04:06 ] [ 21.08.25 11:14 ] [ 11.11.21 17:17 ] 
+ N (JB,%ARG,%REM,HZM,GL,BIT)
+ I $G(HZM) Q:$$CLOSE^W4HZMST(HZM)
+ N PR S PR=0
+ I $$^WLISBON(HZM,GL) S PR=1
+ ;
+ D CLR($$PARBON^WLPRM,GL)
+ D CLR($$PARNKD^WLPRM,GL)
+ ;
+ I $G(BIT) D KILL(GL) Q
+ ;
+ N NKD,NKDPAY
+ K @GL@("LKM","BON")
+ ;
+ Q
+ ;
+ ;
+CLR(PRMPAR,GL)
+ D ^W4CLRHZM(PRMPAR,GL,1)
+ Q
+ ;
+CLRCARD(GL) ; 
+ I $G(GL)="" S GL=$$^W4ORD
+ K @GL@("LKM","CARD")
+ K @GL@("LKM","NAME")
+ Q
+ ;
+KILL(GL) ; 
+ I $G(GL)="" S GL=$$^W4ORD
+ K @GL@("LKM")
+ Q
+ ;
+ 
+ 
+ 

@@ -1,0 +1,235 @@
+W4PCHMK(PRM) ; [ 05.12.24 20:03 ] [ 28.01.24 11:38 ] [ 14.06.23 14:39 ] 
+ N (JB,%ARG,%REM,PRM)
+ N MKRYD S MKRYD=$$GET^%W1PRM("MKRYD")
+ D PUT^%W3DEB("W4PCHMK","PRM=PRM & MKRYD=MKRYD")
+ S NUMBER=$P(PRM,";")
+ S SM=0
+ ;
+ I $P(PRM,";",2)="",NUMBER,NUMBER'?1N.N D
+ .N VD S VD=$TR(NUMBER,"0123456789","")
+ .I VD="T" S VD="TM"
+ .I VD="Z" S VD="TZ"
+ .S $P(PRM,";",2)=VD
+ ;
+ S NUMBER=+NUMBER
+ ;
+ S VD=$$VD
+ S CODDOC=$$CODDOC^W4KOTHSB(VD)
+ D PUT^%W3DEB("W4PCHMK","CODDOC=CODDOC")
+ S DOPNOM=$$DOPNOM(CODDOC)
+ S NMB=+NUMBER_DOPNOM
+ S WHO=$P(PRM,";",3)
+ I WHO="" S WHO=$$GETLKH^W4DOC
+ I $$HMK(CODDOC,NUMBER)=1 Q $$^W4PCHMKY(PRM)  ;--- HMK YAD
+ ;
+ S MAKOR=(+NUMBER=+MKRYD)
+ ;
+ S NOM=$$NOM(NMB)
+ ;
+ I 'NOM Q "DOCNOTEXIST"
+ ;
+ D ^W4MDPPC I '$G(PRINT) Q "PRINTERNOTDEFINED"
+ ;
+ ; ---------------------- PECH KOT ------------
+ D PUT^%W3DEB("W4PCHMK","PRINT=PRINT&NUMBER=NUMBER&NMB=NMB&NOM=NOM")
+ D KAV
+ K @$$^W4MAIN("TMPS111")
+ S OK=$$HD(+NUMBER_";"_CODDOC_";"_MAKOR_";"_WHO) I OK'=1 Q OK
+ K @$$^W4MAIN("S222")
+ ;
+ F I=1:1 Q:'$D(@$$^W4MAIN("TMPS111")@(I))  D
+ .S A=$G(^(I))
+ .S @$$^W4MAIN("S222")@(I)=$E(A,41,255)
+ ;
+ K @$$^W4MAIN("TMPS111")
+ M @$$^W4MAIN("TMPS111")=@$$^W4MAIN("S222")
+ K @$$^W4MAIN("S222")
+ D ST^W4HZTH
+ ;
+ S GL=$$^W4GL("W4DOC")
+ S PRMAM=$$PRMAM^W4DOC(NOM)
+ ;
+ D KAV
+ S TXT=":  mekq :         xe`z       :   cew  :" D W
+ D KAV
+ ;
+ D PCHMK
+ D KAV
+ ;
+ D FOOT(NMB)
+ ;
+ I CODDOC="HMK" D
+ .D PAYM(CODDOC,NUMBER)
+ .I $G(@$$GLCBV^W4LCBCR(+NUMBER_$$DOPNOM(CODDOC)))="" D CUT
+ ;
+ I CODDOC'="HMK" D CUT
+ ;
+ D KILL^%W1PRM("MKRYD")
+ D PTH
+ Q "OK"
+ ;
+ ;
+HD(PRM) ;
+ Q $$^W4HDHMK(PRM)
+ ;
+FOOT(NMB) ;
+ S NOM=$$NOM(NMB)
+ I $L($G(VD)) S %ARG("DOC")=VD
+ ;
+ D TOT^W4DOC(NOM)
+FOOT1 ;
+ N TXT
+ D NIS
+ ;
+ S TXT=NIS_$J(SAH,7,2)_$S(PRMAM:" : k""dq",1:" : n""rn iptl k""dq") D W
+ I 'PRMAM D
+ .S SAHM=SAH*(100+AHMAM)*.01
+ .S TXT=NIS_$J(SAHM,7,2)_" : n""rn llek k""dq" D W
+ I DISCA!DISCPRC S TXT=NIS_$J(DISCA,7,2)_" : "_DISCPRC_"% dgpd" D W
+ I DISCNIS S TXT=NIS_$J(DISCNIS,7,2)_" : g""y dgpd" D W
+ I DMSH S TXT=NIS_$J(DMSH,7,2)_" : gelyn inc" D W
+ I PRMAM,LMAM S TXT=NIS_$J(LMAM,7,2)_" : n""rn iptl" D W
+ I MAM S TXT=NIS_$J(MAM,7,2)_" : n""rn" D W
+ I IGUL S TXT=NIS_$J(IGUL,7,2)_" : lebir" D W
+ S TXT=NIS_"<B>"_$J(SHUM,7,2)_"<N> : melyzl" D W
+ ;
+ N CMNT S CMNT=$$SPA^%L1FRM($$HRA^W4DOC(NOM))
+ I CMNT'?.P D
+ .D KAV
+ .S TXT=$C(10) D W
+ .D DLG^%L1FRM(CMNT,$$WD)
+ .N I F I=1:1 Q:'$D(%CHAST(1,I))  S TXT=%CHAST(1,I) D W
+ .S TXT=$C(10) D W
+ .D KAV
+ Q
+ ;
+KAV ;
+ S TXT=$TR($J("",$$WD)," ","-") D W
+ Q
+ ;
+W S SM=+$G(SM) D S1^W4HZTH
+ Q
+W1 S SM=+$G(SM) D S12^W4HZTH
+ Q
+ ;
+PCHMK ;
+ N I S SAH=0
+ F I=1:1 Q:'$D(@GL@(NOM,I))  D
+ .S ST=$G(^(I))
+ .S CD=$$CODE^W4DOC(NOM,I)
+ .S NM=$$NAME^W4DOC(NOM,I)
+ .S PRC=$$PRC^W4DOC(NOM,I)
+ .S QN=$$QN^W4DOC(NOM,I)
+ .S DISCAH=$$DISC^W4DOC(NOM,I)
+ .S BFTAX=$$BFTAX^W4DOC(NOM,I)
+ .S AFTAX=$$AFTAX^W4DOC(NOM,I)
+ .
+ .S TXT="" N %CHAST
+ .
+ .I +QN=1 D
+ ..S TXT=TXT_$J(PRC,8,2)_" "
+ ..D DLG^%L1FRM(NM,20)
+ ..S TXT=TXT_%CHAST(1,1)
+ .
+ .I +QN'=1  D
+ ..S TXT=TXT_$$HBR^%L1FRM(NM,29)
+ .S TXT=TXT_$J(CD,9)
+ .D W
+ .
+ .I +QN'=1!DISCAH D
+ ..S TXT=$J($S(PRMAM:AFTAX,1:BFTAX),8,2)_" = "
+ ..I DISCAH D
+ ...S TXT=TXT_"-"_+DISCAH_"%  "
+ ..I +QN'=1 S TXT=TXT_" "_$J(PRC,7,2)_" X "_QN
+ ..D W
+ ..N ST S ST="" D W1
+ .;
+ .S SAH=SAH+$S(PRMAM:AFTAX,1:BFTAX)
+ .
+ .I $L($G(%CHAST(1,2))) S TXT=$J("",10)_%CHAST(1,2) D W
+ Q
+ ;
+ ;
+PAYM(CODDOC,NUMBER) ;
+ N I,NMB,MKT,LK0,STRING,NOM,MZ,TXT,ODEF
+ S SM=0
+ S LK0=$G(@$$^W4KLIN@(CODDOC,NUMBER))
+ S STRING=$P(LK0,"W")
+ S NOM=$P(LK0,"W",2)
+ S NMB=+NUMBER_$$DOPNOM(CODDOC)
+ S MZ=$$MZ^W4LCBCR(NMB)
+ I MZ D
+ .N ODEF S ODEF=$$ODEF^W4LCBCR(NMB)
+ .I ODEF>0 S MZ=MZ+ODEF
+ .S TXT="g""y "_$J(MZ,7,2)_" : onefna mley" D W
+ .I ODEF>0 S TXT="g""y "_$J(ODEF,7,2)_" : scer" D W
+ ;
+ N GLCB S GLCB=$$GLCB^W4LCBCR(NMB)
+ ;
+ F I=1:1 Q:'$D(@GLCB@(I))  D  ; --- CHECKS
+ .N A,SUM,DATPR S A=$G(^(I))
+ .S SUM=$$SUM^W4LCBCR(NMB,I)
+ .S DATPR=$$DATPR^W4LCBCR(NMB,I)
+ .S NOMCH=$$CHK^W4LCBCR(NMB,I)
+ .S TXT=NOMCH_" wiya g""y "_$J(SUM,7,2)_" mley" D W
+ ;
+ N GLCBV S GLCBV=$$GLCBV^W4LCBCR(NMB)
+ ;       1   2    3    4     5    6    7  8  9  10 11    12    13     14    15    16     17    18     19    20    21   22   23   24    25    27       30
+ S MKT="VTS*NCA*NISKA*SUG21*SUG1*CAVT*CAV*P1*PN*PC*FLP*AUTHNO*MIAUTH*TKFCA*SIBA*OFENCA*SUGMTB*KHVCA*HUZCA*SHEMCA*MOAD*SUGI*ASHTZ*CVV2*CVV4**TIPCA***VERSION"
+ ;
+ I $G(@GLCBV)'="" D
+ .S A=$G(@GLCBV)
+ .D PRS^%L1FRM(A,MKT,"*")
+ .S NCAB=+NUMBER
+ .
+ .N HZM,SM S SM=0 D CA^W4HZTH(1) ; -- PROV NESK CA
+ Q
+ ;
+ ;
+VD(STAM)
+ I $L($P(PRM,";",2)) Q $P(PRM,";",2)
+ Q "HMK"
+ ;
+MAKOR(NMB)
+ I $$GET^%W1PRM("MKRYD")=NMB Q 1
+ Q 0
+ ;
+HMK(VD,NMB) ;
+ I VD'="HMK" Q 0
+ N LK0 S LK0=$$^W4STRING(VD,+NMB)
+ I '$$^W4ISCDLK(LK0) Q 0
+ I LK0["W" Q 2
+ Q 1
+ ;
+NIS S NIS="g""y "
+ Q
+DOPNOM(CODDOC) ;
+ Q $S(CODDOC="TM":"T",CODDOC="TZ":"Z",CODDOC="HMK":"HMK",CODDOC="HZ":"HZ",1:"")
+ ;
+CUT ;
+ I $G(%MDP("CUT"))="" Q
+ D ^W4CUT(PRINT,%MDP("CUT"))
+ Q
+PTH ;
+ Q:$$MZSM^W4PRM
+ S @$$^W4PC@(PRINT,$ZP(@$$^W4PC@(PRINT,""))+1)=$G(%MDP("P"))
+ D ^W4PTHDLY
+ Q
+NOM(NMB) ;
+ N VD S VD=$TR(NMB,"1234567890","")
+ Q $S(VD="HZ":+NMB,1:$$NOM^W4DOC(NMB))
+ ;
+WD() ; 
+ Q 39 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

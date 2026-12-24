@@ -1,0 +1,251 @@
+%L4MENU ; [ 08.10.06 09:43 ] [ 17.09.06 13:18 ] [ 19.06.05 07:48 ]
+ N (%UPRCOD,%XMSG,%XMSGV,%XMSGN,%CV,%POSIC,%HBRY,MAC,@MAC,%I) D ^%L1C
+ ;---------- INIT -------------
+ S CL0=%CL0,CCL0=%CCL,CVKP="BCB,YF",BCGR="MB"
+ I %TYPCRT'="PC",%CVET S BCGR="BCB"
+ S VRT=" "_$S(%TYPCRT="PC":$C(179),$E(%TYPCRT,1,3)="VT5":$C(27)_"(0"_$C(120,27)_"(B",1:"|")_" "
+ S %L1RBCL=%CV(BCGR)
+ ;
+ ;;S SM0=72,SM01=SM0+2
+ S LCOD=2,LG(1)=5-'%ENGLISH
+ ;
+ S WD(1)=32+LCOD,WD(2)=32+LCOD
+ I %ENGLISH D
+ .S X1(1)=LG(1),X2(1)=X1(1)+WD(1)+1
+ .S X1(2)=X2(1)+3,X2(2)=X1(2)+WD(2)+1
+ I '%ENGLISH D
+ .S X1(2)=LG(1),X2(2)=X1(2)+WD(2)+1
+ .S X1(1)=X2(2)+3,X2(1)=X1(1)+WD(1)+1
+ ;
+ S ind=$O(^l4m0($P,9999),-1)+1
+ M ^l4m0($p,ind)=^l4menu($p)
+ S GL="^l4menu($P,TF)" K ^l4menu($P)
+ S SH0=0,SAYOLD=""
+ S SH1(1)=1
+ S CWND=1
+ ;
+ D SIDKVZ S RL=%L4MAX\2+(%L4MAX#2)
+ S Y1=$S(RL<17:5,1:3),Y2=Y1+RL+1
+ ;--------------- SIDUR KVUZOT
+ ;
+M S SH=1,TF=1,(CWND,CWNDOLD)=1,CURTF=TF,FL10=1,(PG,PGOLD)=1
+ ;
+H D VIEW
+ ;
+R S %OTO=$G(%TO,"DW") K CAM,%TO,COD,REST,%SC,P1AI,HRP S CURTF=TF
+ I $P($H,",",2)\60-%L2MT D TIME
+ F I=SH:-1:1 Q:$D(@GL@(SH1(TF)+((CWND-1)*RL)+I-1))
+ S SH=I I $G(CDNIN) S CDN=$E(CDNIN,1,$L(CDNIN)-1),%TO=$E(CDNIN,$L(CDNIN)) K CDNIN G R1
+ D BAR(CWND,SH) I %TO'?1N.N,%TO'="*",$A(%TO)<96!($A(%TO)>122) S CDN=""
+ ;;D CL1
+ ;
+R1 ;;I %TO="END",TF=1,CWND=1 S SH=0 G END
+ I %TO="END"!(%TO="=") S SH=0,TF=1,CWND=1 G END
+ ;;I %TO="END",TF=1,CWND=2 S %TO="TAB"
+ ;;I %TO="END" D  G R
+ ;;I %TO="=" G END
+ I %TO="LEFT"!(%TO="RIGHT") S %TO="TAB"
+ ;;I %TO="RIGHT"&'%ENGLISH!(%TO="LEFT"&%ENGLISH) D  G R
+ .I CWND=2 D CLN(CWND,0),CLBAR(CWND,SH) S CWND=1 D CLN(CWND,1) Q
+ I %TO="TAB"!(%TO="TABN") K P1HZTF7 D CLN(CWND,0),CLBAR(CWND,SH) S CWND=3-CWND D CLN(CWND,1) G R
+ ;
+ ;----------------------- HIPUS LEFI SHEM
+ ;;I %TO="F6" D CLBAR(CWND,SH) D  G:STRING="" R S %TO="" D VIEW S %TO=""
+ .N (%UPRCOD,%XMSG,%XMSGV,%XMSGN,%CV,%POSIC,%HBRY,STRING,SH,SHOLD,PG,PGOLD,CWNDOLD,X1,X2,Y1,Y2,WD1,WD2,SH1,SH2,RL,TF,GL,KVZ,BCGR,KOT,CL0,CCL0,CVKP,CWND,PG,LCOD) D ^%L1C
+ .S SHF6=SH,SHOLDF6=$G(SHOLD),CWNDOLDF6=CWNDOLD,PGOLDF6=PGOLD,%SCRN="%L4MENU"
+ .S FILE=MAC,%HBRY="" D POISK^%L3MBGS
+ .I FLAG'="" S STRING="",SH=SHF6,SHOLD=SHOLDF6,CWNDOLD=CWNDOLDF6,PGOLD=PGOLDF6
+ .Q:STRING=""
+ .D FIND(STRING)
+ ;-------------------------- NUMBER
+ ;
+ I %TO>0&(%TO<10)!(%TO=0) S OKCDN=0 S:$G(CDN)>3 CDN="" S CDN=$G(CDN)_%TO S:$L(CDN)>2 CDN=$E(CDN,$L(CDN-1),$L(CDN)) D  G R
+ .N %I,A F %I=1:1:(2*RL) Q:'$D(@GL@(SH1(TF)+%I-1))  D  Q:OKCDN
+ ..I %I-1=CDN D CLBAR(CWND,SH),CLN(CWND,0) S SH=%I,OKCDN=1 S:SH'>RL CWND=1 S:SH>RL CWND=2,SH=SH-RL D CLN(CWND,1) Q
+ ;
+ I %TO>0&(%TO<10)!(%TO=0) D  G R
+ .N SHT S SHT=%TO
+ .I $D(@GL@(SH1(TF)+((CWND-1)*RL)+SHT-1)) D CLBAR(CWND,SH) S SH=SHT Q
+ ;
+ ;------------------------------ HEBREW
+ I $A(%TO)>95&($A(%TO)<123) S OKCDN=0 S CDN=%TO_$G(CDN) D  G R
+ .N %I,A F %I=1:1:(2*RL) Q:'$D(@GL@(SH1(TF)+%I-1))  S A=$G(^(SH1(TF)+%I-1)) D  Q:OKCDN
+ ..N IN S IN=$E(A,$L(A)-$L(CDN)+1,255)
+ ..I IN=CDN D CLBAR(CWND,SH),CLN(CWND,0) S SH=%I,OKCDN=1 S:SH'>RL CWND=1 S:SH>RL CWND=2,SH=SH-RL D CLN(CWND,1) Q
+ ;-------- ENTER
+ I %TO="" G END
+ ;
+ I %TO="UP",SH'>1 D  G R
+ .D CLBAR(CWND,SH)
+ .I $D(@GL@(SH1(TF)+((CWND-1)*RL)+RL-1)) S SH=RL Q
+ .N I F I=SH+RL-1:-1:SH Q:$D(@GL@(SH1(TF)+((CWND-1)*RL)+I-1))
+ .S SH=I
+ I %TO="UP" D CLBAR(CWND,SH) S SH=SH-1 G R
+ ;
+ I %TO="DW",'$D(@GL@(SH1(TF)+((CWND-1)*RL)+SH))!(SH'<RL) D CLBAR(CWND,SH) S SH=1 G R
+ I %TO="DW" D CLBAR(CWND,SH) S SH=SH+1 G R
+ ;
+ I %TO="PGUP" S SH1(TF)=SH1(TF)-(2*RL) S:SH1(TF)<1 SH1(TF)=1 S PG=PG-2 S:PG<1 PG=1 D HZG(TF) S SH=1 G R
+ I %TO="PGDW" D  G R
+ .I '$D(@GL@(SH1(TF)+(2*RL))) W *7 Q
+ .S SH1(TF)=SH1(TF)+(2*RL) S SH=1,PG=PG+2 D HZG(TF)
+ G R
+END ;
+ S %I=SH1(TF)+((CWND-1)*RL)+SH-1
+ K ^l4menu($P)
+ I $g(ind),$D(^l4m0($p,ind))>9 m ^l4menu($p)=^l4m0($p,ind)
+ Q
+ ;
+BAR(WND,SCH) X:$D(BAR1) %LIGHT D POS1(WND,SCH)
+ S %S=$$DATA(TF,WND,SH) I $E($TR(%S," ",""))="~" X %XCL S %TO=$S('%OTO:%OTO,1:0) Q
+ D POS1(WND,SCH)
+ N CIST,%LS,%INV S CIST="",%LS=WD(WND)-LCOD-2 S:'$D(BAR1) %INV="" D CL0
+ S %ZMSL("TIME")=60
+ I '%ENGLISH S %ZMSF="",%L1NMB("NO")="" D ^%L1ZMS X %XCL
+ I %ENGLISH S %ZMSF="" D ^%L1ZMSL X %XCL
+ Q
+BAR1(WND,SCH) N BAR1 S %L1GET="",BAR1="" D BAR(WND,SCH) K %L1GET Q
+ ;
+DATA(TF,WND,SCH) N A S A=$G(@GL@(SH1(TF)+((WND-1)*RL)+SCH-1))
+ Q A
+ ;
+HZG(TF) ;
+ N %CL0,%CCL,BC S BC=BCGR D CL0 ;S BCGR=$S(TF=1:"GB",1:"YB") D CL0 X %XCL
+ W %HBR S %L1RBCL=%CL0
+ ;;I TF=1 S %XX=1,%YY=Y1-3 X %POSIC W %CV("BB"),%chists
+ D TV^%L1RBUA(Y1,X1(1),Y2,X2(1))
+ D KOTHZG(TF,1,PG)
+ I $D(@GL@(SH1(TF)+(2*RL))) X %LIGHT S %SAY=" <PGDN>  ++"_(Y1+RL)_","_(X1(TF)+10)_",HH" X %XMSG
+ F %I=1:1:RL Q:'$D(@GL@(SH1(TF)+%I-1))  D PC(TF,1,%I)
+ D TV^%L1RBUA(Y1,X1(2),Y2,X2(2))
+ D KOTHZG(TF,2,PG+1)
+ F %I=1:1:RL Q:'$D(@GL@(SH1(TF)+RL+%I-1))  D PC(TF,2,%I)
+ S RL(TF)=%I-'$D(@GL@(SH1(TF)+%I-1))
+ S BCGR=BC
+ Q
+KOTHZG(TF,WND,PG) ;
+ Q
+ X %LIGHT S %SAY=PG_" sc "_$G(KOT(TF))_" ++"_(Y1-1)_","_(X2(WND)-6)_",HH"
+ I $D(@GL@(SH1(TF)-1)) S %SAY=" <PGUP> "_%SAY
+ D CL0 X %XMSG
+ I $D(@GL@(SH1(TF)+(2*RL))) X %LIGHT S %SAY=" <PGDN>  ++"_(Y1+RL)_","_(X1(TF)+10)_",HH" X %XMSG
+ Q
+CL0 S %CL0=%CV(BCGR)
+ S %CCL=$C(27,91,48,109)_%CV(BCGR)
+ S %L1RBCL=%CL0
+ Q
+CL1 S %CL0=CL0,%L1RBCL=%CL0
+ S %CCL=CCL0 X %XCL
+ Q
+PC(TF,WND,%I) ;
+ N A S A=$G(@GL@(SH1(TF)+((WND-1)*RL)+%I-1))
+ D POS(WND,%I) D CL0
+ I $E($TR(A," ",""))="~" W %LIGHT1,%CV($S(%TYPCRT="PC":"YF",1:"CF")),$TR($TR($$KAV($E($$SPL^%L1FRM(A),2,255),WD(CWND)),%TES1,%TES2),%TEN,%THB),%CCL Q
+ N %I0 S %I0=%I-1
+ ;;I '%ENGLISH W %LIGHT1,%CV("YF"),$J(WND-1*RL+%I0,2),%CCL D CL0 W %HBR," ",$TR($TR($$HBR^%L1FRM(A,WD(CWND)-LCOD-2)_" ",%TES1,%TES2),%TEN,%THB) Q
+ ;;I %ENGLISH W %ENG,$E(A,1,WD(CWND)-LCOD-1)_$J("",WD(CWND)-LCOD-2-$L(A))," " W %LIGHT1,%CV("YF"),$J(WND-1*RL+%I0,2),%CCL D CL0
+ W %LIGHT1,%CV("YF"),$J(WND-1*RL+%I0,2),%CCL D CL0 W " ",$TR($TR($$HBR^%L1FRM(A,WD(CWND)-LCOD-2)_" ",%TES1,%TES2),%TEN,%THB) Q
+ Q
+CLN(WND,FL) ;
+ Q
+ N %I D CL0 X %XCL
+ F %I=1:1:RL D POS(WND,%I) D
+ .I FL,$D(@GL@(SH1(TF)+((WND-1)*RL)+%I-1)) W %LIGHT1_$J(%I,2)_%CCL Q
+ .;;W "  "
+ Q
+POS(TF,SH) ;
+ S %XX=X1(TF),%YY=Y1-1+SH X %POSIC
+ Q
+POS1(WND,SCH) ;
+ I '%ENGLISH S %XX=X1(WND)+WD(WND)-2,%YY=Y1-1+SCH X %POSIC S $X=%XX,$Y=%YY Q
+ I %ENGLISH S %XX=X1(WND),%YY=Y1-1+SCH X %POSIC S $X=%XX,$Y=%YY Q
+ Q
+CLBAR(WND,SCH) ;;N %TO,%I S %L1GET="" K %INV S %LS=WD(WND)
+ D PC(TF,WND,SCH) ;
+ Q
+ D POS1(WND,SCH)
+ ;;S %SAY=$J("",7)_"++"_%YY_",45,HH++BB,WF" X %XMSG
+ ;;D POS1(WND,SCH)
+ D CL0 X %XCL D POS1(WND,SCH) S %L1NMB("NO")="" D ^%L1ZMS K %L1GET
+ Q
+COD(TF,SH1) ;
+ N A,I S A=$G(@GL@(SH1))
+ N COD S COD=$$SPA^%L1FRM($E(A,$L(A)-LCOD+1,255))
+ S:COD="" COD=" "
+ Q COD
+ ;
+SAYN ;
+ Q
+SAYV ;
+ D CL1 X %XCL N %AT S %AT=$$^%L1HEAD("")
+ I $L(%AT) S %SAY=%AT_"++0,"_(80-(80-$L(%AT)\2))_",H,I" X %XMSG X %XCL
+ I $D(@MAC@(0))#2 D
+ .X %LIGHT N YK S YK=2 I $G(RL)>16 S YK=1
+ .I '%ENGLISH S %SAY=@MAC@(0)_"++"_YK_","_(80-(80-$L(@MAC@(0))\2))_",HH++BB,YF" X %XMSG Q
+ .I %ENGLISH S %SAY=@MAC@(0)_"++"_YK_","_(80-$L(@MAC@(0))\2)_",EE" X %XMSG Q
+ D HZGDEV^%L2MENU
+ D CL0 X %XCL
+ I $D(^MSGSEND(+$$^%L1MRK("")))>9 W $C(27,91,72)_">>>"
+ I $D(^PARSEND(+$$^%L1MRK("")))>9 S %SAY="<P>++0,4,EE,I" X %XMSG
+ I $D(@$$^W4DEVI@($P)),$$NO^%L1CRDTC S %SAY="<X>++0,6,EE,I" X %XMSG
+ D TIME
+ Q
+FIND(PAR) ;
+ ; OUT: SHOLD,SH,TF
+ N I,I1,N,N1 S OK=0
+ F I=1:1 Q:'$D(^l4menu($P,1,I))  D  Q:OK
+ .S N=$$COD(1,I) Q:N=""
+ .D FIND1 S OK=1 Q
+ I 'OK W *7
+ Q
+FIND1 ;
+ ;;D VTF2(I) S SHOLD=$$GETSH(1,I),CWNDOLD=CWND,PGOLD=PG
+ ;;S PG=1 F I1=1:1 Q:'$D(^l4menu($P,TF,I1))  I $$COD(TF,I1)=COD S SH=$$GETSH(TF,I1),PG=(I1-1\(2*RL))*2+1 Q
+ Q
+GETSH(TF,I) ;
+ S A=I-SH1(TF)+1
+GETSHA I A<0 S A=A+(2*RL),SH1(TF)=SH1(TF)-(2*RL),PG=PG-2 S:PG<1 PG=1 G GETSHA
+ I SH1(TF)<0 S SH1(TF)=1
+ I A>(2*RL) S A=A-(2*RL),SH1(TF)=SH1(TF)+(2*RL),PG=PG+2 G GETSHA
+ S CWND=1
+ I A>RL S A=A-RL,CWND=2
+ Q A
+ ;
+SAVE ;
+ I %TYPCRT="PC" D GET^%VIDEO("p1hztf",0,0,79,24,2) Q
+ I $E(%TYPCRT,1,3)="VT5" W $C(27,91),";;;;;;;3$v"
+ Q
+REST ;
+ I %TYPCRT="PC" D PUT^%VIDEO("p1hztf",0,0,79,24,2) Q
+ I $E(%TYPCRT,1,3)="VT5" W $C(27,91),";;;;3;;;$v" Q
+ D VIEW
+ Q
+VIEW D CL1 X %chista
+ I %TYPCRT="PC" D ^%L1CH
+ D HZG(TF)
+ D SAYN ;--- SHURA TAHTONA
+ D SAYV ;--- SHURA ELYONA
+ D CL1 X %XCL
+ Q
+SIDKVZ ;
+ N N,I
+ S N=0,I=0 F  S N=$O(@MAC@(N)) Q:N=""  S I=I+1 D
+ .N A S A=$G(@MAC@(N))
+ .I '%ENGLISH S ^l4menu($P,1,I)=$$HBR^%L1FRM(A,WD(CWND)-LCOD-1)
+ .I %ENGLISH S ^l4menu($P,1,I)=$E(A,1,WD(CWND)-LCOD-2)
+ S %L4MAX=I
+ Q
+TIME ;
+ N %M,%L,%I,%NP S %TIM=$ZD($H,"24:60")
+ W *27,7 S %SAY="  "_$$^%L1DC($H,1)_"   "_%TIM_"  ++0,59,E" X %XMSG W *27,8
+ S %L2MT=$P($H,",",2)\60
+ Q
+KAV(%KOT,%DL) N KAV S KAV="" I %TYPCRT["VT" S KAV=$C(27)_"(0"
+ D CL0
+ S KAV=KAV_$TR($J("",%DL-$L(%KOT)\2+1)," ",$S(%TYPCRT["VT":$C(113),1:$C(196))) ;"-"
+ I %TYPCRT["VT" S KAV=KAV_$C(27)_"(B"
+ S KAV=KAV_%LIGHT1_%CV("YF")_%KOT_%CCL
+ I %TYPCRT["VT" S KAV=KAV_$C(27)_"(0"
+ S KAV=KAV_$TR($J("",%DL-$L(%KOT)\2-1)," ",$S(%TYPCRT["VT":$C(113),1:$C(196))) ;"-"
+ I %TYPCRT["VT" S KAV=KAV_$C(27)_"(B"
+ Q KAV

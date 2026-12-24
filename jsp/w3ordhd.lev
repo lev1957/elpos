@@ -1,0 +1,86 @@
+<html>
+<%@ taglib uri="http://cav.co.il/taglibs/mumps" prefix="m" %>
+<m:session namespace="USER">
+<head>
+<title>Delivery Order</title>
+<link rel="stylesheet" type="text/css" href="jsp.css" />
+<script type="text/javascript">
+<m:exec expr="D ^W3VLDHD" />
+</script>
+</head>
+<body>
+<%@ include file="w1jbarg.jsp" %>
+<m:if expr="'$D(JB)" >
+  <m:setSessionId expr='$$^%W1SsID("W3ORD")' />
+</m:if>
+<m:exec expr='I $G(NMB)="" K ^TMPORD(JB)' />
+<form onsubmit="return ValidateHD()" action="w3hztfr.jsp" target="tfr" >
+<table width=100% dir="<m:out expr="$$^%W1DIR" />" >
+<tr><td>&nbsp;<m:out expr='$$^%W1DICT("TEL")' />&nbsp;&nbsp;<input type="text" style="width:100" dir="LTR" name="NMB" id="NMB"></td>
+    <td>&nbsp;<m:out expr='$$^%W1DICT("MOBIL")' />&nbsp;&nbsp;&nbsp;&nbsp;<input type="text" style="width:100" dir="LTR" name="PELE" id="PELE"></td>
+    <td>&nbsp;<m:out expr='$$^%W1DICT("NAME")' />&nbsp;<input type="text" style="width:160" name="NAME" id="NAME"></td>
+    <td>SsID=<m:out expr="JB" /></td>
+</tr>
+<tr>
+    <td>&nbsp;<m:out expr='$$^%W1DICT("ADDR")' />&nbsp;<input type="text" style="width:200" name="ADDR" id="ADDR"></td>
+    <td>&nbsp;<m:out expr='$$^%W1DICT("COMMENT")' />&nbsp;<input type="text" style="width:260" name="COMMENT" id="COMMENT" ></td>
+    <td dir="LTR" align="center" ><m:exec expr='D ^%W1DAT("DAT",+$H,$$^%W1DICT("TODATE"))' /></td>
+    <td dir="LTR" align="center" ><m:exec expr='D TIME^%W1DAT("SHAA",$$^W3TIME($H),$$^%W1DICT("TOTIME"))' /></td>
+    <td><m:exec expr="D SUBMIT^W3VLDHD" /></td>
+</tr>
+</form>
+</m:session>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

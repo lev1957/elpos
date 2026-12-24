@@ -1,0 +1,7 @@
+W4SMBMTB(STAM) ; [ 21.09.13 16:55 ] [
+ N MTB,MTB1 S MTB=$G(%ARG("MTB"))
+ I 'MTB S MTB=1
+ S MTB1=$G(^[$$^W3MAIN]W4MTB(MTB))
+ S MTB1=$P(MTB1," ")
+ I MTB1="" S MTB1="&nbsp;"
+ Q MTB1

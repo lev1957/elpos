@@ -1,0 +1,185 @@
+W4HSVLK(REG) ;  ---- HAAVARA KOVEZ LAKOHOT [ 06.02.25 15:35 ] [ 03.02.25 16:19 ] [ 30.01.25 11:17 ] 
+ N (JB,%ARG,REG)
+ARX ;
+ K @$$^W4MAIN("S222")
+ S FL=$$PATH_"HESHIN.PRM"
+ ZSY "rm "_FL
+ZI ;
+ ;;G ZI1
+ ; --------- PARAMETERS FILE --------
+ F I=1:1 S ST=$T(TOHEN+I) Q:ST["Q  ;"  S ST=$P(ST,";",2,20) D
+ .S COORD=$P(ST,";") I $$SPA^%L1FRM(COORD)="0 0" Q 
+ .S @$$^W4MAIN("S222")@(I)=ST
+ ;
+ D WFL(FL,1)
+ ;
+ S FLZIP=$TR(FL,".","") I $$EXIST^%L1ZOS(FLZIP) ZSY "rm "_FLZIP
+ I '$ZSY ZSY "zip -j "_FLZIP_" "_FL
+ ;
+ZI1 ; 
+ ;--------------- DATA FILE ----------
+ S FL=$$PATH_"HESHIN.DAT"
+ ZSY "rm "_FL
+ K @$$^W4MAIN("S222")
+ ;
+ D GL(REG)
+ ;
+ D CREATES2(GL)
+ ;
+ S IND=$$IND
+ ;
+ K @$$^W4GL("W4HSVL")@(IND)
+ M @$$^W4GL("W4HSVL")@(IND)=@$$^W4MAIN("S222")
+ S @$$^W4GL("W4HSVL")@(IND)=REG
+ ;
+ D WFL(FL,1)
+ S FLZIP=$TR(FL,".","") I $$EXIST^%L1ZOS(FLZIP) ZSY "rm "_FLZIP
+ I '$ZSY ZSY "zip -j "_FLZIP_" "_FL
+ ;
+END K @$$^W4MAIN("S222")
+ Q
+ ;
+ ;
+WFL(FILE,PRM) ;
+ C FILE:(DELETE) D ^%L1TS
+ O FILE:(NEWVERSION:WRITE:REWIND)
+ N I F I=1:1 Q:'$D(@$$^W4MAIN("S222")@(I))  D
+ .U FILE W $TR($TR(^(I),"""","'"),TS0,TSS),!
+ S OK=1 C FILE
+EFL Q
+ ;
+ ;
+TOHEN0 ;
+ ; 240    ;           dniyx jxe`   
+ ; 1   15 ;           oeayg gztn   ACCOUNTKEY
+ ; 17  66 ;             oeayg my   FULLNAME
+ ; 84 113 ;                oetlh   PHONE
+ ; 115 164 ;               zaezk   ADDRESS
+ ; 168 187 ;                 qox   CITY
+ ; 189 198 ;                cewin  ZIP
+ ; 1049 1098 ;              l"`ecEMAIL
+ ; 894 908 ;       dyxen wqer 'qn  ASSIGNKEY
+ Q  ;
+ ;
+PATH(STAM) ;
+ Q $$DIRL^%W1PCEX
+ ;
+ N PATH
+ S PATH=$G(@$$^W4PL@("HSV","PATH"))
+ I $L(PATH),$E(PATH,$L(PATH))'="/" S PATH=PATH_"/"
+ Q PATH
+ ;
+ ;
+IND(STAM) ;
+ Q +$H_$TR($J($P($H,",",2),5)," ",0)
+ ;
+GL(REG)
+ D GL^W3L ; -->GL
+ I $G(REG)=2 D
+ .S GL=$G(@$$^W4GL("VRML"))
+ Q
+ ;
+CREATES2(GL) ;
+ N I,II,N,HESB,ST
+ K @$$^W4MAIN("S222") S I=0
+ S N=999 F II=1:1 S N=$O(@GL@(N)) Q:N=""  D
+ .Q:'$$MAZAV^W4L(N)
+ .;;Q:'$$ISCR^W4L(N)  ; -- 06/02/25
+ .S HESB=$$DEFNHSB^W4HSVCB(N)
+ .S ST=$$FRMST(N,HESB)
+ .S I=I+1,@$$^W4MAIN("S222")@(I)=ST
+ Q
+ ;
+FRMST(N,HESB) ;
+ N ST
+ S ST=$$ENG^%L1FRM(HESB,15)_$$HBR^%L1FRM($$LKH^W4L(N),50)
+ S ST=ST_$J("",14)
+ S ST=ST_$$ENG^%L1FRM($TR($$TELB^W4L(N),"-",""),30) ;  TEL
+ S ST=ST_$$HBR^%L1FRM($$KTV^W4L(N),50)  ;  KTV
+ S ST=ST_$J("",15) ; -AZOR
+ S ST=ST_$$HBR^%L1FRM($$CITY^W4L(N),20)  ;  CITY
+ N MIKUD S MIKUD=$TR($J($$MIKUD^W4L(N),5)," ",0)
+ I MIKUD'?5N S MIKUD="00000"
+ S ST=ST_MIKUD
+ S ST=ST_$J("",85)
+ S ST=ST_$J(0,9,2)
+ S ST=ST_$J(0,9,2)
+ S ST=ST_$J(0,9,2)
+ S ST=ST_$J(0,9,2)
+ S ST=ST_$J(0,9,2)
+ S ST=ST_$J("",5)
+ S ST=ST_$J(0,9,2)
+ S ST=ST_$J("",5) ; MATBEA OBLIGO
+ S ST=ST_$J(0,5,2); HANAHA KLALIT
+ S ST=ST_$J("",50) ;HODAA LE LAKOH
+ S ST=ST_$J("",15) ;HESBON MERAKEZ
+ S ST=ST_$J(0,9) ; SOHEN
+ S ST=ST_$J(0,5,2) ; AH NIK MAS BE MAKOR
+ S ST=ST_$J("",8) ; BE TOKEF AD
+ N TZ S TZ=$TR($J($$TZ^W4L(N),9)," ",0)
+ S TZ=$$ENG^%L1FRM(TZ,9)
+ I TZ'?1N.N S TZ="000000000"
+ S ST=ST_TZ
+ S ST=ST_$J(0,2)_$J(0,5)_$J(0,20) ; BANK,SNIF,HESHBON
+ S ST=ST_$J(0,9,2) ; -- MHIROT SHANA KODEMET
+ S ST=ST_$J("",5) ; -- MATB MEHIROT
+ S ST=ST_$J(0,9,2) ; -- KNIYOT SHANA KODEMET
+ S ST=ST_$J("",5) ; -- MATB KNIYOT
+ S ST=ST_$$ENG^%L1FRM($$EMAIL^W4L(N),50)   ; EMAIL
+ Q ST
+ ;
+TOHEN ; 
+ ;554
+ ;1 15;ACCOUNTKEY
+ ;16 65;FULLNAME
+ ;66 74;SORTGROUP
+ ;75 79;FILTER
+ ;80 109;PHONE
+ ;110 159;ADDRESS
+ ;160 174;NEIGHBORHOOD
+ ;175 194;CITY
+ ;195 199;ZIP ; ???
+ ;200 214;WORF
+ ;215 218;ACCPASS
+ ;219 268;DETAILS
+ ;269 276;DATF1
+ ;277 284;DATF2
+ ;285 293;SUF1
+ ;294 302;SUF2
+ ;303 311;SUF3
+ ;312 320;SUF4
+ ;321 329;MAXCREDIT
+ ;330 334;MAXCREDITCURRENCY
+ ;335 343;MAXOBLIGO
+ ;344 348;MAXOBLIGOCURRENCY
+ ;349 353;TFTALDISCOUNT
+ ;354 403;CUSTOMERNOTE
+ ;404 418;ASSIGNKEY
+ ;419 427;AGENT
+ ;428 432;DEDUCTIONPRC
+ ;433 440;DEDUCTIONVALID
+ ;441 449;TAXFILENUM
+ ;450 451;BANKCODE
+ ;452 456;BRANCHCODE
+ ;457 476;BANKACCOUNT
+ ;477 485;SALES
+ ;486 490;SALESCURRENCY
+ ;491 499;PURCHASE
+ ;500 504;PURCHASECURRENCY
+ ;505 554;EMAIL
+ Q  ;
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

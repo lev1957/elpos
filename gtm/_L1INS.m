@@ -1,0 +1,128 @@
+%L1INS ;CREATING CONFIGURATION ON NEW DISK (%LLL,^SYS,KUP,...); [ 05/23/99  5:11 PM ] [ 07/29/96  7:00 AM ] ; [ 05/23/99  5:11 PM ]
+ K
+ V 2:$J:1:2,108:$J:60000:4
+ZP R !!,"PATH <A:\> ",%PTH Q:%PTH="^"
+ I %PTH="" S %PTH="A:\"
+ I $P(%PTH,"\",2)="",%PTH'["\" S %PTH=%PTH_"\"
+ I $P(%PTH,"\",2)'="",%PTH["\" S %PTH=$E(%PTH,1,$L(%PTH)-1)
+ S %ER=$$^%L1ZOS(10,%PTH)
+ I %ER<0 D ^%L1OS1 H 2 G ZP
+ I $E(%PTH,$L(%PTH))'="\" S %PTH=%PTH_"\"
+ U $P:(CENABLE:CTRAP=$C(3)) K ^%L3RR
+ S ^%L3RR("FN")=%PTH_"%LLL"
+ D ^%L3RR
+ S ^%L3RR("FN")=%PTH_"%SSS"
+ D ^%L3RR
+ S ^%L3RR("FN")=%PTH_"%ZMSL"
+ D ^%L3RR
+ S ^%L3RR("FN")=%PTH_"STUSER3"
+ D ^%L3RR
+ S %GLB="SYS",%STAT="4,4,4,4" D ^%L1GCH
+ S ^SYS("LOGON","P")="MER,"_$P($$^%L1ZU(0),",",2)_":PLMENU:96:"
+ S ^SYS("LOGON","K")="MER,"_$P($$^%L1ZU(0),",",2)_":KUPM:96:"
+ S ^SYS("LOGON","l")="MER,"_$P($$^%L1ZU(0),",",2)_":KUPM:96:"
+ S ^SYS("LOGON","k")="MER,"_$P($$^%L1ZU(0),",",2)_":KUPM:96:"
+ S ^SYS("LOGON","t")="MER,"_$P($$^%L1ZU(0),",",2)_":PLMENU:96:"
+ S ^SYS("LOGON","p")="MER,"_$P($$^%L1ZU(0),",",2)_":PLMENU:96:"
+ S ^SYS("LOGON","MG")="MGR,"_$P($$^%L1ZU(0),",",2)_":%L1X:96:"
+ S ^SYS("LOGON","mg")="MGR,"_$P($$^%L1ZU(0),",",2)_":%L1X:96:"
+ S ^SYS("LOGON","MR")="MER,"_$P($$^%L1ZU(0),",",2)_":%L1X:96:"
+ S ^SYS("LOGON","mr")="MER,"_$P($$^%L1ZU(0),",",2)_":%L1X:96:"
+ S ^SYS("LOGON","ML")="MLY,"_$P($$^%L1ZU(0),",",2)_":%L1X:96:"
+ S ^SYS("LOGON","ml")="MLY,"_$P($$^%L1ZU(0),",",2)_":%L1X:96:"
+ S ^SYS("LOGON","M")="MLY,"_$P($$^%L1ZU(0),",",2)_":BA:96:"
+ S ^SYS("LOGON","m")="MLY,"_$P($$^%L1ZU(0),",",2)_":BA:96:"
+ S ^SYS("LOGON","v")="MLY,"_$P($$^%L1ZU(0),",",2)_":BA:96:"
+ S ^SYS("LOGON","MD")="MER,"_$P($$^%L1ZU(0),",",2)_":MODEM:24:"
+ S ^SYS("LOGON","md")="MER,"_$P($$^%L1ZU(0),",",2)_":MODEM:24:"
+ S ^SYS("LOGON","G")="MGR,"_$P($$^%L1ZU(0),",",2)_":%L1RPR:84:"
+ S ^SYS("LOGON","g")="MGR,"_$P($$^%L1ZU(0),",",2)_":%L1RPR:84:"
+ S ^SYS("LOGON","I")="MER,"_$P($$^%L1ZU(0),",",2)_":INS:50:"
+ S ^SYS(0,"DDB",1)="PC/DOS,CON,0,,80,40004,,,,",^%TYPCRT(1)="PC"
+ S PRCON=0,N="" F  S N=$O(^SYS(0,"DDB",N)) Q:N=""  I ^(N)["CON1" S PRCON=1 Q
+ I 'PRCON S ^SYS(0,"DDB",17)="PC/DOS,CON1,0,,80,40004,,,,0",^%TYPCRT(17)="PC"
+ S ^SYS(0,"DDB",3)="PC/DOS,LPT1,0,,132,840103,,,,0"
+ S SGCNFG=0 D ^SGPART
+ S ^SYS(0,"PROT")="255;255"
+ S ^%TYPCRT(1)="PC"
+ S ^%L3UA("UCI")="MER"
+ D ^%L3UA
+ S ^%L3UA("UCI")="ZIP"
+ D ^%L3UA
+ S ^%L3UA("UCI")="MLY"
+ D ^%L3UA
+ K ^%L3GR,^%L3RR
+ S ^%L3GR("FN")=%PTH_"KUPA.G"
+ S ^%L3RR("FN")=%PTH_"KUPA.NEW"
+ ;S ^SYS(0,"JOB",1)="^PLUCOM[""MER""]"
+ D ^%L1C X %chista
+ K %Q S %Q("Z")=" 'dtew' zkxrn zniiw m`d",%Q("X")=20,%Q("Y")=4 D ^%S2ASK G:'YES I2
+I V 2:$J:+$ZU("MER"):2,108:$J:60000:4
+ U 0 S %GET="<ENTER> ugle opewl 'KUPA.NEW' uaew mr hwqic qipkz " D N^%L1GET
+ D ^%L3RR
+ U 0 S %GET="<ENTER> ugle opewl 'KUPA.G' uaew mr hwqic qipkz " D N^%L1GET
+ D ^%L3GR
+I1 D ^INS I '$D(^PL) G I1
+ X %chista
+I2 D ^%L1C K %Q S %Q("Z")=" 'i`ln' zkxrn zniiw m`d",%Q("X")=20,%Q("Y")=6 D ^%S2ASK G:'YES I31
+ V 2:$J:+$ZU("MLY"):2,108:$J:60000:4
+ S ^%L3GR("FN")=%PTH_"MLY.G"
+ S ^%L3RR("FN")=%PTH_"MLY.R"
+ U 0 S %GET="<ENTER> ugle opewl 'MLY.R' uaew mr hwqic qipkz " D N^%L1GET
+ D ^%L3RR
+ U 0 S %GET="<ENTER> ugle opewl 'MLY.G' uaew mr hwqic qipkz " D N^%L1GET
+ D ^%L3GR
+I3 D ^MLNAME
+I31 V 2:$J:1:2 ;MGR
+ W !!,"DEFINEDS PORTS FOR CASH REGISTER : "
+ S N="" F  S N=$O(^PLUK(N)) Q:N=""  W N,"  "
+ S (SGINDEX,SGINDEXOLD)=0
+ U $P:(ECHO:WRAP:WIDTH=80)
+Z W !!,"EXIST "_$S(SGINDEX:"MORE ",1:"")_" MULTI-PORT I/O CARD ? (Y/N) :" R ANS I ANS'="Y",ANS'="y" G PORT
+ S SGSYSID="PC",SGCNFG=0 D DISPLAY^SGSPCOM
+ S SGINDEXOLD=SGINDEXOLD+1 S SGINDEX=SGINDEXOLD
+M K SGNAME,SGADD,SGSHMEM,SGINT
+ I $D(^SYS(SGCNFG,"SMARTCOM",SGINDEX)) S X=^(SGINDEX),SGNAME=$P(X,"^"),SGADD=$P(X,"^",2),SGSHMEM=$P(X,"^",3),SGINT=$P(X,"^",4)
+ D BOARD^SGSPCOM S SGINDEX=SGINDEXOLD I '$D(^SYS(0,"SMARTCOM",SGINDEX)) G PORT
+ZP W !!,"ENTER PORTS FOR CASH REGISTERS THAT USE I/O CARD "_$P(^SYS(0,"SMARTCOM",SGINDEXOLD),"^")_" (EXAMPLE:11,12,13,14) :"
+ R !,PORTS G:PORTS="" PORT
+ S ER=0 F I=1:1:$L(PORTS,",") S PORT=$P(PORTS,",",I) I PORT'?1N.N W *7,"  ???" S ER=1 Q
+ I ER G ZP
+ F I=1:1:$L(PORTS,",") S PORT=$P(PORTS,",",I) I PORT?1N.N D ZA S ^SYS(0,"DDB",PORT)="PC/DOS,"_$P(^SYS(0,"SMARTCOM",SGINDEXOLD),"^")_ADR_",713,,0,840101,,,,0"
+ G Z
+PORT W !!,"ENTER SERIAL PORTS FOR CASH REGISTERS (EXAMPLE:4,5)  :"
+ R !,PORTS G:PORTS="" C
+ S ER=0 F I=1:1:$L(PORTS,",") S PORT=$P(PORTS,",",I) I PORT'?1N.N,PORT<4,PORT>7 W *7,"  ???" S ER=1 Q
+ I ER G PORT
+ F I=1:1:$L(PORTS,",") S PORT=$P(PORTS,",",I) I PORT?1N.N S ^SYS(0,"DDB",PORT)="PC/DOS,COM"_(PORT-3)_",713,,0,840101,,,,0"
+C S SGX="DFLT",CNFG="CONFIG",(SGCFNM,SGCNFG)="Q",SGCMNT="%L1INS",DLM=";" D GETDUP+2^SGCNFG
+ I '$D(^PL("MDPORT")) G END
+ S MDPORT=^PL("MDPORT")
+ S NCNF=+^SYS("CONFIG","DFLT")
+ I MDPORT<6,MDPORT>3 S ^SYS(NCNF,"DDB",MDPORT)="PC/DOS,COM"_(MDPORT-3)_",209,,0,101,,,,0"
+ S NCNF=+^SYS("CONFIG","Q")
+ I MDPORT<6,MDPORT>3 S ^SYS(NCNF,"DDB",MDPORT)="PC/DOS,COM"_(MDPORT-3)_",209,,80,4,,,,0"
+ I MDPORT>5 D MDIO
+END W !!,*7," DO 'MGR:SSD' & RESET " H 5
+ Q
+ZA ;
+ W !!,"PORT "_PORT_" ADDRESS: " R ADR I ADR'?1N.N W *7,"  ???" G ZA
+ I $G(ADR(ADR))>0,ADR(ADR)'=PORT W *7,"THE ADDRESS FOR PORT "_ADR(ADR) G ZA
+ S ADR(ADR)=PORT
+ Q
+MDIO ;
+ U $P:(ECHO:WRAP:WIDTH=80)
+Z W !!,"A MODEM USE MULTI-PORT I/O CARD ? (Y/N) :" R ANS I ANS'="Y",ANS'="y" Q
+ S SGSYSID="PC",SGCNFG=NCNF D DISPLAY^SGSPCOM
+ S (SGINDEX,SGINDEXOLD)=$ZP(^SYS(SGCNFG,"SMARTCOM",""))+1
+M K SGNAME,SGADD,SGSHMEM,SGINT
+ I $D(^SYS(SGCNFG,"SMARTCOM",SGINDEX)) S X=^(SGINDEX),SGNAME=$P(X,"^"),SGADD=$P(X,"^",2),SGSHMEM=$P(X,"^",3),SGINT=$P(X,"^",4)
+ D BOARD^SGSPCOM S SGINDEX=SGINDEXOLD I '$D(^SYS(NCNF,"SMARTCOM",SGINDEX)) Q
+ I '$D(^PL("MDPORT")) Q
+ S MDPORT=^PL("MDPORT")
+ S PORT=MDPORT D ZA
+ S NCNF=+^SYS("CONFIG","DFLT")
+ S ^SYS(0,"DDB",PORT)="PC/DOS,"_$P(^SYS(0,"SMARTCOM",SGINDEXOLD),"^")_ADR_",209,,0,800101,,,,0"
+ S NCNF=+^SYS("CONFIG","Q")
+ S ^SYS(0,"DDB",PORT)="PC/DOS,"_$P(^SYS(0,"SMARTCOM",SGINDEXOLD),"^")_ADR_",209,,0,800101,,,,0"
+ Q

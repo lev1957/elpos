@@ -1,0 +1,37 @@
+WMGETANS(STAM) ; [ 20.09.15 20:04 ] [ 17.09.15 18:32 ] [ 15.09.15 16:54 ]
+ ; --- > ER \ STO ; ^WMGP
+ N (JB,%ARG,%REM,ERR)
+ K M1M N A,COD,LN,ST,NP,I,J,RKV,ER
+ S RES=0 D ^WMIN
+ D UP
+ S (COD,LN)=""
+ S ER=""
+ N $ZT S $ZT="G ER"
+ ;
+ R *A:$$TOUT^WMPRM E  S ER=M1C("NOCON") G ER
+ ;
+ I A'=1 F I=1:1:1000 D UP R *A:1 Q:'$T  Q:$C(A)=M1P("SOH")
+ I $C(A)'=M1P("SOH") S ER=1 G ER
+ ;
+ R STO
+ ;
+ N VL S VL=$TR(STO,M1P("RZ"),"^")
+ D SET^WMGP(VL,"RCV","STO")
+ S STO=$$UNPACK^WMSTR(M1P("SOH")_STO_M1P("EOT"))
+ ;
+ N NP S NP=$$NP^WMGP
+ N GP S GP=$$^WMGP_"("_+$H_","_JB_","_NP_",""RCV"",""STO"")"
+ D ^WMSPLIT(GP,STO,M1P("RZ"))
+ ;
+ S ER=0
+ C $$^WMPORT
+ Q ER_"\"_STO
+ ;
+ ;
+ER ;
+ S:$G(ER)="" ER=$ZS
+ D SET^WMGP(ER,"ER") C $$^WMPORT
+ Q ER
+ ;
+UP U $$^WMPORT:(NOWRAP:NOECHO:NOESC:NOCENABLE:PASTHRU:TERM=M1P("EOT"))
+ Q

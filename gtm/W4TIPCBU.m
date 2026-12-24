@@ -1,0 +1,8 @@
+W4TIPCBU(DT) ; [ 28.11.24 17:36 ] [ 
+ I '$G(DT) S DT=$$^W4DZ
+ S DT=$$^%L1DC(DT,3)
+ N TIPCB S TIPCB=$$TIPCB^W4PRM
+ I TIPCB?5N.E,DT'<TIPCB Q 1
+ Q 0
+ 
+ 

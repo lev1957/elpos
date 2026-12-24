@@ -1,0 +1,284 @@
+W4AUTOUT ; [ 27.05.25 12:23 ] [ 22.05.25 14:12 ] [ 11.05.25 04:11 ] 
+ S DT=+$H
+ N (JB,%ARG,%REM,OV,DT)
+ N $ZT S $ZT="S zr=$R X ^ZT  ZG "_$ZL_":SVER^%L1X"
+ S MAXD=$$MAXD
+ S MAXW=$$MAXW
+ ;
+ S DT=$$^%L1DC(DT,3)
+ S FILE=$$FILE
+ ;
+ S OV="" F  S OV=$O(@FILE@(OV)) Q:OV=""  D
+ .I OV'?5N Q
+ .I $G(@FILE@(OV,"CIO"))'="I" Q
+ .S COMPUT=""
+ .S DAT=$ZD($$^W4DZ,"YYMMDD")
+ .N BGSHB S BGSHB=$$GET2^W4LEVKVZ(OV,"SHB1")
+ .N ND S ND=$$^%L1DC(DT,8)
+ .D TV^W4LEVTYP(OV,DAT,DAT) ;-- KLO MINUT SEGODNYA
+ .S DIF0=$G(SUM)\60 ; -- V CHASAX
+ .S LAST=$O(@FILE@(OV,999999),-1) Q:'LAST  Q:LAST'?6N
+ .S DTL=$$^%L1DC(LAST,4)
+ .I DTL<(DT-1) Q  ; -- POSL V[J;,SL POZAVHERA
+ .S TIML=$O(@FILE@(OV,LAST,99999),-1) Q:TIML'?1N.N
+ .
+ .I $G(@FILE@(OV,LAST,TIML))'="I" Q
+ .
+ .I '$$MNL(OV),$$PRM("RESTSTDY"),ND=6,BGSHB,$$T^%L1TIME($P($H,",",2))'<BGSHB,$$COLSHB(OV,DT+1)'<($$PRM("RESTSTDY")+1) D OUT(OV,"RESTSTDY") Q
+ .
+ .S IN=DTL_","_TIML
+ .S DIF=$$DIF^%L1TIME($H,IN) I DIF<0 S DIF=0
+ .
+ .I '$$MNL(OV),$$PRM("MAXHRDAY"),(DIF0+DIF)>(MAXD*60) D OUT(OV,"MAXHRDAY") Q
+ .S MINWEEK=$$MINWEEK(OV,+$H)
+ .I '$$MNL(OV),$$PRM("MAXHRWK"),MINWEEK+(DIF0+DIF)>(MAXW*60) D OUT(OV,"MAXHRWEEK") Q
+ .S HR=$$T^%L1TIME($P($H,",",2))
+ .N GIL S GIL=$$GIL(OV)
+ .I $$PRM("AGENIGHT"),GIL<$$BGR,HR>$$HR1!(HR<$$HR2),$$NOVAC D OUT(OV,"AGENIGHT") Q
+ .I $$PRM("AGENIGHT"),GIL<$$BGR,HR'<$$HR3,HR<$$HR2,'$$NOVAC D OUT(OV,"AGENIGHT") Q
+ .I $$PRM("AGESTDY"),GIL<$$BGR,ND=6,BGSHB,$$T^%L1TIME($H)'<BGSHB D OUT(OV,"AGESTDY") Q
+ Q
+ ;
+ ;
+OUT(OV,ER) ;
+ N (JB,%ARG,%REM,OV,ER)
+ ;
+ S OK=1
+ D
+ .S FILE=$$FILE
+ .I $G(@FILE@(OV,"CIO"))="O" S OK=0 Q
+ .S LAST=$O(@FILE@(OV,999999),-1) I LAST?6N D
+ ..S DTL=$$^%L1DC(LAST,4)
+ ..I DTL,DTL<($H-1) S OK=0 Q
+ ..S TIML=$O(@FILE@(OV,LAST,99999),-1) I TIML?1N.N D
+ ...I $G(@FILE@(OV,LAST,TIML))="O" S OK=0
+ Q:'OK
+ ;
+ S SGOVD=2
+ S RES=$$SETTM^W4CLKVW(OV,"O",1) 
+ N DZ S DZ=$$^W4DZ
+ I RES S @$$GLAU@(DZ,OV,"EROU")=RES
+ S @$$GLAU@(DZ,OV)=$G(ER)_"\"_$ZD($H,"DD.MM.YY 24:60")
+ Q
+ ;
+MNL(OV) ;
+ S OV=$$DOP^W4NAME(OV)
+ N ISMNL S ISMNL=$$MNL^W4SETSUG(OV)
+ I $$PAPJ^W4PRM S ISMNL=ISMNL&($G(@$$^W4GL("W4PSWDRG")@(OV))>2)
+ Q ISMNL
+ ;
+MINWEEK(OV,DT) ;
+ N (JB,%ARG,OV,DT)
+ S OV=$$DOP^W4NAME(OV)
+ N HR S HR=0
+ S DW=$$^%L1DC(DT,8)
+ S D1=DT-DW+1
+ S DAT1=$ZD(D1,"YYMMDD")
+ S DAT2=$ZD(DT-1,"YYMMDD")
+ S COMPUT=""
+ ;
+ D TV^W4LEVTYP(OV,DAT1,DAT2)
+ Q $G(SUM)\60
+ ;
+ ;
+FILE() ;
+ Q $$^W4GL("FILE")
+ ;
+ ;
+NOENTER(OV) ;
+ N (JB,%ARG,%REM,OV)
+ S OV=$$DOP^W4NAME(OV)
+ ;
+ S GIL=$$GIL(OV)
+ I GIL<16 Q "1;AGE16"
+ ;
+ S DT=+$H
+ ;;I $D(@$$GLAU@(DT,OV))#2 Q "1;"_$P(@$$GLAU@(DT,OV),"\") ; *** 11/05/25
+ ;
+ S ND=$$^%L1DC(DT,8)
+ I $$PRM("AGESTDY"),GIL<$$BGR,ND=7,$$GET2^W4LEVKVZ(OV,"SHB2") Q "1;AGESTDY"
+ N BGSHB S BGSHB=$$GET2^W4LEVKVZ(OV,"SHB1")
+ I $$PRM("AGESTDY"),GIL<$$BGR,ND=6,BGSHB,$$T^%L1TIME($P($H,",",2))'<BGSHB Q "1;AGESTDY"
+ N SHAASHB3 S SHAASHB3=$$GET2^W4LEVKVZ(OV,"SHB3")
+ I $$PRM("AGESTDY"),GIL<$$BGR,ND=7,SHAASHB3,$$T^%L1TIME($H)<SHAASHB3 Q "1;AGESTDY"
+ ;
+ S HR=+$$T^%L1TIME($H)
+ I $$PRM("AGENIGHT"),GIL<$$BGR,HR>$$HR1!(HR<$$HR2),$$NOVAC Q "1;AGENIGHT"
+ I $$PRM("AGENIGHT"),GIL<$$BGR,'$$NOVAC,HR,HR<$$HR2 Q "1;AGENIGHT"
+ ;
+ I $$MNL(OV) Q 0
+ ;
+ S MINWEEK=$$MINWEEK(OV,DT)
+ ;
+ I '$$MNL(OV),$$PRM("MAXHRWK"),MINWEEK>($$MAXW*60) Q "1;MAXHRWEEK"
+ ;
+ S FILE=$$FILE
+ ;
+ I ND>5 D  ;;I 'OK Q "1;REST36"
+ .N D,D1,DT1,DT2,DIF,OK1,TIM,VL
+ .S OK=0,OK1=0
+ .S D1=DT-ND+1
+ .S DT1=D1_",0"
+ .
+ .F D=D1:1:DT S N=$ZD(D,"YYMMDD") D:$D(@FILE@(OV,N))  Q:OK  ; -- WAS DT-1
+ ..S OK1=1
+ ..S TIM="" F  S TIM=$O(@FILE@(OV,N,TIM)) Q:TIM=""  D:TIM  Q:OK
+ ...S VL=$G(@FILE@(OV,N,TIM)) I VL="O" S DT1=D_","_TIM Q
+ ...I VL="I" D
+ .... S DT2=D_","_TIM
+ .... S DIF=$$DIF^%L1TIME(DT2,DT1)
+ .... I DIF'<($$HRREST*60) S OK=1
+ .I 'OK1 S OK=1
+ ;
+ N SS S SS=0
+ I $$^%L1DC(DT,8)=7 S SS=$$COLSHB(OV,DT) ; --> SS
+ ;
+ I '$$MNL(OV),$$PRM("RESTSTDY"),SS'<($$PRM("RESTSTDY")+1) Q "1;RESTSTDY"
+ Q 0
+ ;
+ ;
+COLSHB(OV,DT) ; 
+ N SS,MS S SS=0
+ N SHAASHB1 S SHAASHB1=$$GET2^W4LEVKVZ(OV,"SHB1")
+ N SHAASHB3 S SHAASHB3=$$GET2^W4LEVKVZ(OV,"SHB3")
+ I 'SHAASHB1 Q 0
+ ;
+ F DDD=DT-28:7:DT-7 D
+ .N DAT S DAT=$ZD(DDD,"YYMMDD") Q:'$D(@FILE@(OV,DAT))
+ .K MS(OV,DAT)
+ .N N1 S N1="" F  S N1=$O(@FILE@(OV,DAT,N1)) Q:N1=""  I N1?1N.N D
+ ..N VL S VL=$G(^(N1))
+ ..
+ ..I VL="I",'$D(MS(OV,DAT)) D
+ ...I 'SHAASHB3 S SS=SS+1 Q
+ ...I $$MIN($$T^%L1TIME(N1))>$$MIN(SHAASHB3) Q
+ ...S MS(OV,DAT)=""
+ ...S SS=SS+1
+ ..
+ ..I VL="O",'$D(MS(OV,DAT)) D
+ ...I 'SHAASHB3,'$D(MS(OV,DAT)) S SS=SS+1 Q
+ ...I $$MIN($$T^%L1TIME(N1))>$$MIN(SHAASHB3) Q
+ ...S MS(OV,DAT)=""
+ ...S SS=SS+1
+ ..
+ ..I '$D(MS(OV,DAT)) S SS=0
+ Q SS
+ ;
+ ;
+GIL(OV) ;
+ N JOMH S JOMH=$$GET1^W4LEVPR(OV,"JOMH")
+ I 'JOMH S GIL=$$BGR
+ N D S D=$$^%L1DC(JOMH,3)
+ N DAYS S DAYS=$H-D
+ S GIL=$P(DAYS/365.25,".")
+ Q GIL
+ ;
+NOVAC() ;
+ N D,YY S D=$$^%L1DC($H,3)
+ S YY=$ZD(D,"YY")
+ I D'<$$^%L1DC("0107"_YY,3),D'>$$^%L1DC("3108"_YY,3) Q 0
+ Q 1
+ ;
+BGR() ;
+ Q 18
+ ;
+HRREST() ;
+ Q $G(@$$^W4PRM@("AUTOUT","HRREST"),36)
+ ;
+HR1() ;
+ Q 22
+ ;
+HR2() ;
+ Q 6
+ ;
+HR3() ;
+ Q 1
+ ;
+MAXD() ;
+ Q $G(@$$^W4PRM@("AUTOUT","DAY"),10)
+ ;
+MAXW() ;
+ Q $G(@$$^W4PRM@("AUTOUT","WEEK"),42)
+ ;
+GLAU() ;
+ Q $$^W4GL("W4AUOU")
+ ;
+MIN(TM) ; 
+ Q TM*60+$P(TM,":",2) 
+ ;
+PRM(PRM) ; 
+ I PRM="RESTSTDY" Q $S($G(@$$^W4PRM@("AUTOUT",PRM))<3:3,1:^(PRM))
+ I $G(@$$^W4PRM@("AUTOUT",PRM))=0 Q 0 
+ Q 1 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

@@ -1,0 +1,24 @@
+
+<script>
+ var wd=screen.availWidth;
+ var pr800=0
+ if (wd<801) {pr800=1;}
+ pr800=pr800+""
+ //alert("pr800="+pr800)
+ var hrf=self.location.href
+ hrf=hrf.replace(/\&NEWPAGE\=1/,"")
+ var a=<m:serverExec expr='D PUT^%W1PRM("PR800",PR800) W 1' varName='PR800' varValue='pr800' />
+ //alert(hrf)
+ if (hrf.indexOf("PR800")== -1)
+ { if (hrf.indexOf("?")>-1) { hrf=hrf+"&PR800="+pr800; }
+   else { hrf=hrf+"?PR800="+pr800 ;}
+   self.location.replace(hrf)
+ }
+</script>
+
+
+
+
+
+
+

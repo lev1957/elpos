@@ -1,0 +1,43 @@
+W4CLKS ; [ 01.07.18 10:42 ] [ 12.05.15 06:18 ] [ 29.04.15 13:28 ] 
+ K %L1PC
+ S %REPN("MEDAT")=MEDAT,%REPN("ADDAT")=ADDAT
+ S %REPN("FLSLR")=FLSLR
+ S %REPN("DAT","NM")=$$TV^%W1DICT($$^%W1LNG,"DATE")
+ S %REPN("PRTN")=$$^%W1JB
+ S %REPN="W4CLKS"
+ Q:'$D(JB)
+ K @$$^%W1GLPRM
+ S @$$^%W1GLPRM@("BEGIN")=1
+ M @$$^%W1GLPRM@("REPN")=%REPN
+ D PUT^%W1PRM("HRFREP","w4clkt.jsp?JB="_JB)
+ Q
+ ;
+ ;
+GET(JB,DAT11,DAT21,FLSLR) ;
+ N (JB,%ARG,DAT11,DAT21,FLSLR)
+ S W4CLKT=""
+ D PUT^%W3DEB("W4CLKS-GET","DAT11=DAT11 & DAT21=DAT21 & FLSLR=FLSLR")
+ D GET^W4CLKTOT
+ D PUT^%W1PRM("W4CLKS",1)
+ Q
+ ;
+SH ;
+ N ST S ST=$G(@GLOB)
+ S STRING=$P(ST,"\")
+ S STRING1=$P(ST,"\",2)
+ I STRING<MESTRING!(STRING>ADSTRING) S OK=0 Q
+ S SUG=$$KVZ^W4LEVPR(STRING)
+ I SUG<MESUG!(SUG>ADSUG) S OK=0 Q
+ S SUG1=$$KVZ1^W4LEVPR(STRING)
+ S x1=$P(ST,"\",3)+$P(ST,"\",4)+$P(ST,"\",5)+$P(ST,"\",6)
+ N J F J=2:1:9 S @("x"_J)=$P(ST,"\",J+5)
+ Q
+ ;
+DHOV(OV,MEDAT,ADDAT,FLSLR)
+ N TO S TO="w4levtypreport.jsp?JB="_$G(JB)_"&MEDAT="_MEDAT_"&ADDAT="_ADDAT_"&MESTRING="_OV_"&ADSTRING="_OV_"&FLSLR="_$G(FLSLR)
+ W " style=""cursor:pointer"
+ W """"
+ W " onClick=""ShowIfr('ifr','"_TO_"')"" "
+ Q
+ 
+ 

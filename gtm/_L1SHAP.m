@@ -1,0 +1,50 @@
+%L1SHAP ;  [ 13.01.06 11:18 ] [ 06/16/97  2:00 PM ]
+ ;INPUT: KOD - HEADER'S CODE
+ ;       SC -  LINE'S COUNTER
+ ;       SM - OFFSET
+ ;       SL - PAGE'S COUNTER
+ ;       L1PAGE - IF $D - START FROM NEW PAGE
+ ;       PRPC - PRINT LINE
+ ;       USTR - 0,3
+ ;OUTPUT:
+ ;       PEND1  - LAST COLUMN
+ ;       RLIST - GODEL DAF
+ ;       CHERTA - KAV TAHAT KOTERET
+ ;       MPOZ
+ N %NEXTS,%LENGTH,%STRS,%K,%POZ,%IND,%NEXTS,%I,%HBRY
+ I $$^%L1DISP(USTR) W %HBR S %HBRY=""
+ S %SS="&" S:'$D(SM) SM=1 S:'$D(SC) SC=0 S:'$D(SL) SL=1 S:'$D(PRPC) PRPC=1
+ I PRPC,'$D(USTR) U 0 W !,*7,"*** DEVICE ISN'T DEFINED (USTR) !" Q
+ I '$D(^SHP(KOD)) U 0 W !,"***  COD HEADER ISN'T GOOD: ",KOD," !" Q
+ S %NEXTS=^SHP(KOD,1)
+ O USTR::2 E  U 0 W *7 S %SAY=" dqetz zqtcn " X %XMSGV(1) Q
+ I $$^%L1DISP(USTR) U $P:(NOECHO:NOWRAP)
+ I PRPC U USTR W:$D(L1PAGE)&USTR # X:$D(L1PAGE)&(USTR=0!(USTR=$P)) %chista W:'$D(L1PAGE) !
+ D FSHAP S RLIST=66-%I S PEND1=$L(^(%I-2))+SM-3
+ S CHERTA=^(%I-1)
+ K %NEXTS,%LENGTH,%STRS,%K,%POZ,%IND,%NEXTS,L1PAGE Q
+FSHAP ;
+ N %STRS
+ F %I=1:1 Q:'$D(^(%I))#10  Q:$E(^(%I))?1N  S %STRS=^(%I),%POZ=0 D PSK D:PRPC PCS S SC=SC+1 I SC>68 S SC=0,SL=SL+1
+ S:'$D(RAZD) RAZD=":"
+ I $D(^(%I)) K MPOZ F J1=%I:1 Q:'$D(^(J1))  D DO1
+ G EN1
+DO1 ;
+ N SHPZ
+ S %POZ=1,SHPZ=0 F J2=1:1 S %POZ=$F(^(J1),RAZD,%POZ) Q:'%POZ  S SHPZ=SHPZ+1,MPOZ($E(^(J1)),SHPZ)=%POZ+SM-1
+ S %CPOZ=SHPZ
+ Q
+EN1 ;
+ Q
+PCS N %II,%W1 W ?SM,$P(%STRS,"#") S %W1=0
+ F %II=2:1:$L(%STRS,"#") S %W1='%W1 W:USTR=3 *27,"W"_%W1 W:USTR=0!(USTR=$P)&%W1 %ENG,%CLI,%HBR W $P(%STRS,"#",%II) X:USTR=0!(USTR=$P) %XCL
+ W:USTR=3 *27,"W0"
+ W !
+ Q
+DEFL N %K I $D(^("P"_%IND)) S %LENGTH=^("P"_%IND) Q
+ F %K=%POZ+2:1 Q:$E(%STRS,%K)'=" "
+ S %LENGTH=%K-%POZ+1 K %K S ^("P"_%IND)=%LENGTH
+ Q
+PSK ;
+ F %J=%POZ:0 S %POZ=$F(%STRS,%SS,%POZ) Q:%POZ<1  S %IND=+$E(%STRS,%POZ,%POZ+1) D DEFL S %NST=$S($D(MAS(%IND)):$E(MAS(%IND),1,%LENGTH),1:""),%STRS=$E(%STRS,1,%POZ-2)_%NST_$J("",%LENGTH-$L(%NST))_$E(%STRS,%POZ+%LENGTH-1,255)
+ Q

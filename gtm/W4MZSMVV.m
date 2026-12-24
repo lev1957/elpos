@@ -1,0 +1,7 @@
+W4MZSMVV ; [ 30.09.24 15:25 ] [ 
+ N (JB,%ARG,%REM)
+ S OPT=$G(%ARG("OPT"))
+ S %ARG("HEAD")=$S(OPT=2:"PUTCASH",1:"GETCASH")
+ D ^W4KB
+ Q
+ 

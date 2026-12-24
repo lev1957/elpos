@@ -1,0 +1,10 @@
+W4QNR(QN) ; [ 24.11.18 15:11 ] [ 23.11.18 12:23 ] [ 
+ I $G(QN)="" Q ""
+ I QN'["*" Q +QN
+ N QN1,QN2,QN3
+ S QN1=$P(QN,"*")
+ S QN2=$P(QN,"*",2) I 'QN2 S QN2=1
+ S QN3=$P(QN,"*",3) I 'QN3 S QN3=1
+ N QNR S QNR=QN1*QN2*QN3
+ I QN1<0!(QN2<0)!(QN3<0),QNR>0 S QNR=-QNR
+ Q QNR

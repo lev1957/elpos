@@ -1,0 +1,27 @@
+W4PRMHTN ; [ 30.04.13 12:53 ] [ 08.03.12 15:14 ] [ 07.03.12 11:51 ]
+GET ;
+ D SC
+ Q
+ ;
+SC ;
+ N PRM,A,I
+ F I="HMK","HML","HMZ","CB","HMS","HMSB","TSH","HFMZ","HFTP","HFCH","HFIJ","HFVJ","HFDJ","HFAEJ","HFALJ","HFIA","HFVA","HFDA","HFAEA","HFALA" D
+ .S @I=$G(@$$^W4PL@("HSV","TN",I))
+ Q
+ ;
+SAVE(PARAM) ;
+ N (JB,%ARG,%REM,PARAM)
+ D PUT^%W3DEB("W4PRMHTN-SAVE","PARAM=PARAM")
+ ;
+ F II=1:1:$L(PARAM,";") D
+ .N COUP S COUP=$P(PARAM,";",II)
+ .N A,B S A=$P(COUP,"="),B=$P(COUP,"=",2)
+ .Q:$E(A)'?1A  S @A=B
+ ;
+ F I="HMK","HML","HMZ","CB","HMS","HMSB","TSH","HFMZ","HFTP","HFCH","HFIJ","HFVJ","HFDJ","HFAEJ","HFALJ","HFIA","HFVA","HFDA","HFAEA","HFALA" D
+ .N TN S TN=$G(@I)
+ .I 'TN S TN=$$INVH^%L1FRM(TN)
+ .I $L($G(@I)) S @$$^W4PL@("HSV","TN",I)=TN
+ .E  K @$$^W4PL@("HSV","TN",I)
+ ;
+ Q 1

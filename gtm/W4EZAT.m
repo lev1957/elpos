@@ -1,0 +1,26 @@
+W4EZAT(PAR) ; [ 25.07.23 06:34 ] [ 24.07.23 20:50 ] [ 06.01.22 15:30 ] 
+ N (JB,PAR,PRHDST)
+ I $G(PAR)="" Q 0
+ N NMB S NMB=$$GETP^%W1PRM("NMB")
+ I NMB?1N.N,$$^W4MSD(NMB),$$NOTSFMSD^W4PRM=1 Q 0
+ I $$DD^W4EZA(PAR)!$$DD^W4EZT(PAR) Q 1
+ Q 0
+ ;
+STPAR(STAM) ;
+ N STPAR S STPAR=$$GET^%W1PRM("STPAR")
+ S PAR=$P(STPAR,"~",2)
+ I 'PAR Q 0
+ Q $$W4EZAT(PAR)
+ ;
+REF(PAR) ;
+ I $$DD^W4EZA(PAR) Q $$^W4EZA_"("""_PAR_""")"
+ I $$DD^W4EZT(PAR) Q $$^W4EZT_"("""_PAR_""")"
+ Q ""
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

@@ -1,0 +1,35 @@
+W4MLYHUZ(JB,DT1,DT2) ; [ 06.11.16 15:16 ] [ 11.06.14 19:24 ] [ 17.04.14 07:05 ] 
+ N (JB,%ARG,%REM,DT1,DT2)
+ N $ZT S $ZT="S zr=$R X ^ZT  ZG "_$ZL_":SVER^%L1X"
+ ;
+ S DIR="/tmp/"
+ S ADR=$$MLYADR^W4PRM
+ S MRK=$$MLYMRK^W4PRM
+ ;
+ F DT=DT1:1:DT2 D
+ .I ADR="" S @$$^W4GL("W4MLYHUZ")@(DT)="NOADR\"_$ZD($H,"DD.MM.YY  24:60") Q
+ .I MRK="" S @$$^W4GL("W4MLYHUZ")@(DT)="NOMRK\"_$ZD($H,"DD.MM.YY  24:60") Q
+ .S DAT=$ZD(DT,"YYMMDD")
+ .K @$$^W4GL("PLUMRK")@(DAT,MRK)
+ .M @$$^W4GL("PLUMRK")@(DAT,MRK)=@$$^W4GL("PLUTOT")@(DAT,$$^%L1MRK)
+ .S FL=DIR_"P2M"_DAT_"_"_MRK
+ .I '$$^%L1G2F($$^W4GL("PLUMRK")_"("""_DAT_""","""_MRK_""")",FL) Q
+ .;;O FL:(REWIND:NEWVERSION:WRITE:SYSTEM="rwx":GROUP="rx":WORLD="rx")
+ .;;U FL
+ .;;S PRT="" F  S PRT=$O(@$$^W4GL("PLUMRK")@(DAT,MRK,PRT)) Q:PRT=""  D
+ ..;;W $R,!
+ ..;;W $G(^(PRT)),!
+ .;;C FL
+ .D ^%L1FTP(ADR,FL)
+ .I '$ZSY D  Q
+ ..N ENDFL S ENDFL=FL_".END"
+ ..C ENDFL O ENDFL:(WRITE:REWIND:NEWVERSION) U ENDFL W "1",! C ENDFL
+ ..H 1 D ^%L1FTP(ADR,ENDFL)
+ ..S @$$^W4GL("W4MLYHUZ")@(DT)="OK\"_$ZD($H,"DD.MM.YY  24:60")
+ ..C FL:(DELETE)
+ ..C ENDFL:(DELETE)
+ .S @$$^W4GL("W4MLYHUZ")@(DT)="ER"_$ZSY_"\"_$ZD($H,"DD.MM.YY  24:60")
+ ;
+ Q
+ 
+ 

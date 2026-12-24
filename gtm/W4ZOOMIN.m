@@ -1,0 +1,22 @@
+W4ZOOMIN ; [ 17.04.14 08:14 ] [ 16.04.14 18:57 ] [ 15.04.14 10:44 ]
+GET ;
+ S HESHIN=$$FUNC^%UCASE($G(@$$^W4PRM@("ZOOM","HESHIN")))
+ S LKHAKR=$$FUNC^%UCASE($G(@$$^W4PRM@("ZOOM","LKHAKR")))
+ Q
+ ;
+PUT(PRM) ;
+ D PUT^%W3DEB("W4ZOOMIN","PRM=PRM")
+ D ^%W1GETPR(PRM)
+ ;
+ S RES="OK"
+ ;
+ ;;F I="HESHIN","LKHAKR" D  Q:RES'="OK"
+ .I $G(@I)="" S RES=I
+ ;
+ I RES'="OK" Q "ER:"_RES
+ ;
+ S @$$^W4PRM@("ZOOM","LKHAKR")=LKHAKR
+ S @$$^W4PRM@("ZOOM","HESHIN")=HESHIN
+ ;
+END Q RES
+ ;

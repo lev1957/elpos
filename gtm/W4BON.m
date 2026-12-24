@@ -1,0 +1,15 @@
+W4BON(PRM) ; [ 15.05.25 15:21 ] [ 01.04.20 13:54 ] [ 30.03.20 17:07 ] 
+ I '$G(PRM) Q $$^W4GL("W4BON")
+ I $G(PRM)=1 Q $$^W4GL("W4BONA")
+ I $G(PRM)=2 Q $$^W4MAIN("TMPBON")
+ Q ""
+ ;
+INIT ; 
+ S @$$^W4PRM@("KVZRKZ")=1
+ S:+$G(%ARG("MSD"))=0 %ARG("MSD")=1
+ D PUT^%W1PRM("MSD",%ARG("MSD"))
+ D PUT^%W1PRM("NODISPHD",$G(%ARG("NODISPHD")))
+ D PUT^%W1PRM("FULLFAST",0)
+ D PUT^%W1PRM("CDKV",0)
+ Q
+ 

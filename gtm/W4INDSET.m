@@ -1,0 +1,18 @@
+W4INDSET(PAR) ; [ 13.07.23 09:32 ] [ 19.10.15 14:10 ] [ 03.10.14 16:07 ] [
+ I '$$^W4EZAT(PAR) Q
+ N TMPIND S TMPIND=$$^W4MAIN("TMPIND")
+ K @TMPIND
+ N REF S REF=$$REF^W4EZAT(PAR)
+ N HZM S HZM=$$GETP^%W1PRM("HZM")
+ N N,NP,NSET
+ N K S K=0
+ ;
+ S N="" F  S N=$O(@REF@(N)) Q:N=""  D
+ .S K=K+1
+ .S NP=$G(^(N))
+ .I $E(N)'="A" Q
+ .S NSET=$E(N,2,10)
+ .S NMSET=$P($G(@$$^W4GLSET(HZM)@(NSET)),"\")
+ .S @TMPIND@(NP)=N_"~"_NMSET_"~"
+ Q
+ 

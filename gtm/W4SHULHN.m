@@ -1,0 +1,4 @@
+W4SHULHN(NMB) ; [ 08.06.18 14:57 ] [ 
+ N LKH1 S LKH1=$$LKH^W4L(NMB)
+ I $L(LKH1),LKH1'?1N.N." ogley" Q LKH1
+ Q ""

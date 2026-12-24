@@ -1,0 +1,3 @@
+W4HSVGLA(REG) ; [ 23.02.15 18:39 ] [
+ I $G(REG)=2 S REG=""
+ Q $$^W4GL("HFKD"_$G(REG))

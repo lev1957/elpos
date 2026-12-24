@@ -1,0 +1,59 @@
+W3C2M ; [ 08.07.19 10:18 ] [ 06.01.08 12:04 ] [ 29.12.07 11:07 ] 
+ S FL=$$WEBL^W3MAIN_"cities.htm"
+ O FL:(READONLY:REWIND)
+ ;;S $ZT="G CFL"
+ F  U FL R A Q:A["<body"
+ F  U FL R A Q:A["<table"
+ S FLD=0,ST="",NST=0
+ F  U FL R *B D
+ .I $C(B)="<" D  Q
+ ..I $L(ST) D ST S ST="" U FL
+ ..S FLD=0 R *B1,*B2
+ ..I $C(B1)="t",$C(B2)="r" S ITD=0,NST=NST+1 Q
+ ..I $C(B1)="t",$C(B2)="d" S ITD=ITD+1,FLD=1 Q
+ .I $C(B)=">",FLD=1 S FLD=2
+ .I $C(B)=">" S ST="" Q
+ .I FLD=2 D
+ ..S ST=ST_$C(B)
+CFL C FL
+ Q
+ ;
+ST ;
+ I ITD=1!(ITD=3) Q
+ S ST=$$U2H(ST) Q:ST=""
+ I ITD=2 S IR=ST,IR1=$TR($$INVH^%L1FRM(IR),"()",")(") Q
+ I ITD=4,$G(IR)'="" N RES S RES=$$SETSTREET(IR,ST)
+ Q
+ ;
+SETSTREET(IR,ST,NOSETCITY)
+ I $G(IR)="" Q "CITYNOTDEFINED"
+ I $G(ST)="" Q "STREETNOTDEFINED"
+ ;
+ I $G(IR1)="" S IR1=$TR($$INVH^%L1FRM(IR),"()",")(")
+ N COUNTRY S COUNTRY=$$COUNTRY^W3PRM I COUNTRY="" S COUNTRY="IS"
+ ;
+ I '$G(NOSETCITY)!'$D(^[$$^W3MAIN]P1STREET(COUNTRY,IR)) D
+ .S ^[$$^W3MAIN]P1STREET(COUNTRY,IR)=IR1
+ ;
+ S STREET1=$TR($$INVH^%L1FRM(ST),"()",")(")
+ S ^[$$^W3MAIN]P1STREET(COUNTRY,IR,ST)=STREET1
+ ;U 0 W "IR="_IR_"  IR1="_IR1_"  STREET="_ST_"  STREET1="_STREET1,! H 1
+ S IR=""
+ Q 1
+ ;
+ ;
+U2H(ST)
+ N ST1,IND,FL
+ S ST1="",IND="",FL=0
+ S ST=$$RPL^%L1FRM(ST,"&nbsp;","")
+ S ST=$$RPL^%L1FRM(ST,"&quot;","""")
+ S ST=$$CLEAR^%L1FRM(ST)
+ S ST=$$SP1^%L1FRM(ST)
+ N J F J=1:1:$L(ST) D
+ .I $E(ST,J)="&",$E(ST,J+1)="#" S FL=1,J=J+1 Q
+ .I FL,$E(ST,J)=";" S FL=0 S:IND>1392&(IND<(1392+123)) ST1=ST1_$C(IND-1392) S IND="" Q
+ .I FL S IND=IND_$E(ST,J) Q
+ .S ST1=ST1_$E(ST,J)
+ Q ST1
+ 
+ 

@@ -1,0 +1,14 @@
+W4MVP1H(DTO,DTN,N) ;  [ 17.05.22 20:19 ] [ 05.05.22 08:16 ] [ 04.05.22 14:39 ] 
+ I $$WASZ^W4MVDTL(DTO,N) Q
+ I $$^W4CLOSE(N) Q
+ ;;I $$SHUL^W4HZMST(N)!$$SHULA^W4HZMST(N) Q
+ K @$$^W4GL("P1H")@(DTO,N)
+ K @$$^W4GL("P1H0")@(DTO,N)
+ K @$$^W4GL("P1HI")@(N,DTO)
+ K @$$^W4GL("P1HI0")@(N,DTO)
+ D ^W4H(DTN,N)
+ Q
+ 
+ 
+ 
+ 

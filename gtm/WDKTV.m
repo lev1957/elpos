@@ -1,0 +1,13 @@
+WDKTV(KTV) ;--> STREET,IR0,BAIT0,DIRA0 [ 15.09.26 13:02 ] [ 
+ S (IR0,BAIT0,DIRA0)=""
+ I KTV?.E1",".A.P.A S IR0=$P(KTV,",",2),KTV=$P(KTV,",")
+ I KTV'?.E1N.E D  Q
+ .S STREET=KTV
+ ;
+ N J F J=1:1 Q:$E(KTV,J)?1N
+ S STREET=$E(KTV,1,J-1)
+ N ADR S ADR=$E(KTV,J,$L(KTV))
+ I ADR'["/" S BAIT0=ADR 
+ E  S BAIT0=$P(ADR,"/"),DIRA0=$P(ADR,"/",2)
+ Q
+ 

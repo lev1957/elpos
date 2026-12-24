@@ -1,0 +1,5 @@
+W4LOADPC ; [ 15.11.08 14:02 ] [ 16.05.05 17:00 ] [
+ N P3LOADPC
+ S P3LOADPC=""
+ S @$$^W4GL("STLOOP")@("PC")=1 H 3 K ^flag D ^W4JOB
+ Q

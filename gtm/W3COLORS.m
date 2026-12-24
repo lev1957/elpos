@@ -1,0 +1,91 @@
+W3COLORS(SCR,KEY,ID,VL) ; [ 24.09.18 11:25 ] [ 25.04.12 18:44 ] [ 23.01.12 18:11 ] 
+ N (SCR,KEY,ID,VL)
+ S OK=0
+ I SCR["W3COLOR" N CL S CL=KEY
+ ;
+ I SCR["W3COLOR",ID="CL1" S ^[$$^W3MAIN]W3COLOR(CL)=VL
+ ;
+ I SCR="W3COLOR" D
+ .F I="FONTFM","PSWCOLOR","FORGPSW","FGSC","FGPHONE","PHONEIMG","BGINP","FRINP","BTNWH" I ID=I D
+ ..S:VL[":" VL=$P(VL,":",2)
+ ..I VL'["." S VL=$$FUNC^%UCASE(VL)
+ ..S ^[$$^W3MAIN]W3COLOR(CL,I)=VL
+ .
+ .I ID="BORD" S ^[$$^W3MAIN]W3COLOR(CL,"NOBORD")='VL
+ .
+ .I ID="BGHDORD" D SVBG  S ^[$$^W3MAIN]W3COLOR(CL,"BGHDORD")=VL
+ .
+ .I ID="WELCOME" S:VL[":" VL=$P(VL,":",2) S ^[$$^W3MAIN]W3COLOR(CL,"WELCOMECOLOR")=VL
+ .
+ .I ID="MEMBHERE" S:VL[":" VL=$P(VL,":",2) S ^[$$^W3MAIN]W3COLOR(CL,"CONTRAST")=VL
+ .
+ .F I="USRCOLOR","RMBME","SUBMBTN","SIGNBTN","SRCHBTN","LOGO" I ID=I D
+ ..S ^[$$^W3MAIN]W3COLOR(CL,I)=VL
+ ;
+ ;
+ I SCR="W3COLORG" D
+ .F I="BGGROUP","BGTRGR","FGGROUP","FGPRINT","FGMENU","BCURGR","FGCURGR","HGTRGR","BGSUBHD","FGSUBHD" D
+ ..D SETCOLOR
+ ;
+ ;
+ I SCR="W3COLORI" D  ;----------------------------------------------
+ .N I F I="CODE","PICTURE","BGITEMS","BGGRIT","FGITEMS","FGCD","FGMH","FGDET","BGCHOOS","FGLINE","FGLEV","FONTIT","FONTDET","FONTCD","FONTMH","BCGRIT","FGGRIT","FGPRESS","BGITSHOW","FGHDITS","FONTHITS" D
+ ..D SETCOLOR
+ .I ID="CODE" S @$$^W4GL("W3PRM")@("CODE")=+VL
+ .I ID="PICTURE" S @$$^W4GL("W3PRM")@("PICTURE")=+VL
+ .I ID["FONT" S ^[$$^W3MAIN]W3COLOR(CL,ID)=+VL_"pt"
+ .I ID="ITORDBRD" S ^[$$^W3MAIN]W3COLOR(CL,ID)=+VL
+ .I ID="FGDETITS" S ^[$$^W3MAIN]W3COLOR(CL,ID)=VL
+ ;
+ ;
+ I SCR="W3COLORA" D  ;----------------------------------------------
+ .N I F I="BGADD","FGADD","BGADDIT","FGADDIT","ADDBOLD","FGADDTO","FGHDADD","FGMHADD","FGMAXADD","FGTOTADD","FGADDCHS","FGPLUS","FGMIN" D
+ ..D SETCOLOR
+ .I ID="CLKAVADD" S ^[$$^W3MAIN]W3COLOR(CL,ID)=VL
+ ;
+ ;
+ I SCR="W3COLORO" D  ;----------------------------------------------
+ .N I F I="BGBDORD","BGTBLORD","BGORDHD","FGORDHD","BGTDORD","FGORDCD","FGORDIT","FGORDMH","FGORDADD","FGORDCMN" D
+ ..D SETCOLOR
+ ;
+ ;
+ I SCR="W3COLORB" D  ;----------------------------------------------
+ .N I F I="BGORDB","FGBOT","FG2PAY" D
+ ..D SETCOLOR
+ .F I="BACK2ENT","FGDLVPAY","FGDISC","TERMORD" I ID=I D
+ ..S:VL[":" VL=$P(VL,":",2)
+ ..S ^[$$^W3MAIN]W3COLOR(CL,I)=VL
+ ;
+ ;
+ I SCR="W3COLORV" D  ;----------------------------------------------
+ .F I="BGNEXT","BGBODY","BGHD","FRHD","FGHDUS","FGHDMSD","FRHDFLD","WGHDFLD","FGFLD","WGFLD","BGTB","FRTB","FGITVW","FGADDVW","FGCMNTVW","FGENCR","FGODHD1","FGODHD2","FGSUGT","FGDLVPAY","FGBODY","FGTOT","MENUBO" D
+ ..I ID=I D
+ ...I $E(I,1,2)="BG",I'="BGHD" D SVBG S ^[$$^W3MAIN]W3COLOR(CL,I)=VL Q
+ ...I $E(I,1,2)="FG"!(I'="FR") S:VL[":" VL=$P(VL,":",2) S ^[$$^W3MAIN]W3COLOR(CL,I)=VL Q
+ ...S ^[$$^W3MAIN]W3COLOR(CL,I)=VL
+ ;
+ S OK=1
+ Q OK
+ ;
+ ;
+SETCOLOR ;
+ I ID=I D
+ .S:VL[":" VL=$P(VL,":",2)
+ .I $E(I,1,2)="BG",I'="BGHD" D SVBG
+ .I I="BCURGR" D SVBG
+ .S ^[$$^W3MAIN]W3COLOR(CL,I)=VL
+ Q
+ ;
+GETBG ;
+ I VL[":" S VL=$P(VL,":",2)
+ I VL["url" S VL=$P($P(VL,"url('",2),"'")
+ Q
+ ;
+SVBG ;
+ I VL[":" Q
+ I VL["." S VL="background-image:url('"_$$FUNC^%LCASE(VL)_"')" Q
+ I VL["-" Q
+ I VL["^" Q
+ S VL="background-color:"_VL
+ Q
+ 

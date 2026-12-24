@@ -1,0 +1,18 @@
+W3SHOWKV(NN) ; [ 07.11.22 07:25 ] [ 10.08.21 12:03 ] [ 26.06.18 14:26 ] 
+ N (JB,%ARG,NN,W4ABC)
+ N NMGL S NMGL=$G(W4ABC("GL"))
+ I NMGL="" S NMGL="PARSUG"
+ I NMGL="" Q ""
+ I NMGL'="PARSUG" Q $$H2U^%L1FRM($G(@$$^W4GL(NMGL)@(NN)))
+ ;
+ N SKOB1,SKOB2
+ S (SKOB1,SKOB2)=" "
+ I '$$^W4VWGR(NN) S SKOB1="[ ",SKOB2=" ]"
+ Q SKOB1_$$H2U^%L1FRM($G(@$$^W4GL("PARSUG")@(NN)))_SKOB2
+ 
+ 
+ 
+ 
+ 
+ 
+ 

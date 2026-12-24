@@ -1,0 +1,14 @@
+W4CONC(MC,HZM) ; [ 19.06.12 13:33 ] [ 15.11.08 13:58 ] [ 06.05.07 13:26 ]
+ N $ZT S $ZT="S zr=$R X ^ZT  ZG "_$ZL_":SVER^%L1X"
+ I '$D(TSS) D ^%L1TS
+ I MC=1 S TXT=$$SOAD^W4HZMST(HZM)_" "_HZM
+ I MC=2 S TXT=HZM
+ I MC=95 S TXT=HZM
+ I MC=99 D
+ .N TIMEH S TIMEH=$$HSBP^W4HZMST(HZM)
+ .I TIMEH?5N1","1N.N S TIMEH=$$T^%L1TIME(TIMEH)
+ .S TXT=TIMEH_" "_$$TSHL^W4HZMST(HZM)_" "_HZM
+ ;
+ ;;N ST S ST=+$G(@$$^W4DEVI@($P))_"~"_$H_"~"_$G(HZM)_"~"_MC_"~"_TXT
+ S @$$^W4MAIN("pccn")@($O(@$$^W4MAIN("pccn")@(999999),-1)+1)=MC_" "_$$NMB^W4HZMST(HZM)_" "_TXT_" "
+ Q

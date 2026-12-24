@@ -1,0 +1,480 @@
+W4HSBGET(NOM,CODDOC,WHO) ; [ 06.05.26 12:56 ] [ 06.07.25 04:50 ] [ 02.07.25 11:25 ] 
+ I '$G(NOM) Q
+ S CODDOC=$$CODDOC^W4KOTHSB(CODDOC)
+ I CODDOC="H"!(CODDOC="TZ"),NOM<0 S CODDOC="TZ",NOM=-NOM
+ ;
+ D PUT^%W3DEB("W4HSBGET","NOM=NOM & CODDOC=CODDOC &WHO=WHO")
+ K W4HSB
+ S NOM=+NOM
+ ;
+ I CODDOC="IPY" D GETPY(NOM) Q
+ ;
+ I $E(CODDOC)="I" Q:'$G(NOM)  D GETINP(CODDOC,$G(WHO),NOM) Q
+ ;
+ I CODDOC="HZMHC" D  Q  ; --- HAZAAT MAHIR MAHSHEV
+ .N STHB
+ .S STHB=$G(@$$^W4GL("HZMHC")@(NOM))
+ .S W4HSB("LKH")=$P(STHB,"\",12)
+ .I W4HSB("LKH")="",$P(STHB,"\",3) D
+ ..S W4HSB("LKH")=$P(STHB,"\",3)
+ ..I '$$DEFISLK^W4PRM S W4HSB("LKH")=$TR(W4HSB("LKH"),"-","")
+ .N LK S LK=W4HSB("LKH")
+ .S W4HSB("LKHNAME")=$P(STHB,"\",2)
+ .I W4HSB("LKHNAME")="" S W4HSB("LKHNAME")=$$LKH^W4L(LK)
+ .S W4HSB("TEL")=$P(STHB,"\",3)
+ .S W4HSB("PELE")=$P(STHB,"\",4)
+ .S W4HSB("KTV")=$$KTVMM^W4L(LK)
+ .S W4HSB("TOT")=$P(STHB,"\",6)
+ .S W4HSB("ISSUETIME")=$P(STHB,"\",8)
+ .S W4HSB("TODATE")=$P(W4HSB("ISSUETIME")," ")
+ .S W4HSB("DT")=$$^%L1DC(W4HSB("TODATE"),3)
+ .S W4HSB("MAM")=$P(STHB,"\",7)
+ .S W4HSB("AHMAM")=$P(STHB,"\",5)
+ .S W4HSB("LMAM")=$J(W4HSB("TOT")-W4HSB("MAM"),2,2)
+ ;
+ I CODDOC="HZ" D  Q  ; -- MEFURETET
+ .S STHB=$G(@$$^W4GL("W4ORD")@(NOM))
+ .S W4HSB("LKH")=$P(STHB,"\",1)
+ .S W4HSB("LKHNAME")=$P(STHB,"\",2)
+ .S W4HSB("KTV")=$P(STHB,"\",3)
+ .S W4HSB("EMAIL")=$$EMAIL^W4HZMST(NOM)
+ .S W4HSB("PELE")=$$PELE^W4HZMST(NOM)
+ .S W4HSB("TZ")=$P(STHB,"\",15)
+ .S W4HSB("TOT")=$P(STHB,"\",6)
+ .S W4HSB("TODATE")=$P(STHB,"\",4)
+ .S W4HSB("DT")=$$^%L1DC(W4HSB("TODATE"),3)
+ .N MAM S MAM=$P(STHB,"\",7)
+ .S W4HSB("MAM")=$J(MAM,2,2)
+ .S W4HSB("LMAM")=$J(W4HSB("TOT")-W4HSB("MAM"),2,2)
+ .N DTIS S DTIS=$G(@$$^W4GL("W4ORD")@(NOM,"MKR"))
+ .S W4HSB("OPRTRTZ")=$G(@$$^W4GL("W4ORD")@(NOM,"OPRTRTZ"))
+ .I W4HSB("OPRTRTZ")="" S W4HSB("OPRTRTZ")=$$OPRTRTZ
+ .S W4HSB("ISSUETIME")=$$DTM(DTIS)
+ .S W4HSB("HRA")=$P(STHB,"\",9)
+ .S W4HSB("MTB")=$P(STHB,"\",18)
+ .S W4HSB("BELONG")=$$^W4BLNORD(NOM)
+ ;
+ S W4HSB("HBMAS")=""
+ I CODDOC="H"!(CODDOC="HMK")!(CODDOC="TZ"),$G(NOM) D
+ .S W4HSB("HBMAS")=$$GETNOM9^W4HBMAS(NOM,CODDOC)
+ ;
+ I CODDOC="HMK" D  Q  ; -- MEFURETET
+ .N STHB S STHB=$G(@$$^W4GL("P1HB")@(NOM)) Q:STHB=""
+ .N HZ S HZ=$P(STHB,"\")
+ .S W4HSB("TOT")=$P(STHB,"\",5)
+ .S W4HSB("DT")=$P(STHB,"\",2)
+ .S W4HSB("TODATE")=$ZD(W4HSB("DT"),"DD.MM.YY")
+ .N DTIS S DTIS=$P(STHB,"\",3)
+ .S W4HSB("ISSUETIME")=$$DTM(DTIS)
+ .S W4HSB("AHMAM")=$$MAMD^W4L(W4HSB("DT"))
+ .
+ .I '$$NOMAM^W4PRM D
+ ..S W4HSB("LMAM")=W4HSB("TOT")*100/(100+W4HSB("AHMAM"))
+ ..S W4HSB("MAM")=W4HSB("TOT")-W4HSB("LMAM")
+ .
+ .I $$NOMAM^W4PRM,HZ D
+ ..N KF S KF=$G(@$$^W4ORD@(HZ,"KMAM"))
+ ..I 'KF!(KF=1) D  Q
+ ...S W4HSB("LMAM")=W4HSB("TOT")*100/(100+W4HSB("AHMAM"))
+ ...S W4HSB("MAM")=W4HSB("TOT")-W4HSB("LMAM")
+ ..
+ ..N OPRTRTZ S OPRTRTZ="" 
+ ..I $G(HZ),$G(@$$^W4ORD@(HZ,"OPRTRTZ")) S OPRTRTZ=^("OPRTRTZ")
+ ..S W4HSB("OPRTRTZ")=OPRTRTZ
+ ..I W4HSB("OPRTRTZ")="" S W4HSB("OPRTRTZ")=$$OPRTRTZ
+ ..N TOT2MAM S TOT2MAM=W4HSB("TOT")*KF
+ ..S W4HSB("LMAM")=TOT2MAM*100/(100+W4HSB("AHMAM"))
+ ..S W4HSB("MAM")=TOT2MAM-W4HSB("LMAM")
+ .
+ .S W4HSB("LMAM")=$J(W4HSB("LMAM"),2,2)
+ .S W4HSB("MAM")=$J(W4HSB("MAM"),2,2)
+ ;
+ I CODDOC="HZMH" G W4DOC
+ ;
+ N KLIN,LK,LK0
+ S KLIN=$$^W4GL("KLIN")_"("""_CODDOC_""")"
+ S LK0=$G(@KLIN@(NOM)) Q:LK0=""
+ N LK S LK=$P(LK0,"+")
+ S LK=$P(LK,"W")
+ S LK=$P(LK,"^")
+ ;
+ I LK0["+" D  Q  ; -- AUTO
+ .N NOM1 S NOM1=NOM I CODDOC="TZ" S NOM1=-NOM
+ .N STHB,STHBPR
+ .S STHB=$G(@$$^W4GL("P1LHB")@(LK,NOM1))
+ .S STHBPR=$G(@$$^W4GL("P1LHB")@(LK,NOM1,"PR"))
+ .
+ .S W4HSB("IGUL")=$G(@$$^W4GL("P1LHB")@(LK,NOM1,"IGUL"))
+ .
+ .N DTHB S DTHB=$P(STHB,"\",8)
+ .I $D(@$$^W4GL("P1LHB")@(LK,NOM1,"AHMAM"))#2 D
+ ..S W4HSB("AHMAM")=$G(@$$^W4GL("P1LHB")@(LK,NOM1,"AHMAM"))
+ .I '$D(@$$^W4GL("P1LHB")@(LK,NOM1,"AHMAM"))#2 D
+ ..S W4HSB("AHMAM")=$$MAMD^W4L(DTHB)
+ .N AHMAM S AHMAM=$G(W4HSB("AHMAM"))
+ .S W4HSB("LKH")=LK
+ .S W4HSB("LKHNAME")=$P(STHBPR,"\",1)
+ .I W4HSB("LKHNAME")="" S W4HSB("LKHNAME")=$$LKH^W4L(LK)
+ .S W4HSB("KTV")=$P(STHBPR,"\",2)
+ .I W4HSB("KTV")="" S W4HSB("KTV")=$$KTVMM^W4L(LK)
+ .S W4HSB("TZ")=$P(STHBPR,"\",3)
+ .I W4HSB("TZ")="" S W4HSB("TZ")=$$TZ^W4L(LK)
+ .S W4HSB("TOT")=$P(STHB,"\",4)
+ .S W4HSB("TODATE")=$ZD(DTHB,"DD.MM.YY")
+ .S W4HSB("DT")=$$^%L1DC(W4HSB("TODATE"),3)
+ .S W4HSB("SHUMMAM")=$$SHUMMAM(LK,NOM1) ;$G(@$$^W4GL("P1LHB")@(LK,NOM1,"HB","SHUMMAM"))
+ .I W4HSB("SHUMMAM")="" S W4HSB("SHUMMAM")=W4HSB("TOT")
+ .;;S W4HSB("LMAM")=$J(W4HSB("TOT")*100/(100+AHMAM),2,2)
+ .S W4HSB("MAM")=$J(W4HSB("SHUMMAM")*W4HSB("AHMAM")/(100+W4HSB("AHMAM")),2,2)
+ .S W4HSB("LMAM")=W4HSB("TOT")-W4HSB("MAM")
+ .S W4HSB("ISSUETIME")=$P(STHB,"\",3)
+ .S W4HSB("PAID")=$J($P(STHB,"\",5),2,2)
+ .S W4HSB("NCB")=$P(STHB,"\",6)
+ .S W4HSB("OPRTRTZ")=$G(@$$^W4GL("P1LHB")@(LK,NOM1,"OPRTRTZ"))
+ .I W4HSB("OPRTRTZ")="" S W4HSB("OPRTRTZ")=$$OPRTRTZ
+ .D HBHI
+ ;
+W4DOC ;
+ I $G(LK0)["W"!(CODDOC="HZMH") D  Q  ; -- MEFURETET
+ .N STHB,DOC S DOC=NOM
+ .I CODDOC'="HZMH" S DOC=+$P(LK0,"W",2)
+ .Q:'DOC
+ .S STHB=$G(@$$^W4GL("W4DOC")@(DOC))
+ .S W4HSB("COMMENT")=$P(STHB,"\",9)
+ .S W4HSB("LKH")=$P(STHB,"\",1)
+ .S W4HSB("LKHNAME")=$P(STHB,"\",2)
+ .S W4HSB("KTV")=$P(STHB,"\",3)
+ .S W4HSB("TODATE")=$P(STHB,"\",4)
+ .S W4HSB("DT")=$$^%L1DC(W4HSB("TODATE"),3)
+ .S W4HSB("TOT")=$P(STHB,"\",6)
+ .N MAM S MAM=$P(STHB,"\",7)
+ .S W4HSB("MAM")=$J(MAM,2,2)
+ .S W4HSB("LMAM")=$J(W4HSB("TOT")-W4HSB("MAM"),2,2)
+ .N DTIS S DTIS=$G(@$$^W4GL("W4DOC")@(DOC,CODDOC,"MKR"))
+ .S W4HSB("ISSUETIME")=$$DTM(DTIS) ;  $P(STHB,"\",8)
+ .S W4HSB("HRA")=$P(STHB,"\",9)
+ .S W4HSB("TZ")=$P(STHB,"\",15)
+ .S W4HSB("MTB")=$P(STHB,"\",18)
+ .S W4HSB("PAID")=$J($P(STHB,"\",19),2,2)
+ .S W4HSB("NCB")=$P(STHB,"\",20)
+ .I W4HSB("NCB")?.P D
+ ..S W4HSB("PAID")=0
+ ..S $P(@$$^W4GL("W4DOC")@(DOC),"\",19)=0
+ .S W4HSB("PRKUP")=$P(STHB,"\",21)
+ .D HBHI
+ .I CODDOC="HZMH" D
+ ..S W4HSB("NHB")=""
+ ..N NDOCHB S NDOCHB=$P(STHB,"\",20) Q:'NDOCHB
+ ..S NHB=$G(@$$^W4GL("W4DOC")@(NDOCHB,"H")) I NHB S W4HSB("NHB")=NHB Q
+ ..S NHB=$G(@$$^W4GL("W4DOC")@(NDOCHB,"TM")) I NHB S W4HSB("NHB")=NHB_"T" Q
+ ;
+ ;------------- YADANI
+ N STHB
+ ;
+ S STHB=$G(@$$^W4GL("KLF")@(LK,CODDOC,NOM))
+ N %ARG I CODDOC="HMK" S %ARG("VD")="HMK"
+ I $$HMK^W4LHB S STHB=$G(@$$^W4GL("KLF")@(LK,CODDOC,NOM,"HB"))
+ S W4HSB("LKH")=LK
+ S W4HSB("LKHNAME")=$P(STHB,"\",8)
+ I W4HSB("LKHNAME")="" S W4HSB("LKHNAME")=$$LKH^W4L(LK)
+ S W4HSB("KTV")=$P(STHB,"\",9)
+ I W4HSB("KTV")="" S W4HSB("KTV")=$$KTVMM^W4L(LK)
+ S W4HSB("LMAM")=$J($P(STHB,"\",1),2,2)
+ S W4HSB("TOT")=$J($P(STHB,"\",2),2,2)
+ I CODDOC="TZ" D
+ .S W4HSB("TOT")=-W4HSB("TOT")
+ .S W4HSB("LMAM")=-W4HSB("LMAM")
+ S W4HSB("TZ")=$G(@$$^W4GL("KLF")@(LK,CODDOC,NOM,"TZ"))
+ I W4HSB("TZ")="" S W4HSB("TZ")=$$TZ^W4L(LK)
+ S W4HSB("MAM")=$J(W4HSB("TOT")-W4HSB("LMAM"),2,2)
+ S W4HSB("TODATE")=$$^%L1DC($P(STHB,"\",4),1)
+ S W4HSB("DT")=$$^%L1DC(W4HSB("TODATE"),3)
+ S W4HSB("ISSUETIME")=$S($P(STHB,"\",7):$P(STHB,"\",7),1:W4HSB("TODATE"))
+ S W4HSB("HRA")=$G(@$$^W4GL("KLF")@(LK,"HP",NOM))
+ I $$HMK^W4LHB S STHB=$G(@$$^W4GL("KLF")@(LK,CODDOC,NOM,"HB","HP"))
+ S W4HSB("PAID")=$J($P(STHB,"\",5),2,2)
+ S W4HSB("NCB")=$P(STHB,"\",6)
+ S W4HSB("OPRTRTZ")=$G(@$$^W4GL("KLF")@(LK,CODDOC,NOM,"OPRTRTZ"))
+ I W4HSB("OPRTRTZ")="" S W4HSB("OPRTRTZ")=$$OPRTRTZ
+ D HBHI
+ ;
+ Q
+ ;
+ ;
+GETINP(VD,SPK,NDOC) ;
+ N DIR,STHB
+ I NDOC<0 S VD="IHBZ",NDOC=-NDOC
+ ;
+ I VD'="ITK" D
+ .S STHB=$G(@$$^W4GL("W4INP")@(SPK,VD,NDOC))
+ I VD="ITK" D
+ .S STHB=$G(@$$GL^W4TKDOC1@(NDOC))
+ ;
+ S W4HSB("SPK")=$P(STHB,"\",1)
+ S W4HSB("SPKNAME")=$P(STHB,"\",2)
+ S W4HSB("KTV")=$P(STHB,"\",3)
+ S W4HSB("TZ")=$P(STHB,"\",15)
+ S W4HSB("DESCR")=$P(STHB,"\",16)
+ S W4HSB("PDATE")=$P(STHB,"\",17)
+ S W4HSB("TOT")=$P(STHB,"\",6)
+ S W4HSB("ISSUETIME")=$P(STHB,"\",8)
+ S W4HSB("COMMENT")=$P(STHB,"\",9)
+ I W4HSB("ISSUETIME")="" S W4HSB("ISSUETIME")=$ZD($H,"DD.MM.YY  24:60")
+ S W4HSB("TODATE")=$P(STHB,"\",4)
+ I W4HSB("TODATE")="",$G(DAT) S W4HSB("TODATE")=DAT
+ S W4HSB("DT")=$$^%L1DC(W4HSB("TODATE"),3)
+ I 'W4HSB("PDATE") D
+ .S W4HSB("PDATE")=$$PDATE(SPK,W4HSB("TODATE"))
+ N MAM S MAM=$P(STHB,"\",7)
+ N AHMAM S AHMAM=$P(STHB,"\",5)
+ S W4HSB("MAM")=$J(MAM,2,2)
+ S W4HSB("AHMAM")=$J(AHMAM,2,2)
+ S W4HSB("LMAM")=$J(W4HSB("TOT")-W4HSB("MAM"),2,2)
+ S W4HSB("DISCNIS")=$P(STHB,"\",13)
+ S W4HSB("DMSH")=$P(STHB,"\",14)
+ ;
+ I VD="IHBZ" D
+ .S W4HSB("TOT")=-W4HSB("TOT")
+ .S W4HSB("MAM")=-W4HSB("MAM")
+ .S W4HSB("LMAM")=-W4HSB("LMAM")
+ ;
+ S W4HSB("TYPINGTIME")=$P(STHB,"\",8)
+ S W4HSB("HRA")=$P(STHB,"\",9)
+ S W4HSB("PAID")=$J($P(STHB,"\",19),2,2)
+ ; 
+ S W4HSB("NPY")=$P(STHB,"\",20)
+ ;
+ I W4HSB("NPY")?.P,'W4HSB("PAID"),VD="IHB" D PY2HB(VD,SPK,NDOC)
+ ;
+ I W4HSB("NPY")?.P D
+ .S W4HSB("PAID")=0
+ .I VD'="ITK",$D(@$$^W4GL("W4INP")@(SPK,VD,NDOC))=11 D
+ ..S $P(@$$^W4GL("W4INP")@(SPK,VD,NDOC),"\",19)=0
+ ;
+ I VD="ITK" D
+ .K W4HSB("MAM"),W4HSB("LMAM")
+ .S W4HSB("DEP")=$P($P(STHB,"\",3)," ")
+ .S W4HSB("DEPNAME")=$P($P(STHB,"\",3)," ",2,20)
+ Q
+ ;
+ ;
+GETPY(NOM) ;
+ N DIR,STHB
+ ;
+ S W4HSB("SPK")=$$SPK^W4PY(NOM)
+ S W4HSB("SPKNAME")=$$NAME^W4PY(NOM)
+ S W4HSB("KTV")=$$KTVMM^W4SPK(W4HSB("SPK"))
+ S W4HSB("TZ")=$$TZ^W4SPK(W4HSB("SPK"))
+ S W4HSB("PDATE")=$$PAYMDAT^W4PY(NOM)
+ S W4HSB("DT")=$$^%L1DC(W4HSB("PDATE"),3)
+ S W4HSB("PAID")=$$TOTPAID^W4PY(NOM)
+ S W4HSB("TOT")=W4HSB("PAID")
+ S W4HSB("TOPAY")=$$TOPAY^W4PY(NOM)
+ ;
+ S W4HSB("NPY")=""
+ N N S N="" F  S N=$O(@$$^W4GL("W4TSHL")@(NOM,"H",N)) Q:N=""  D
+ .N A S A=$G(^(N)) Q:'$P(A,"\",2)
+ .S W4HSB("NPY")=W4HSB("NPY")_($P(A,"\",2)_":"_N)_","
+ S W4HSB("NPY")=$E(W4HSB("NPY"),1,$L(W4HSB("NPY"))-1)
+ ;
+ Q
+ ;
+TOTHSB(LK,NOM) ;
+ N SUM S SUM=0
+ I $G(LK)="" Q 0
+ I $G(NOM)="" Q 0
+ N N S N="" F  S N=$O(@$$^W4GL("P1LHB")@(LK,NOM,"HB",N)) Q:N=""  I N?1N.N D
+ .S SUM=SUM+$P($G(^(N)),"\",3)
+ Q SUM
+ ;
+PDATE(SPK,DAT) ;
+ Q $ZD($$^%L1DC(DAT,3)+$$SHOTEF^W4SPK(SPK),"DD.MM.YY")
+ ;
+DTM(DTIS) ;
+ I '$G(DTIS) S DTIS=$H
+ I DTIS?5N1","1N.N S DTIS=$ZD(DTIS,"DD.MM.YY  24:60")
+ Q DTIS
+ ;
+HBHI ;
+ N NCB
+ S W4HSB("HBHI")=$P(STHB,"\",22)
+ S W4HSB("HBHITOT")=$P(STHB,"\",23)
+ N HBHI S HBHI=W4HSB("HBHI")
+ ;
+ I CODDOC="H",HBHI,'$G(W4HSB("PAID")) D
+ .N HICB S HICB=$$HICB(HBHI,$G(W4HSB("NCB")),"HI")
+ .S W4HSB("NCB")=$P(HICB,"\")
+ .S W4HSB("PAID")=$P(HICB,"\",2)
+ ;
+ I CODDOC="HI",HBHI,'$G(W4HSB("PAID")) D
+ .N HICB S HICB=$$HICB(HBHI,$G(W4HSB("NCB")),"H")
+ .S W4HSB("NCB")=$P(HICB,"\")
+ .S W4HSB("PAID")=$P(HICB,"\",2)
+ Q 
+ ;
+HICB(HBHI,NCB,CODD)
+ N (JB,HBHI,NCB,CODD)
+ S NCB=$G(NCB),PAID=0
+ ;
+ F I=1:1:$L(HBHI,",") D
+ .S NOM=$P(HBHI,",",I)
+ .N KLIN,LK,LK0,STHB
+ .S KLIN=$$^W4GL("KLIN")_"("""_CODD_""")"
+ .S LK0=$G(@KLIN@(NOM)) Q:LK0=""
+ .N LK S LK=$P(LK0,"+")
+ .S LK=$P(LK,"W")
+ .S LK=$P(LK,"^")
+ .;
+ .I CODD="H"!(CODD="TZ") D
+ ..I LK0["+" D  Q
+ ...N NOM1 S NOM1=NOM I CODD="TZ",NOM<0 S NOM1=-NOM
+ ...N STHB
+ ...S STHB=$G(@$$^W4GL("P1LHB")@(LK,NOM1))
+ ...S W4HSB("PAID")=$J($P(STHB,"\",5),2,2)
+ ...S W4HSB("NCB")=$P(STHB,"\",6)
+ ..
+ ..I $G(LK0)["W" D  Q  ; -- MEFURETET
+ ...N DOC S DOC=NOM
+ ...Q:'DOC
+ ...S STHB=$G(@$$^W4GL("W4DOC")@(DOC))
+ ...S W4HSB("PAID")=$J($P(STHB,"\",19),2,2)
+ ...S W4HSB("NCB")=$P(STHB,"\",20)
+ ..;
+ ..S STHB=$G(@$$^W4GL("KLF")@(LK,CODD,NOM))
+ ..S W4HSB("PAID")=$J($P(STHB,"\",5),2,2)
+ ..S W4HSB("NCB")=$P(STHB,"\",6)
+ .;
+ .I CODD="HI" D
+ ..S STHB=$G(@$$^W4GL("KLF")@(LK,CODD,NOM))
+ ..S W4HSB("PAID")=$J($P(STHB,"\",5),2,2)
+ ..S W4HSB("NCB")=$P(STHB,"\",6)
+ .;
+ .I $G(W4HSB("NCB")) D
+ ..I (","_NCB_",")[(","_W4HSB("NCB")_",") Q
+ ..S NCB=NCB_","_W4HSB("NCB")
+ .
+ .S PAID=PAID+$G(W4HSB("PAID"))
+ ;
+ I $E(NCB)="," S NCB=$E(NCB,2,$L(NCB))
+ Q NCB_"\"_PAID
+ ;
+SHUMMAM(LK,NOM) ; 
+ N SMAM
+ S SMAM=$G(@$$^W4GL("P1LHB")@(LK,NOM,"HB","SHUMMAM"))
+ N N S N=1 F  S N=$O(@$$^W4GL("P1LHB")@(LK,NOM,"HB",N)) Q:N=""  I N D
+ .N A S A=$G(^(N))
+ .S SMAM=SMAM+$P(A,"\",3)
+ Q SMAM 
+ ;
+ ;
+PY2HB(VD,SPK,NDOC)
+ N SP,STHB
+ S STHB=$G(@$$^W4GL("W4INP")@(SPK,VD,NDOC))
+ S SP=$P(STHB,"\")
+ N DATHB S DATHB=$P(STHB,"\",4)
+ N DTHB S DTHB=$$^%L1DC(DATHB,3)
+ I SP'=SPK Q
+ ;
+ N N,N1,SUM,SSUM,PY S PY="",SSUM=0
+ ;
+ S N="" F  S N=$O(@$$^W4GL("W4TSHL")@(N)) Q:N=""  D
+ .N ST,SP S ST=$G(^(N))
+ .S SP=$P(ST,"\") Q:SP'=SPK
+ .N DATTS S DATTS=$P(ST,"\",2)
+ .N DTTS S DTTS=$$^%L1DC(DATTS,3)
+ .I DTTS<(DTHB-180) Q
+ .I $D(^(N,"H",NDOC)) D
+ ..S SUM=+$G(^(NDOC))
+ ..S PY=PY_SUM_":"_N_",",SSUM=SSUM+SUM
+ ;
+ I $L(PY)>1 D
+ .S PY=$E(PY,1,$L(PY)-1)
+ .S W4HSB("NPY")=PY
+ .S W4HSB("PAID")=SSUM
+ .S $P(@$$^W4GL("W4INP")@(SPK,VD,NDOC),"\",19)=SSUM
+ .S $P(@$$^W4GL("W4INP")@(SPK,VD,NDOC),"\",20)=PY
+ ;
+ Q
+ ;
+ ;
+OPRTRTZ() ; 
+ N OPRTRTZ S OPRTRTZ=$G(@$$^W4PL@("OPRTRTZ")) 
+ I OPRTRTZ="" D
+ .N N S N=99999999
+ .F  S N=$O(@$$^W4GL("W4HBMAS")@("H",N),-1) Q:N=""  D  Q:OPRTRTZ
+ ..S OPRTRTZ=$G(^(N,"OPRTRTZ")) 
+ Q OPRTRTZ
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

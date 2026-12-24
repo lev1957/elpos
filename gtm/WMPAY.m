@@ -1,0 +1,276 @@
+WMPAY ; [ 29.04.16 12:17 ] [ 30.03.16 18:49 ] [ 26.10.15 17:01 ] 
+ Q
+ ;
+TSHMP(TSHMP) ;
+ N (JB,%ARG,%REM,TSHMP,ONESW,MPBON)
+ D ^WMIN
+ N HZM S HZM=$$GETP^%W1PRM("HZM") I '$$^W4ISORD(HZM) Q "ERRCD\NOTORDER"
+ I TSHMP>$$ITRA^W4HZMST(HZM) D  Q "ERRCD\SUMTOOBIG"
+TSHMP1 N MPSUM S MPSUM=TSHMP
+ S SHNH=$$SHNH^W4HZMST(HZM)
+ S MCARD=$$^WMPARAM("MPCARD")
+ S PIN=$$^WMPARAM("MPARM")
+ S NP=$$NEWNP^W4HZMP(HZM)
+ S @$$^W4HZMP(HZM,NP,"TSHMP")=TSHMP
+ ;
+ D VAL ; PRITIM
+ D TSU ; -- SHULAM BE MP
+ D TRA ; -- HAZMANA
+ D TDS ; -- HANAHA
+ ;
+ S TRT="T"
+ S MAS="N"
+ S MAM="0"
+ S PTF="0"
+ ;
+ S STR="TRT="_TRT_M1P("RZ")_"VAL="_VAL_M1P("RZ")_"TSU="_TSU_M1P("RZ")
+ S STR=STR_"MAS="_MAS_M1P("RZ")_"MAM="_MAM_M1P("RZ")
+ S STR=STR_"TRA="_TRA_M1P("RZ")_"TDS="_TDS_M1P("RZ")
+ ;
+ N FN S FN="ADD"
+ K @$$^W4GL("WMGT")@("RCV",JB,FN,"ITM")
+ ;
+ D
+ .S RES=$$^WMTRANS("ADD",$$ADD^WMPREPSN(MCARD,PIN,STR))
+ .I $G(RES)'=M1C("OK") Q
+ .N FN S FN="ADD"
+ .D ^WMRCV2V(FN)
+ .S SHALAV=""
+ .
+ .I $G(RCD),RCD<10 D
+ ..H 2 S FN="RDD" S RES=$$^WMTRANS(FN,$$RDD^WMPREPSN(MCARD,PIN,STR))
+ ..I $G(RES)'=M1C("OK") Q
+ ..D ^WMRCV2V("RDD>ADD")
+ .
+ .I $G(RCD) S RES=RCD_"\"_$$^WMGM(RCD,$$^WMERNM("ADD")) Q
+ .
+ .S COMP=COP
+ .S LKH=$$^WMMLKH(COP,MCARD)
+ .S ASM=TRI
+ .S SHUL=TRS
+ .
+ .S HNHMP=DIS
+ .S @$$^W4HZMP(HZM,NP,"CARD")=MCARD
+ .S @$$^W4HZMP(HZM,NP,"HNH")=HNHMP
+ .S @$$^W4HZMP(HZM,NP,"COP")=COP
+ .S @$$^W4HZMP(HZM,NP,"LKH")=LKH
+ .S @$$^W4HZMP(HZM,NP,"LKH1")=EMP
+ .S @$$^W4HZMP(HZM,NP,"ASM")=ASM
+ .
+ .I HNHMP D ^W4ADDPAR(HZM,$$CDHNHMP^WMPRM,1,-HNHMP,0,"zillk dgpd qtihlen")
+ .;
+ .I TRS D
+ ..N (JB,%ARG,COP,TRS,ASM,HZM,HNHMP,SHUL,SHULA,TSHL,NP) D ^W4IN
+ ..S TSHL=$$TSHL^W4HZMST(HZM)
+ ..S CUSN=$$^WMPREF_COP,ASR=TRS,LKAH=0,LKHNH=LKAH*ASR*.01,HZMLK=$G(ASM)
+ ..S P1HZHB2=""
+ ..S PTKCNT=$O(@$$^W4ORD@(HZM,"CB","ASR",99999),-1)+1
+ ..D KILL^%W1PRM("HBNOW") I '$$CRED(COP) D PUT^%W1PRM("HBNOW",1)
+ ..S MAKOR=1,LKHN=CUSN,FLP=0
+ ..S P1TNOPR=3 D ^W4ASR ;;K P1TNOPR
+ ..D ASR^W4HZTH(PTKCNT)
+ ..D KILL^%W1PRM("HBNOW")
+ ..S @$$^W4HZMP(HZM,NP)=PTKCNT
+ ..S @$$^W4HZMP(HZM,NP,"CRED")=$$CRED(COP)
+ .
+ .I $D(@$$^W4GL("WMGT")@("RCV",JB,FN,"ITM"))>9 D
+ ..N N,SUM,PRF S SUM=0,PRF=1,PRY=0,HNHMPP=0
+ ..S N="" F  S N=$O(@$$^W4GL("WMGT")@("RCV",JB,FN,"ITM",N)) Q:N=""  D
+ ...N A S A=$G(^(N)) Q:A=""
+ ...S VID=$P(A,M1P("RZV"),$L(A,M1P("RZV")))
+ ...
+ ...I VID["Y" D PCP(A) S PRY=1 Q  ; -- BONUS
+ ...
+ ...I VID["D" D
+ ....N KAMP,MHP,SUMP
+ ....S KAMP=$P(A,M1P("RZV"),3)*.01
+ ....S MHP=$P(A,M1P("RZV"),4)*.01
+ ....S SUMP=$P(A,M1P("RZV"),5)*.01
+ ....S HNHMPP=HNHMPP+(KAMP*MHP)-SUMP
+ ..
+ ..S @$$^W4HZMP(HZM,NP,"HNHMPP")=HNHMPP
+ ..I HNHMPP D
+ ...D ^W4ADDPAR(HZM,$$CDHNHMPP^WMPRM,1,-HNHMPP,0,"mihixtl dgpd qtihlen")
+ .
+ .
+ .S @$$^W4HZMP(HZM,NP,"SHUL")=SHUL
+ .I $G(ONESW) S @$$^W4HZMP(HZM,NP,"V")=1
+ .S MES0=$$^WMANS("ADD","MES0")
+ .
+ .I $L(MES0),TRS!HNHMP!$$CASHBACK^WMPRM D  ;-- MAKOR
+ ..N IND S IND=NP
+ ..S KOT=HZM_"-"_IND_";xewn;"_$S($$CRED(COP):" i`xy` oeayg",1:" qn zipeayg")_";"_$G(COP)_";"_TRI_";"_$G(EMP)
+ ..S MSG="{BIG}{RIGHT}"_$J(TRS+HNHMP,2,2)_" : dgpd iptl{NL}"
+ ..S MSG=MSG_"{BIG}{RIGHT}"_$J(HNHMP,2,2)_" : dgpd{NL}"
+ ..S MSG=MSG_"{BIG}{RIGHT}"_$J(TRS,2,2)_" : mley{SMALL}"
+ ..D ^WMPCMSG(MES0,MSG,KOT,$$^W4HZMP(HZM,NP,"PC"))
+ ..I PRY D ^W4CUT(PRINT,$G(%MDP("CUT")))
+ .
+ ;
+ D SET^WMANS("ADD","TSHMP",$J(TSHMP,2,2))
+ D SET^WMANS("ADD","HNHMPP",$J($G(HNHMPP),2,2))
+ S ITRA=TSHMP-$G(HNHMP)-$G(HNHMPP)-$G(TRS)
+ D SET^WMANS("ADD","ITRA",$J(ITRA,2,2))
+ ;
+ I RES D SET^WMANS("ADD","ERR",$P(RES,"\",2))
+ ;
+ D ^WMPREPVW("ADD")
+ ;
+ I $P(RES,"\")'=0 Q RES
+ ;
+ S N="" F  S N=$O(@$$^W4GL("WMGT")@("RCV",JB,FN,"ITM",N)) Q:N=""  D
+ .N A S A=$G(^(N)) Q:A=""
+ .N IND S IND=$O(@$$^W4ORD@(HZM,"MP","ITM",LKH,99999),-1)+1
+ .S @$$^W4ORD@(HZM,"MP","ITM",LKH,IND,N)=A
+ ;
+TSHMPE I '$G(ONESW) Q 0
+ Q $P(RES,"\")_";"_$G(HNHMP)_";"_$G(HNHMPP)_";"_$G(ASM)_";"_$G(TRS)
+ ;
+ ;
+VAL ;
+ N I,I1,PAR,N,N1,CODT,CODT1,PAR,COL,COLT,COLT1,SUMT,SUMT1
+ ;
+ S VAL="",I1=0
+ ;
+ F I=1:1 Q:'$D(@$$^W4ORD@(HZM,I))  D
+ .N A S A=$G(^(I)) Q:A=""
+ .S PAR=$$PAR(I)
+ .I 'PAR,PAR'="0" Q
+ .I $E(PAR)="-" Q
+ .S I1=I1+1
+ .N COL S COL=$$COL(I) Q:'COL
+ .S VAL=VAL_I1_M1P("RZV")_PAR_M1P("RZV")_COL_M1P("RZV")_$$PRC(I)_M1P("RZV")_$$SUM(I)_M1P("RZV")_"0"_M1P("RZR")
+ .
+ .S N="" F  S N=$O(@$$^W4ORD@(HZM,I,N)) Q:N=""  I N?1N.N D
+ ..I $D(^(N))<10 D  Q
+ ...S I1=I1+1
+ ...N COLT S COLT=$$COLT(I,N) Q:'COLT
+ ...S VAL=VAL_I1_M1P("RZV")_N_M1P("RZV")_COLT_M1P("RZV")_$$PRCT(I,N)_M1P("RZV")_$$SUMT(I,N)_M1P("RZV")_PAR_M1P("RZR")
+ ..
+ ..N COLT1,PRCT1
+ ..S N1="" F  S N1=$O(@$$^W4ORD@(HZM,I,N,N1)) Q:N1=""  I N1 D
+ ...S I1=I1+1,COLT1=100
+ ...N STT S STT=$G(^(N1))
+ ...S CODT1=$P(STT,"\") I CODT1 S COLT1=$J($P(STT,"\",3)*100,0,0)
+ ...I CODT1="" S CODT1=$P(STT,"\",4)
+ ...N PRCTSF S PRCTSF=$P(STT,"\",7)
+ ...I 'PRCTSF S PRCTSF=$P($G(@$$^W4ORD@(HZM,I,N)),"\",2)
+ ...S PRCT1=$J(PRCTSF*100,0,0)
+ ...S SUMT1=COLT1*PRCT1*.01
+ ...Q:CODT1=""
+ ...S VAL=VAL_I1_M1P("RZV")_CODT1_M1P("RZV")_COLT1_M1P("RZV")_PRCT1_M1P("RZV")_SUMT1_M1P("RZV")_PAR_M1P("RZR")
+ ;
+ I SHNH<0 D
+ .S I1=I1+1
+ .S VAL=VAL_I1_M1P("RZV")_"0"_M1P("RZV")_100_M1P("RZV")_$J(-SHNH*100,0,0)_M1P("RZV")_$J(-SHNH*100,0,0)_M1P("RZV")_"0"_M1P("RZR")
+ ;
+ I $G(DMSH) D
+ .S I1=I1+1
+ .S VAL=VAL_I1_M1P("RZV")_"0"_M1P("RZV")_100_M1P("RZV")_$J(DMSH*100,0,0)_M1P("RZV")_$J(DMSH*100,0,0)_M1P("RZV")_"0"_M1P("RZR")
+ ;
+ I $$CASHBACK^WMPRM,$G(MPBON) D
+ .S I1=I1+1
+ .S VAL=VAL_I1_M1P("RZV")_$$CASHBACK^WMPRM_M1P("RZV")_100_M1P("RZV")_"0"_M1P("RZV")_"0"_M1P("RZV")_"0"_M1P("RZR")
+ ;
+ S VAL=$E(VAL,1,$L(VAL)-1)
+ ;;W !,VAL
+ Q
+ ;
+TSU ;
+ S TSU=$J(MPSUM*100,0,0)
+ Q
+ ;
+TRA ;
+ S TRA=901_HZM
+ Q
+ ;
+TDS ;
+ N HNH S HNH=$$HNH^W4HZMST(HZM)
+ I HNH["=" S HNH=$P(HNH,"=",2)
+ I HNH<0 S HNH=0
+ S TDS=$J(HNH*100,0,0)
+ Q
+ ;
+A S A=$G(@$$^W4ORD@(HZM,NS)) Q
+ ;
+ ;
+PAR(NS) ;
+ D A
+ Q $P(A,"\")
+ ;
+COL(NS) ;
+ D A
+ Q $J($P(A,"\",5)*100,0,0)
+ ;
+PRC(NS) ;
+ D A
+ Q $P(A,"\",4)*100
+ ;
+SUM(NS) ;
+ N HN,STN S STN=$G(@$$^W4ORD@(HZM,NS+1))
+ N PARN,SUMN,SUM
+ S PARN=$P(STN,"\")
+ S SUMN=$P(STN,"\",7)
+ S SUM=$$COL(NS)*$$PRC(NS)*.01
+ I PARN["-",PARN["%" S SUM=SUM+(SUMN*100)
+ Q SUM
+ ;
+COLT(NS,TSF) ;
+ D AT
+ Q $P(AT,"\",3)*100
+ ;
+PRCT(NS,TSF) ;
+ D AT
+ Q $P(AT,"\",2)*100
+ ;
+SUMT(NS,TSF) ;
+ Q $$COLT(NS,TSF)*$$PRCT(NS,TSF)*.01
+ ;
+AT S AT=$G(@$$^W4ORD@(HZM,NS,TSF))
+ Q
+ ;
+PCP(A) ;
+ N CODP,COL,PRC,SUM D ^%L1TS
+ N GLPC S GLPC=$$^W4PC
+ S IND=$O(@GLPC@(PRINT,9999999),-1)+1
+ I PRF D  S PRF=0
+ .S @GLPC@(PRINT,IND)="" S IND=IND+1
+ .S @GLPC@(PRINT,IND)=$TR(": icizr yeninl qepea ihixtl i`kf gewl",TS0,TSS) S IND=IND+1
+ .S @GLPC@(PRINT,IND)="---------------------------------------" S IND=IND+1
+ .S @GLPC@(PRINT,IND)=$TR(": mekq : xign :zenk:      hixt my     :",TS0,TSS) S IND=IND+1
+ .S @GLPC@(PRINT,IND)="---------------------------------------" S IND=IND+1
+ ;
+ S CODP=$P(A,M1P("RZV"),2)
+ S COL=$P(A,M1P("RZV"),3)*.01
+ S PRC=$J($P(A,M1P("RZV"),4)*.01,2,2)
+ S SUM=$J($P(A,M1P("RZV"),5)*.01,2,2)
+ ;
+ N ST S ST=$J(SUM,7,2)_" "_$J(PRC,6,2)_" "_$J(COL,4)_" "_$J($TR($$SHEM^W4P(CODP),TS0,TSS),18)
+ S @GLPC@(PRINT,IND)=ST
+ Q
+ ;
+PCMP(SH) ;
+ N A S A=$G(@$$TMP@(SH)) Q:A=""
+ N CRED,COP,SHULA S CRED=$P(A,"\",8),COP=$P(A,"\",6),SHULA=$P(A,"\",3)
+ N KOT S KOT=HZM_"-"_SH_";wzrd;"_$S(CRED:" gelyn zcerz",1:" zipeayg")_";"_$G(COP)
+ D ^WMHEAD
+ Q
+ ;
+DELST(SH) ;
+ K @$$^W4ORD@(HZM,"MP","TMP",SH)
+ S %SC("DEL")=1
+ Q
+ ;
+TMP(STAM) ;
+ Q $$^W4MAIN("TMP")
+ ;
+TMPBG(STAM)
+ N A S A=$$TMP
+ Q $E(A,1,$L(A)-1)_","
+ ;
+CRED(COP) ;
+ I $$ISCR^W4L($$^WMPREF_COP) Q 1
+ Q 0
+ 
+ 
+ 

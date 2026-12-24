@@ -1,0 +1,6 @@
+WCRCV(STAM) ; [ 03.09.10 12:05 ] [ 01/13/2004  6:34 PM ] [
+ N A
+ R *A:@$$^WCG@("TOUT") E  Q WCC("NOCON")
+ S STRIN=$C(A)
+ F  R *A:1 Q:'$T  S STRIN=STRIN_$C(A)
+ Q WCC("OK")

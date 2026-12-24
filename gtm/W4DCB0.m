@@ -1,0 +1,103 @@
+W4DCB ; DOCH HESBONIOT                           [ 08.12.24 13:51 ] [ 06.03.17 22:38 ] [ 22.12.15 18:39 ] 
+ N (JB,%ARG,%REM)
+ Q:$G(%ARG("SHOW"))=0
+ D ^W4IN
+ D ^%W1ARG
+ I '$G(MELKH) S MELKH=""
+ I '$G(ADLKH) S ADLKH=99999999999
+ I '$G(MESUGL) S MESUGL=""
+ I '$G(ADSUGL) S ADSUGL=99999
+ S MESUGL1="" I MESUGL S MESUGL1=$G(@$$^W4GL("SUGL")@(MESUGL))
+ S ADSUGL1="" I ADSUGL S ADSUGL1=$G(@$$^W4GL("SUGL")@(ADSUGL))
+ ;
+ D GET
+ ;
+ S %SCRN=$$SCRN
+ D PCPRM^W4DMANY(%SCRN)
+ Q
+ ;
+GET ;
+ N KLIN S KLIN=$$^W4GL("KLIN")
+ N TMPREP S TMPREP=$$^W4MAIN("TMPREP")
+ K @TMPREP
+ K @$$^W4MAIN("TMPREPB")
+ ;
+ S I=0
+ S (SUMCB,SAH,SMZM,SBN,SCHK,SCA,SNIK)=0
+ ;
+ S N="" F  S N=$O(@KLIN@("CB",N)) Q:N=""  D
+ .S LK=$G(^(N))
+ .S SUGL=$$SUGL^W4L(LK)
+ .I $G(MESUGL),SUGL<MESUGL Q
+ .I $G(ADSUGL),SUGL>ADSUGL Q
+ .I $TR(LK,"-","")<$TR(MELKH,"-","") Q
+ .I $TR(LK,"-","")>$TR(ADLKH,"-","") Q
+ .D LINECB(N,LK)
+ Q
+ ;
+LINECB(N,LK) ;
+ D ^W4CBGET(N) Q:$D(W4CB)<10
+ ;
+ Q:'$G(W4CB("TODATE"))
+ ;
+ I $$^%L1DC(W4CB("TODATE"),3)<$$^%L1DC(DAT1,3) Q
+ I $$^%L1DC(W4CB("TODATE"),3)>$$^%L1DC(DAT2,3) Q
+ ;
+ I $G(%ARG("MESUM")),W4CB("TOT")<%ARG("MESUM") Q
+ I $G(%ARG("ADSUM")),W4CB("TOT")>%ARG("ADSUM") Q
+ ;
+ I $G(%ARG("MENOM")),N<%ARG("MENOM") Q
+ I $G(%ARG("ADNOM")),N>%ARG("ADNOM") Q
+ ;
+ S I=I+1
+ S @TMPREP@("G",I)=N_"\"_W4CB("TODATE")_"\"_LK_"\"_W4CB("LKHNAME")
+ S @TMPREP@("G",I)=@TMPREP@("G",I)_"\"_W4CB("TOT")
+ S @TMPREP@("G",I)=@TMPREP@("G",I)_"\"_W4CB("MZ")
+ S @TMPREP@("G",I)=@TMPREP@("G",I)_"\"_(W4CB("CH")+W4CB("BN"))
+ ;;S @TMPREP@("G",I)=@TMPREP@("G",I)_"\"_W4CB("BN")
+ S @TMPREP@("G",I)=@TMPREP@("G",I)_"\"_W4CB("CA")
+ S @TMPREP@("G",I)=@TMPREP@("G",I)_"\"_W4CB("NIK")
+ S SUMCB=SUMCB+1
+ S SAH=SAH+W4CB("TOT")
+ S SMZM=SMZM+W4CB("MZ")
+ S SCHK=SCHK+W4CB("CH")+W4CB("BN")
+ ;;S SBN=SBN+W4CB("BN")
+ S SNIK=SNIK+W4CB("NIK")
+ S SCA=SCA+W4CB("CA")
+ Q
+ ;
+CHKPRM(STAM) ;
+ D PUT^%W3DEB("W4DCB-CHKPRM","MELKH=MELKH & ADLKH=ADLKH & DAT1=DAT1 & DAT2=DAT2")
+ I '$$DATVLD(DAT1) Q "0;DATENOTVALID;;DAT1ID"_$$DATVLD(DAT1)
+ I '$$DATVLD(DAT2) Q "0;DATENOTVALID;;DAT2ID"_$$DATVLD(DAT2)
+ I $$^%L1DC(DAT2,3)<$$^%L1DC(DAT1,3) Q "0;RANGENOTVALID;;DAT1IDdd"
+ I MELKH>ADLKH Q "0;RANGENOTVALID;;MELKH"
+ ;;I VD<1!(VD>3) Q "0;DATAINVALID;;VD"
+ Q 1
+ ;
+DATVLD(DAT) ;
+ Q $$DATVLD^W4REPSCR(DAT)
+ ;
+SCRN(STAM) Q "W4DCB"
+ ;
+TR ;
+ N A S A=$G(@$$^W4MAIN("TMPREP")@("G",BG))
+ N LK S LK=$$LKG(A)
+ N CB S CB=$$CBG(A)
+ W " style=""cursor:pointer;color:black;font-size:"_$$^W3FSZ(11)
+ I '($G(K)#2) W ";background-color:#eae0d3"
+ W """"
+ W " onClick=""ShowReceipt('"_CB_"','"_LK_"','ifr')"""
+ Q
+ ;
+TD ;
+ Q
+LKG(A) ;
+ Q $P(A,"\",3)
+ ;
+CBG(A) ;
+ Q $P(A,"\")
+ ;
+ 
+ 
+ 

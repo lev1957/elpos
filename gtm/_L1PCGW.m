@@ -1,0 +1,4 @@
+%L1PCGW(%REPN) ; SHIRINA DOCHA [ 05/23/99  5:23 PM ] [ 09/01/97  9:27 AM ]
+ I $D(%L1PC("GW")) Q %L1PC("GW")
+ I $G(^rep(%REPN,"LPT"))="B" Q 75
+ Q 122

@@ -1,0 +1,62 @@
+W3ENCR(PRM) ; [ 30.01.20 12:13 ] [ 19.01.20 10:12 ] [ 14.01.20 04:16 ] 
+ N NMB,DAT,SHAA,DT,TM,JB,ORIG
+ S JB=$P(PRM,";")
+ S ORIG=$P(PRM,";",2)
+ I $L(ORIG)=1 Q ORIG
+ S NMB=$$NMB^W3HZMST(JB)
+ S NMB=$TR(NMB,"!-","")
+ S DAT=$$DAT^W3HZMST(JB)
+ S SHAA=$$SHAA^W3HZMST(JB)
+ S DT=$$^%L1DC(DAT,3)
+ S TM=$P(SHAA,":")*3600+($P(SHAA,":",2)*60)
+ S ORIG=ORIG+(NMB*JB)
+ S ORIG=ORIG+(DT*TM)
+ S ORIG=ORIG+(17101957*JB)
+ N J,O S O="" F J=1:1:$L(ORIG) S O=O_$C($A(ORIG,J)+18)
+ Q O
+ ;
+DESCR(HZW,ORIG,GL)
+ I $L($G(ORIG))<2 Q $G(ORIG)
+ N OU S OU=""
+ I ORIG["^" D  Q $E(OU,1,$L(OU)-1)
+ .N J F J=1:1:$L(ORIG,"^") S OU=OU_$$DESCR1(HZW,$P(ORIG,"^",J),$G(GL))_"^"
+ I ORIG[";" D  Q $E(OU,1,$L(OU)-1)
+ .N J F J=1:1:$L(ORIG,";") S OU=OU_$$DESCR1(HZW,$P(ORIG,";",J),$G(GL))_";"
+ ;
+ Q $$DESCR1(HZW,ORIG,$G(GL))
+ ;
+DESCR1(HZW,ORIG,GL)
+ I $L($G(ORIG))<2 Q $G(ORIG)
+ N NMB,DAT,SHAA,DT,TM
+ I $G(GL)="" S GL="^W3ORD"
+ I '$D(@GL@(HZM)),$D(@$$^W3TMPORD@(HZM)) S GL=$$^W3TMPORD_"("_HZM_")"
+ S NMB=$$NMB^W3HZMST(HZM,GL)
+ S NMB=$TR(NMB,"!-","")
+ S DAT=$$DAT^W3HZMST(HZM,GL)
+ S SHAA=$$SHAA^W3HZMST(HZM,GL)
+ S DT=$$^%L1DC(DAT,3)
+ S TM=$P(SHAA,":")*3600+($P(SHAA,":",2)*60)
+ I $L(ORIG)<2 Q ORIG
+ I ORIG'["^" Q $$DESCRO(HZM,ORIG,NMB,DT,TM)
+ N OUT S OUT=""
+ N I F I=1:1:$L(ORIG,"^") D
+ .S OUT=OUT_$$DESCRO(HZM,$P(ORIG,"^",I),NMB,DT,TM)_";"
+ Q $E(OUT,1,$L(OUT)-1)
+ ;
+DESCRO(HZM,ORIG,NMB,DT,TM) ;
+ N J,O S O="" F J=1:1:$L(ORIG) S O=O_$C($A(ORIG,J)-18)
+ S O=O-(17101957*HZM)
+ S O=O-(DT*TM)
+ S O=O-(NMB*HZM)
+ Q O
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

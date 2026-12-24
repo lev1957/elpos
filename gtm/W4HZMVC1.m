@@ -1,0 +1,218 @@
+W4HZMVC1(HZM,PRPC) ;  [ 31.08.23 13:16 ] [ 06.03.23 14:00 ] [ 02.03.23 10:20 ] 
+ N (JB,%ARG,%REM,HZM,HSBENG,PRPC) S P1DZ=$$^W4DZ
+ ;
+ I $G(HZM)<1 Q
+ I $$^W4CLOSE(HZM) D PCET(HZM) Q
+ ;
+ D GL
+ I '$D(@GLMVC) Q
+ I '$D(@GLSET) Q
+ I '$D(@GLORD) Q
+ ;
+ D GETHNH(HZM)
+ ;
+ D LASTMVC1
+ ;
+ I $D(@GLTMP)<10 D
+ .D CLR(HZM)
+ ;
+ S MVC="" F  S MVC=$O(@GLTMP@(MVC)) Q:MVC=""  D
+ .S GETHNH=$G(^(MVC))
+ .D CLR(HZM,MVC)
+ .D SETIND(HZM,MVC,GETHNH)
+ .I $G(PRPC) D PC(HZM,MVC,GETHNH)
+ ;
+ D PUT^W4HZMST(HZM,"HNH",$$SHNH^W4HZMST(HZM))
+ S TSHL=$$TOTORD^W4HZMST(HZM)
+ K @GLTMP
+ Q
+ ;
+ ;
+GETHNH(HZM) ;
+ N (JB,%ARG,%REM,HZM)
+ S DZ=$$^W4DZ
+ D GL
+ S I="" F  S I=$O(@GLORD@(I)) Q:I=""  I I?1N.N D
+ .S PAR=$$PAR(HZM,I) Q:'PAR
+ .S QN=$$QN(HZM,I)
+ .S MHORD=$$MH(HZM,I)
+ .S MVC="" F  S MVC=$O(@GLMVC@(MVC)) Q:MVC=""  D
+ ..S A=$G(^(MVC,1))
+ ..S DT1=$$GETMVC(MVC,"DT1")
+ ..S DT2=$$GETMVC(MVC,"DT2")
+ ..I DZ<DT1!(DZ>DT2) Q
+ ..S SET=$$GETMVC(MVC,"SET") Q:'SET
+ ..S MVCQN(MVC)=$$GETMVC(MVC,"QN")
+ ..I $D(@GLSET@(SET,PAR)) D
+ ...S PARSET(MVC)=$G(PARSET(MVC))+QN
+ ...S PARSETS(SET,MVC)=$G(PARSETS(SET,MVC))+QN
+ ...S PARSETS(SET,MVC,PAR,+MHORD)=$G(PARSETS(SET,MVC,PAR,+MHORD))+QN
+ ;
+ K QNMAX,MVCMAX,DIFMIN
+ S DIFMIN=99999
+ S SET="" F  S SET=$O(PARSETS(SET)) Q:SET=""  D
+ .S MVC="" F  S MVC=$O(PARSETS(SET,MVC)) Q:MVC=""  D
+ ..S DIF=PARSETS(SET,MVC)-$G(MVCQN(MVC))
+ ..I DIF<0 Q
+ ..I DIF<DIFMIN K RZN
+ ..S RZN(SET,MVC)=DIF,DIFMIN=DIF 
+ ;
+ S SET="" F  S SET=$O(PARSETS(SET)) Q:SET=""  D
+ .S MVC="" F  S MVC=$O(PARSETS(SET,MVC)) Q:MVC=""  D
+ ..I '$D(RZN(SET,MVC)) D
+ ...K PARSETS(SET,MVC)
+ ...K PARSET(MVC)
+ ;
+ K @GLTMP
+ S MVC="" F  S MVC=$O(PARSET(MVC)) Q:MVC=""  D
+ .S QNORD=PARSET(MVC) Q:'QNORD
+ .;
+ .S MVC1=$G(@GLMVC@(MVC))
+ .S SETMVC=$$GETMVC(MVC,"SET") I 'SETMVC Q
+ .S SETMVC1=$G(@GLSET@(SETMVC))
+ .S QNMVC=$$GETMVC(MVC,"QN") I 'QNMVC Q
+ .I QNORD<QNMVC Q
+ .S HNHMVC=0
+ .D
+ ..N MHMVC S MHMVC=$$GETMVC(MVC,"MH")
+ ..I MHMVC D  Q
+ ...S HNH=0
+ ...N PAR,MH,QN
+ ...S PAR="" F  S PAR=$O(PARSETS(SETMVC,MVC,PAR)) Q:PAR=""  D
+ ....S MH="" F  S MH=$O(PARSETS(SETMVC,MVC,PAR,MH)) Q:MH=""  D
+ .....I MHMVC<MH D 
+ ......S QN=$G(PARSETS(SETMVC,MVC,PAR,MH))
+ ......S HNH=HNH+(QN*(MH-MHMVC))
+ ..
+ ..S HNHMVC=$$GETMVC(MVC,"HNH") Q:'HNHMVC
+ ..S HNH=$J(HNHMVC*(QNORD\QNMVC),2,2)
+ .
+ .S @GLTMP@(MVC)=HNH_";"_MVC1_";"_QNORD_";"_SETMVC_";"_SETMVC1_";"_QNMVC_";"_HNHMVC
+ Q
+ ;
+ ;
+GL ;
+ S GLORD=$$^W4ORD_"(HZM)"
+ S GLMVC=$$^W4GL("W4MVC1")
+ S GLSET=$$^W4GL("P1SETM")
+ S GLTMP=$$^W4MAIN("TMPM")
+ Q
+ ;
+PAR(HZM,I)
+ D GL
+ Q $P($G(@GLORD@(I)),"\")
+ ;
+QN(HZM,I) ;
+ D GL
+ Q $P($G(@GLORD@(I)),"\",5)
+ ;
+MH(HZM,I) ;
+ D GL
+ N MH S MH=$P($G(@GLORD@(I)),"\",4)
+ N AH S AH=$P($G(@GLORD@(I+1)),"\")
+ I $E(AH)="-",AH["%" S MH=MH*(100+AH)*.01
+ Q $J(MH,2,2)
+ ;
+GETMVC(MVC,PRM) ;
+ N A S A=$G(@GLMVC@(MVC,1))
+ I PRM="SET" Q $P(A,"\",1)
+ I PRM="QN" Q $P(A,"\",2)
+ I PRM="HNH" Q $P(A,"\",3)
+ I PRM="DT1" Q $$^%L1DC($P(A,"\",4),3)
+ I PRM="DT2" Q $$^%L1DC($P(A,"\",5),3)
+ I PRM="MH" Q +$P(A,"\",6)
+ Q ""
+ ;
+CLR(HZM,MVC) ;
+ N N,A,WHO
+ S N="" F  S N=$O(@GLORD@("CB","HNH1",N)) Q:N=""  I N D
+ .S A=$G(^(N))
+ .S WHO=$P(A,"*",3)
+ .I $G(MVC) I $P(WHO,"-",1,2)=("MVC1-"_MVC) K @GLORD@("CB","HNH1",N)
+ .I '$G(MVC) I WHO["MVC1-" K @GLORD@("CB","HNH1",N)
+ Q
+ ;
+SETIND(HZM,MVC,GETHNH) ;
+ N N,A,WHO,HNH
+ S IND=$O(@GLORD@("CB","HNH1",9999),-1)+1
+ S HNH=$J(GETHNH,2,2)
+ S @GLORD@("CB","HNH1",IND)=HNH_"*"_$H_"*MVC1-"_MVC_"-"_GETHNH
+ S @GLORD@("MVC1")=$ZD($H,"DD.MM.YY  24:60")
+ Q
+ ;
+PC(HZM,MVC,GETHNH) ;
+ D ^W4MDPPC Q:'$D(%MDP("B"))
+ D PRS^%L1FRM(GETHNH,"HNH;MVC1;QNORD;SETMVC;SETMVC1;QNMVC;HNHMVC",";")
+ D KAV(20)
+ I '$D(HSBENG) D
+ .N GWPC S GWPC=40
+ .I '$G(@$$^W4PRM@("MVCSHORT")) S TXT=%MDP("B")_$$CENTRB^%L1FRM(MVC1,GWPC)_%MDP("N") D S1
+ .N WORD S WORD="zecigi"
+ .I QNORD#1 S WORD="b""w",QNORD=$J(QNORD,3,3)
+ .I '$G(@$$^W4PRM@("MVCSHORT")) S TXT=%MDP("BB")_$$CENTRB^%L1FRM("!!! rvana !!!",GWPC)_%MDP("N") D S1
+ .S TXT=%MDP("B")_$$CENTRB^%L1FRM(WORD_" "_QNORD_" zipw",GWPC)_%MDP("N") D S1
+ .S TXT=%MDP("B")_$$CENTRB^%L1FRM(SETMVC1,GWPC)_%MDP("N") D S1
+ .S TXT=%MDP("B")_$$CENTRB^%L1FRM("dgpd g""y "_HNH_" law",GWPC)_%MDP("N") D S1
+ ;
+ I $D(HSBENG) D
+ .S TXT=%MDP("B")_$$CENTRB^%L1FRM("COGRAGULATIONS - SALE !!!",GWPC)_%MDP("N") D S1
+ .S TXT=%MDP("B")_$$CENTRB^%L1FRM("GET "_HNH_" NIS DISCOUNT",GWPC)_%MDP("N") D S1
+ D KAV(20)
+ Q
+ ;
+KAV(WD) ;
+ I '$G(WD) S WD=19
+ S TXT=%MDP("B")_$TR($J("",WD)," ","*")_%MDP("N") D S1
+ Q
+ ;
+S1 ;
+ D S1^W4HZTH
+ Q
+ ;
+PCET(HZM) ;
+ N (JB,%ARG,%REM,HZM,HSBENG)
+ S N="" F  S N=$O(@$$^W4ORD@(HZM,"CB","HNH1",N)) Q:N=""  I N?1N.N D
+ .S A=$G(^(N))
+ .S WHO=$P(A,"*",3)
+ .I WHO["MVC1-" D
+ ..S MVC=$P(WHO,"-",2)
+ ..S GETHNH=$P(WHO,"-",3)
+ ..D PC(HZM,MVC,GETHNH)
+ Q
+ ;
+LASTMVC1
+ N N,A,WHO,OKMVC1 S OKMVC1=0
+ S N="" F  S N=$O(@GLORD@("CB","HNH1",N)) Q:N=""  I N D
+ .S A=$G(^(N))
+ .S WHO=$P(A,"*",3)
+ .I WHO["MVC1-" S OKMVC1=1
+ ;
+ I OKMVC1 S @GLORD@("LASTMVC1")=$O(@GLORD@(99999),-1)
+ Q
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

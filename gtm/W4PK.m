@@ -1,0 +1,17 @@
+W4PK(PAR,PRKUP) ; [ 18.10.14 17:45 ] [ 27.07.14 09:27 ] [ 26.07.14 13:03 ]
+ I $G(PAR)="" Q ""
+ I $G(PRKUP)="" S PRKUP=1
+ I 'PRKUP Q PAR
+ I $E(PAR)="K" Q PAR
+ I $$ONEGLPAR^W3PRM Q PAR
+ Q "K"_PAR
+ ;
+CLR(PAR) ;
+ I $G(PAR)="" Q ""
+ I $E(PAR)="K",'$$ONEGLPAR^W3PRM Q $E(PAR,2,20)
+ Q PAR
+ ;
+KP(PAR) ;
+ I $G(PAR)="" Q 0
+ I $E(PAR)="K",'$$ONEGLPAR^W3PRM Q 1
+ Q 0

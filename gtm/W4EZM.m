@@ -1,0 +1,61 @@
+W4EZM ; [ 09.08.14 07:06 ] [ 30.07.14 14:48 ] [ 29.07.14 13:24 ]
+ Q
+GLEZM(STAM) ;
+ Q $$^W4GL("MLEZM")
+ ;
+GLEZMI(STAM) ;
+ Q $$^W4GL("MLEZMI")
+ ;
+TMP(STAM) ;
+ Q "^[$$^W3MAIN]TMPEZM(JB)"
+ ;
+MANOT(MAIN,PRTMP) ;
+ I $G(MAIN)="" Q 1
+ I $G(PRTMP) Q +$G(@$$TMP@(MAIN))
+ Q +$G(@$$GLEZM@(MAIN))
+ ;
+CD(A) ;
+ Q $P(A,"\")
+ ;
+NAME(A) ;
+ Q $P(A,"\",2)
+ ;
+EM(A) ;
+ Q $P(A,"\",3)
+ ;
+EM1(A) ;
+ N MD S MD=$$EM(A) I MD="" Q "&nbsp;"
+ Q $$H2U^%L1FRM($G(@$$^W4GL("MLMIDA")@(MD)))
+ ;
+QNETTO(A) ;
+ Q $P(A,"\",4)
+ ;
+AHEX(A) ;
+ Q $P(A,"\",5)
+ ;
+ALUT(CD,A) ;
+ I '$$KP^W4PK(CD),$D(@$$GLEZM@(CD))>9,$$MANOT(CD) Q $$TOTALUT^W4EZMIDK(CD)/$$MANOT(CD)
+ Q $P(A,"\",6)
+ ;
+SUMST(CD,A) ;
+ N AHEX S AHEX=$$AHEX(A) I 'AHEX Q 0
+ N KF S KF=$$NEWKF^W4PRT($$EM(A),$$EMSFR^W4PRT(CD))
+ S:KF KF=1
+ Q $J($$QNETTO(A)*$$ALUT(CD,A)*KF*100/AHEX,2,2)
+ ;
+QNST(A) ;
+ N AHEX S AHEX=$$AHEX(A) I 'AHEX Q 0
+ Q $J($$QNETTO(A)*100/AHEX,2,2)
+ ;
+QNONE(MAIN,PRT,PRTMP) ;
+ N MANA S MANOT=$$MANOT(MAIN,$G(PRTMP))
+ I 'MANOT Q ""
+ N A I '$G(PRTMP) S A=$G(@GLEZM@(MAIN,PRT))
+ I $G(PRTMP) S A=$G(@$$TMP@(MAIN,PRT))
+ I A="" Q ""
+ N EM S EM=$$EM(A)
+ N EMSFR S EMSFR=$$EMSFR^W4PRT(PRT)
+ N KF S KF=1 I $L(EM),$L(EMSFR),EM'=EMSFR D
+ .S KF=$$NEWKF^W4PRT(EM,EMSFR)
+ Q $J($$QNST(A)*KF/MANOT,3,3)
+ ;

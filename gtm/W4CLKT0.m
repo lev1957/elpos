@@ -1,0 +1,47 @@
+W4CLKT ; [ 28.07.19 17:05 ] [ 22.07.19 17:42 ] [ 02.05.19 10:27 ] 
+ I $G(@$$^W4PRM@("ALLHREQ")) D ^W4CLKS Q
+ ;
+ K %L1PC
+ S %REPN("MEDAT")=MEDAT,%REPN("ADDAT")=ADDAT
+ S %REPN("FLSLR")=FLSLR
+ S %REPN("DAT","NM")=$$TV^%W1DICT($$^%W1LNG,"DATE")
+ S %REPN("PRTN")=$$^%W1JB
+ S %REPN="W4CLKT"
+ Q:'$D(JB)
+ K @$$^%W1GLPRM
+ S @$$^%W1GLPRM@("BEGIN")=1
+ M @$$^%W1GLPRM@("REPN")=%REPN
+ D PUT^%W1PRM("HRFREP","w4clkt.jsp?JB="_JB)
+ Q
+ ;
+ ;
+GET(JB,DAT11,DAT21,FLSLR) ;
+ N (JB,%ARG,DAT11,DAT21,FLSLR)
+ S W4CLKT=""
+ D PUT^%W3DEB("W4CLKT-GET","DAT11=DAT11 & DAT21=DAT21 & FLSLR=FLSLR")
+ D GET^W4CLKTOT
+ D PUT^%W1PRM("W4CLKT",1)
+ Q
+ ;
+SH ;
+ N ST S ST=$G(@GLOB)
+ S STRING=$P(ST,"\")
+ S STRING1=$P(ST,"\",2)
+ I STRING<MESTRING!(STRING>ADSTRING) S OK=0 Q
+ S SUG=$$KVZ^W4LEVPR(STRING)
+ I SUG<MESUG!(SUG>ADSUG) S OK=0 Q
+ S SUG1=$$KVZ1^W4LEVPR(STRING)
+ N J F J=1:1:12 S @("x"_J)=$P(ST,"\",J+2)
+ S x5=x1+x2+x3+x4
+ Q
+ ;
+DHOV(OV,MEDAT,ADDAT,FLSLR)
+ N TO S TO="w4levtypreport.jsp?JB="_$G(JB)_"&MEDAT="_MEDAT_"&ADDAT="_ADDAT_"&MESTRING="_OV_"&ADSTRING="_OV_"&FLSLR="_$G(FLSLR)
+ W " style=""cursor:pointer"
+ W """"
+ W " onClick=""ShowIfr('ifr','"_TO_"')"" "
+ Q
+ 
+ 
+ 
+ 

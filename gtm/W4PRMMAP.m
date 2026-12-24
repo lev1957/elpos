@@ -1,0 +1,36 @@
+W4PRMMAP ; [ 09.09.21 08:16 ] [ 09.08.17 12:46 ] [ 06.08.17 14:04 ] 
+GET ;
+ F II="CENTER","CRD1","INFO1","CRD2","INFO2","CRD3","INFO3","CRD4","INFO4" D
+ .S @II=$G(@$$^W4PRM@("MAP",$$NMAP,II))
+ ;
+ S ZOOM=$G(@$$^W4PRM@("MAP","ZOOM"))
+ Q
+ ;
+SAVE(PARAM) ;
+ N (JB,%ARG,%REM,PARAM)
+ D PUT^%W3DEB("W4PRMMAP-SAVE","PARAM=PARAM")
+ F II=1:1:$L(PARAM,";") D
+ .N COUP S COUP=$P(PARAM,";",II)
+ .N A,B S A=$P(COUP,"="),B=$P(COUP,"=",2)
+ .Q:$E(A)'?1A  S @A=B
+ ;
+ F II="CENTER","CRD1","INFO1","CRD2","INFO2","CRD3","INFO3","CRD4","INFO4" D
+ .I II'["INFO" S @$$^W4PRM@("MAP",$$NMAP,II)=$G(@II)
+ .I II["INFO" S @$$^W4PRM@("MAP",$$NMAP,II)=$$INVH^%L1FRM($G(@II))
+ ;
+ S @$$^W4PRM@("MAP","ZOOM")=ZOOM
+ Q 1
+ ;
+NMAP(STAM) ;  
+ Q 1 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

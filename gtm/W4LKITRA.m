@@ -1,0 +1,24 @@
+W4LKITRA ; [ 29.09.15 10:36 ] [ 15.01.13 08:12 ] [ 06.07.12 10:40 ]
+CUST ;
+ N LKH
+ K %SC("ER")
+ S LKH=VL
+ I '$$^W4ISCDLK(LKH) D  Q
+ .S %SC("ER")=1
+ .S %SC("ER","MSG")="FINDCUST"
+ ;
+ I '$$DC^W4L(LKH) D  Q
+ .S %SC("ER")=1
+ .S %SC("ER","MSG")="CUSTOMERNOTEXIST"
+ ;
+ I '$$ISCR^W4L(LKH) D  Q
+ .S %SC("ER")=1
+ .S %SC("ER","MSG")="CUSTNOTCREDIT"
+ ;
+ Q
+ ;
+INIT ;
+ D CLEAR^W4SCASK
+ D PUT^%W1PRM("VP","ITRA")
+ D CREATE^W4ASK("ITRA","ITRA")
+ Q

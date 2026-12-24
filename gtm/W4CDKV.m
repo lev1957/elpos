@@ -1,0 +1,3 @@
+W4CDKV(STAM) ; [ 07.11.17 11:59 ] [ 
+ I $G(%ARG("CDKV")) Q %ARG("CDKV")
+ Q $$GETP^%W1PRM("CDKV")

@@ -1,0 +1,26 @@
+WMHEAD ; [ 06.09.15 10:24 ] [ 23.08.15 08:14 ] [ 16.12.08 01:48 ]
+ N (JB,%ARG,KOT)
+ N MAS,POP,SPK
+ D ^WMIN
+ S MAS(10)=$ZD($H,"24:60  DD/MM/YY")
+ S POP=$$POPSETUP^WMPRM Q:POP=""
+ S SPK=$P(POP,M1P("RZV"))
+ I SPK["POP=" S SPK=$P(SPK,"POP=",2,20)
+ ;
+ I $D(KOT) D
+ .S MAS(7)=$P(KOT,";"),MAS(6)=$P(KOT,";",2)
+ .S MAS(7)=MAS(7)_$J("",18-$L(MAS(7))\2)
+ .S MAS(5)=$P(KOT,";",3)
+ .S MAS(30)=$P(KOT,";",4)
+ .S MAS(32)=$P(KOT,";",6)
+ .S MAS(34)=$P(KOT,";",8)
+ .S MAS(36)=$P(KOT,";",7)
+ .S MAS(38)=$P(KOT,";",5)
+ ;
+ S MAS(15)=$$INVH^%L1FRM(SPK)
+ S MAS(20)=$P(POP,M1P("RZV"),2)
+ S MAS(25)=$$MASOF^WMPRM
+ S MAS("EHAD")="NOPROGON"
+ ;
+ S LAB="M1PCHD" D ^W4CB
+ Q

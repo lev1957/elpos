@@ -1,0 +1,7 @@
+TZ(TZ) ; CHECK NUMBER TZ ; SHEER ; 07/07/93 [ 05.09.08 13:56 ] [ 07/07/93 10:36 AM ]
+  ; INPUT -- TZ,  OUTPUT -- S=1 IF TZ ORIGINAL, S=0 IF TZ -- FALSE
+  N S,I,S2 S S=0
+  F I=1:2:8 S S=S+$E(TZ,I)
+  F I=2:2:8 S S2=$E(TZ,I)*2,S=S+$E(S2)+$E(S2,2)
+  S S=S+$E(TZ,9)#10=0
+  Q S

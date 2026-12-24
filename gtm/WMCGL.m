@@ -1,0 +1,20 @@
+WMCGL ; [ 15.02.15 09:27 ] [ 09.02.15 14:16 ] [ 08.02.15 09:17 ]
+ Q
+ ;
+WTR(STAM) ;
+ Q "^[$$^W3MAIN]WMCWTR"
+ ;
+WTRA(STAM) ;
+ Q "^[$$^W3MAIN]WMCWTRA"
+ ;
+GT(STAM) ;
+ Q "^[$$^W3MAIN]WMCHGT(JB)"
+ ;
+CL2HZ(STAM) ;
+ Q "^[$$^W3MAIN]WMCCL2HZ"
+ ;
+CL2HZA(STAM) ;
+ Q "^[$$^W3MAIN]WMCCL2HZA"
+ ;
+PY(STAM) ;
+ Q "^[$$^W3MAIN]WMCPY"

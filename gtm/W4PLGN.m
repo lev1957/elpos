@@ -1,0 +1,307 @@
+W4PLGN ; [ 19.08.26 10:30 ] [ 13.06.23 17:04 ] [ 09.04.22 19:52 ] 
+ Q
+ ;
+INIT ;
+ D KILL^%W1PRM("NMAP"),KILL^%W1PRM("NPLGN")
+ Q
+ ;
+INITPLGN(NMAP,NEW) ;
+ K @$$GLTMP
+ ;
+ I $G(NEW) D
+ .N IND S IND=$$LAST($$GLPLGN(NMAP))+1
+ .D SETCUR(IND)
+ Q
+ ;
+ ;
+SET(PRM) ;
+ N (JB,%ARG,PRM)
+ S GLTMP=$$GLTMP
+ S DLM=";"
+ S LAT=$P(PRM,DLM)
+ S LNG=$P(PRM,DLM,2)
+ S NEWIND=$O(@GLTMP@(9999),-1)+1
+ S @GLTMP@(NEWIND)=LAT_DLM_LNG
+ ;
+ Q $$GET(GLTMP)
+ ;
+ ;
+GETAZ(PRM) ;
+ ;;S ^AA("W4PLGN-GETAZ","PRM")=PRM
+ N NMAP,AZ
+ S NMAP=$P(PRM,";")
+ S AZ=$P(PRM,";",2)
+ I NMAP="" Q "NOK"
+ I AZ="" Q "NOK"
+ ;;S ^AA("W4PLGN-GETAZ","ACT")=$$ACT(NMAP,AZ)
+ I $$ACT(NMAP,AZ)=0 Q "NOK"
+ Q $$GET^W4PLGN($$GLPLGNBI^W4PLGN(PRM))
+ ; 
+GLDESCR(NMAP,AZ)
+ Q $$^W4GL("W4PLGN")_"("_NMAP_",""DESCR"","_AZ_")"
+ ;
+ACT(NMAP,AZ)
+ I $G(NMAP)="" Q 0
+ I $G(AZ)="" Q 0
+ N GLDESCR S GLDESCR=$$GLDESCR(NMAP,AZ)
+ ;
+ Q $P($G(@GLDESCR@(1)),"\",4)
+ ;
+ ;
+GET(GL,PR) ;
+ N (JB,GL,PR)
+ S OU="[ "
+ S NOK=0
+ ;
+ S N="" F  S N=$O(@GL@(N)) Q:N=""  I N D  Q:NOK
+ .S COORD=$$GET1(N,GL) I COORD="NOK" S NOK=1 Q
+ .S OU=OU_COORD_","
+ ;
+ I NOK Q "NOK"
+ ;                      
+ I $G(PR)'="CLOSE" S OU=$E(OU,1,$L(OU)-1)_" ]"
+ I $$GET1(1,GL)="NOK" Q "NOK"
+ I $G(PR)="CLOSE" S OU=OU_$$GET1(1,GL)_" ]"
+ ;
+ Q OU
+ ;
+ ;
+GET1(N,GL) ;
+ N A S A=$G(@GL@(N)) 
+ S DLM=";"
+ I '$P(A,DLM)!'$P(A,DLM,2) Q "NOK"
+ Q "{ lat:"_$P(A,DLM)_" , lng:"_$P(A,DLM,2)_" }"
+ ;
+GETCRD(NMAP,NP) ;
+ N N,GL,CRD S GL=$$GLPLGN(NMAP)
+ S CRD=""
+ S N="" F  S N=$O(@GL@(NP,N)) Q:N=""  D
+ .S CRD=CRD_$G(^(N))_"|"
+ Q $E(CRD,1,$L(CRD)-1)
+ ;
+DELPOINT(NPOINT) ;
+ S NPOINT=$$RPL^%L1FRM(NPOINT,"&nbsp;","")
+ I '$G(NPOINT) Q "<PUSTO>"
+ D DEL^%L1GSEQ($$GLTMP,NPOINT)
+ Q $$GET($$GLTMP)
+ ;
+ ;
+KILL(NMAP,NP) ; -- DEL POLYGON
+ N (JB,%ARG,NMAP,NP)
+ I '$G(NP) S NP=$$NPLGN
+ D KILL^%W1PRM("NPLGN")
+ D DEL^%L1GSEQ($$GLPLGN(NMAP),NP)
+ Q 1
+ ;
+NEXT(N,GL) ;
+ I $G(GL)="" S GL=$$GLTMP
+ N IND S IND=$O(@GL@(N))
+ I 'IND Q ""
+ Q $$GET1(IND,GL)
+ ;
+LAST(GL) ;
+ Q $O(@GL@(99999),-1)
+ ;
+NMAP(STAM) ;
+ I $G(%ARG("NMAP")) D PUT^%W1PRM("NMAP",%ARG("NMAP")) Q %ARG("NMAP")
+ N NMAP S NMAP=$$GETP^%W1PRM("NMAP")
+ I 'NMAP S NMAP=1
+ Q NMAP
+ ;
+NPLGN(CUR) ;
+ I $G(CUR) D SETCUR(CUR) Q CUR
+ I $G(%ARG("CURRENT")) D SETCUR(%ARG("CURRENT")) Q %ARG("CURRENT")
+ I $G(%ARG("NP")) D SETCUR(%ARG("NP")) Q %ARG("NP")
+ N NPLGN S NPLGN=$$GETP^%W1PRM("NPLGN")
+ Q NPLGN
+ ;
+SETCUR(NUM) ;
+ D PUT^%W1PRM("NPLGN",NUM)
+ Q
+ ;
+GLPLGN(NMAP) ;
+ I $G(NMAP)="" S NMAP=$$NMAP
+ Q $$^W4GL("W4PLGN")_"("_NMAP_")"
+ ;
+GLPLGNBG(NMAP) ;
+ I $G(NMAP)="" S NMAP=$$NMAP
+ Q $$^W4GL("W4PLGN")_"("_NMAP_","
+ ;
+GLPLGNBI(PRM) ;
+ N NMAP,NPLGN
+ S NMAP=+$P(PRM,";")
+ S NPLGN=+$P(PRM,";",2)
+ Q $$^W4GL("W4PLGN")_"("_NMAP_","_NPLGN_")"
+ ;
+GLTMP(STAM)
+ Q $$^W4MAIN("TMP")
+ ;
+PLGN2TMP(NP) ;
+ I '$G(NP) S NP=$$NPLGN
+ K @$$GLTMP
+ M @$$GLTMP=@$$GLPLGN($$NMAP)@(NP)
+ Q
+ ;
+SAVEPLGN(PRM)
+ N NP S NP=$P(PRM,";")
+ N NAME S NAME=$$CNWEB^%L1FRM($P(PRM,";",2))
+ S NAME=$$INVH^%L1FRM(NAME)
+ D W3AZR^W3AZRIDK
+ N IRI S IRI=$$NMAP
+ S @W3AZR@(NP)=NAME
+ Q $$TMP2PLGN(NP) ;
+ ;
+ ;
+TMP2PLGN(NP) ;
+ I '$G(NP) S NP=$$NPLGN
+ K @$$GLPLGN($$NMAP)@(NP)
+ M @$$GLPLGN($$NMAP)@(NP)=@$$GLTMP
+ Q 1
+ ;
+MRKLST(NMAP) ;
+ N MSDR S MSDR=$$MSDR^W4PRM I 'MSDR Q +$$GETP^%W1PRM("MSD")
+ ;
+ N ST S ST=""
+ N GLMSDR S GLMSDR="^[$$^W3MAIN]W3MSDR"
+ ;
+ N N S N="" F  S N=$O(@GLMSDR@(MSDR,N)) Q:N=""  D
+ .I $$NOSHOW(N,MSDR) Q
+ .I $$MAP^W3R(N)=NMAP S ST=ST_N_","
+ Q $E(ST,1,$L(ST)-1)
+ ;
+ ;
+GLMSDR ;
+ S GLMSDR="^[$$^W3MAIN]W3MSDR"
+ Q
+ ;
+NOSHOW(N,MSDR) ;
+ N GLMSDR  D GLMSDR
+ I $G(N),$G(MSDR),N'=MSDR Q 0
+ I '$$DLVWEB^W4PRM Q 0
+ I $$ONESNIF(MSDR) Q 0
+ Q 1
+ ;
+ONESNIF(MSDR) ;
+ N GLMSDR  D GLMSDR
+ N NX S NX=$O(@GLMSDR@(MSDR,"")) I NX="" Q 0
+ N NX1 S NX1=$O(@GLMSDR@(MSDR,NX)) I NX1="" Q 1
+ Q 0
+ ;
+MRKQN(NMAP) ;
+ Q $L($$MRKLST(NMAP),",")
+ ;
+PLGNQN(NMAP) ;
+ Q $$LAST($$GLPLGN(NMAP))
+ ;
+MAPQN(STAM) ;
+ Q +$$LAST($$^W4GL("W4PLGN"))
+ ;
+INFO(NMAP,MRK) ;
+ I $$^W4ELPOS,'$$MSDR^W4PRM Q $$^W3MSDG(+$$GETP^%W1PRM("MSD"))
+ ;
+ N TX S TX=$$MSDN^W3R(MRK)
+ S TX=$$RPL^%L1FRM(TX,"&nbsp;","")
+ S TX=$$SPA^%L1FRM(TX)
+ S TX=$$H2U^%L1FRM(TX)
+ S TX=$$CLWEB^%L1FRM(TX)
+ Q TX
+ ;
+ ;
+ZOOM(NMAP)
+ N ZOOM S ZOOM=$$GETP^%W1PRM("ZOOM")
+ I ZOOM<11 D
+ .S ZOOM=$$ZOOM^W4MAPPRM(NMAP)
+ .D PUT^%W1PRM("ZOOM",ZOOM)
+ Q ZOOM
+ ;
+MAPCENTER(NMAP) ;
+ Q $$CENTER^W4MAPPRM(NMAP)
+ ;
+MAPLAT(NMAP) ;
+ Q $$MAPLAT^W4MAPPRM(NMAP)
+ ;
+MAPLNG(NMAP) ;
+ Q $$MAPLNG^W4MAPPRM(NMAP)
+ ;
+MRKCRD(NMAP,MRK)
+ N CRD
+ I $$^W4ELPOS,'$$MSDR^W4PRM Q $$CENTER^W4MAPPRM(1)
+ S CRD=$$COORD^W3R(MRK)
+ Q CRD
+ ;
+CURPLGN(STAM) ;
+ I $G(%ARG("CURRENT"))?1N.N Q %ARG("CURRENT")
+ I $G(%ARG("NP"))?1N.N Q %ARG("NP")
+ Q $$NPLGN
+ ;
+SELMAP ;
+ W "<select id=""selmap"" "
+  W " onChange=""ShowMap()"" "
+ W ">",!
+  N N
+  ;;W "<option value=""0"">"_$$^%W1DICT("CHOICEMAP")_"</option>",!
+  S N="" F  S N=$O(@$$^W4GL("W4MAPPRM")@(N)) Q:N=""  D
+  .W "<option value="""_N_""">"_N_" "_$$H2U^%L1FRM($G(^(N)))_"</option>",!
+ W "</select>",!
+ Q
+ ;
+MAPRGN(PRM) ;
+ N (JB,%ARG,PRM)
+ S NMAP=$P(PRM,";")
+ S RGN=$P(PRM,";",2)
+ ;;S ^AA("W4PLGN","NMAP")=NMAP
+ ;;S ^AA("W4PLGN","RGN")=RGN
+ I 'NMAP Q " "
+ S NM=$$^%W1DICT("MAP")_" : "_NMAP_" "_$$H2U^%L1FRM($$NAME^W4MAPPRM(NMAP))
+ S NM=NM_$$NBSP^%L1FRM(5)_$$^%W1DICT("REGION")_" : "_RGN_" "_$$H2U^%L1FRM($$NAME^W3AZRIDK(NMAP,RGN))
+ S MRK=$$GETP^%W1PRM("MRKTO")
+ I 'MRK,NMAP,RGN D PUTMRK^W3MENU(NMAP,RGN) S MRK=$$GETP^%W1PRM("MRKTO")
+ ;;S ^AA("W4PLGN","MRK")=MRK
+ I $$MSDR^W4PRM!'$$^W4ELPOS,MRK S NM=NM_$$NBSP^%L1FRM(5)_$$^%W1DICT("RESTAURANT")_" : "_$$H2U^%L1FRM($$MSD^W3R(MRK))
+ I $$^W4ELPOS,'$$MSDR^W4PRM S NM=NM_$$NBSP^%L1FRM(5)_$$^%W1DICT("RESTAURANT")_" : "_$$^W3MSDG(+$$GETP^%W1PRM("MSD"))
+ Q $$CLWEB^%L1FRM(NM)
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

@@ -1,0 +1,127 @@
+W4MNYA ; -- DOH BDIKA KASPIT LEFI SNIFIM [ 11.04.24 05:24 ] [ 13.06.23 17:00 ] [ 19.07.22 21:15 ] 
+ S $ZT="S zr=$R X ^ZT  ZG "_$ZL_":ERWB^%L1X"
+ Q:'$G(JB)
+ K @$$^%W1GLPRM
+ S @$$^%W1GLPRM@("BEGIN")=1
+ S @$$^%W1GLPRM@("REPN")="W4MNYA"
+ ;
+ N GLMSDR
+ S GLMSDR=$$^W4MAIN("TMPMSDR") K @GLMSDR
+ N GLMSD
+ S GLMSD=$$^W4MAIN("TMPMSD") K @GLMSD
+ ;
+ S GL="^|"""_$$^W3MAIN_"""|W4MNYALL"
+ S DT="" F  S DT=$O(@GL@(DT)) Q:DT=""  D
+ .N MSD S MSD="" F  S MSD=$O(@GL@(DT,MSD)) Q:MSD=""  D
+ ..S @GLMSD@(MSD)=""
+ ;
+ N MSD S MSD="" F  S MSD=$O(@GLMSD@(MSD)) Q:MSD=""  D
+ .N MSDR S MSDR=$$MSDR^W4MNYA(MSD)
+ .I MSDR S @GLMSDR@(MSDR)=$$NAME^W3MSDR(MSDR)
+ K @GLMSD
+ Q
+ ;
+ ;
+DT I DT<METRH!(DT>ADTRH) S OK=0 Q
+ N REPDAYS S REPDAYS=$$GETP^%W1PRM("REPDAYS")
+ I REPDAYS,'$E(REPDAYS,$$^%L1DC(DT,8)) S OK=0 Q
+ ;
+ S TRH=$$^%L1DC(DT,1)
+ Q
+ ;
+ ;
+MSD ;
+ I '$G(MSD) S OK=0 Q
+ S MSDR=$$MSDR(MSD) 
+ I $G(MEMSDR),MSDR<MEMSDR S OK=0 Q
+ I $G(ADMSDR),MSDR>ADMSDR S OK=0 Q
+ S MSDR1=""
+ I MSDR S MSDR1=$$NAME^W3MSDR(MSD)
+ ;
+ S MSD1=$$MSD^W3R(MSD)
+ I $D(^[$$^W3MAIN]W4MNYNO(MSD)) S OK=0 Q
+ ;
+ N A S A=$G(@GLOB)
+ ;;S ^AA("W4MNY-MSD","A")=A
+ ;;S ^AA("W4MNY-MSD","MSD")=MSD
+ ;;S ^AA("W4MNY-MSD","MSDR")=MSDR
+ ;
+ D PRS^%L1FRM(A,"PD1\CR1\PD2\CR2\PD3\CR3\CA\CAS\CAJ","\")
+ S CR4=$$GAPNET(DT,MSD)
+ ;;S ^AA("W4MNY-MSD","CR4")=CR4
+ N DR S DR=1
+ S ER=0
+ D  I 'ER S OK=0 Q
+ .I $$RZN(PD2,PD1) S ER=1 Q
+ .I $$RZN(CR2,CR1) S ER=1 Q
+ .I $$RSTG,$$RZN(PD3,PD1) S ER=1 Q
+ .I $$RSTG,$$RZN(CR3,CR1) S ER=1 Q
+ .I $$RSTG,CR4'="?",$$RZN(PD1+CR1,CR4) S ER=1 Q
+ .I $$RZN(CA,CAS+CAJ) S ER=1 Q
+ ;
+ S x1=$J(PD1,DR,DR)
+ S x2=$J(PD2,DR,DR)
+ S x3=$J(x2-x1,DR,DR)
+ S x4=$J(CR1,DR,DR)
+ S x5=$J(CR2,DR,DR)
+ S x6=$J(x5-x4,DR,DR)
+ s x7=$J(PD1+CR1,DR,DR)
+ S x8=$J(PD2+CR2-PD1-CR1,DR,DR)
+ S x9=$J(CA,DR,DR)
+ S x10=$J(CAS,DR,DR)
+ S x11=$J(CAJ,DR,DR)
+ S x12=x10+x11-x9
+ ;;S ^AA("W4MNY-MSD","OK")=OK
+ Q
+ ;
+GAPNET(DT,MSD) ; 
+ N MSDR,SUM S SUM=0
+ S MSDR="" F  S MSDR=$O(^|$$^W3MAIN|W4GAPNET(MSDR)) Q:MSDR=""  D  Q:SUM
+ .I $D(^(MSDR,DT,MSD)) D 
+ ..S SUM=$P($G(^(MSD)),",",4)
+ ;
+ I 'SUM D
+ .N OK S OK=0
+ .S MSDR="" F  S MSDR=$O(^|$$^W3MAIN|W4GAPNET(MSDR)) Q:MSDR=""  D  Q:SUM
+ ..I $G(DT1),$G(DT2) D
+ ...N D F D=DT1:1:DT2 I $D(^|$$^W3MAIN|W4GAPNET(MSDR,D,MSD)) S OK=1 Q
+ .I 'OK S SUM="?"
+ Q SUM 
+ ;
+ ;
+RZN(VL1,VL2) ; 
+ I VL1-VL2>.4 Q 1
+ I VL1-VL2<-.4 Q 1
+ Q 0
+ ;
+MSDR(MSD) 
+ N OK S OK=""
+ N GL S GL="^|$$^W3MAIN|W3MSDR"
+ N N S N="" F  S N=$O(@GL@(N)) Q:N=""  D  Q:OK
+ .I $D(@GL@(N,MSD)),$O(@GL@(N,MSD))'=""!($O(@GL@(N,MSD),-1)'="") S OK=N
+ Q OK
+ ;
+RSTG() ;
+ Q 0
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

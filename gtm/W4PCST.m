@@ -1,0 +1,61 @@
+W4PCST(STZ,DISP) ; [ 17.08.23 10:52 ] [ 21.03.22 12:12 ] [ 22.11.20 15:53 ] 
+STZ ;
+ I '$G(DISP) D ^W4MDPPC
+ I $$GETP^%W1PRM("NOPC") S PRINT=0
+ I '$D(P1DZ) D ^W4IN
+ ;
+ N STZNP S STZNP=STZ
+ I $D(%MDP("B")),$D(%MDP("N")),$G(DISP) D
+ .S STZNP=$$RPL^%L1FRM(STZ,%MDP("B"),"")
+ .S STZNP=$$RPL^%L1FRM(STZNP,%MDP("N"),"")
+ ;
+ I $G(DISP) D
+ .S STZNP=$$RPL^%L1FRM(STZNP,$C(27)_"W1","")
+ .S STZNP=$$RPL^%L1FRM(STZNP,$C(27)_"W0","")
+ ;
+ I $G(DISP) D  Q
+ .N IND S IND=$O(@$$^W4MAIN("TMPS111")@(999999),-1)+1
+ .S @$$^W4MAIN("TMPS111")@(IND)=$J("",20)_STZNP
+ .I $G(PRKOT) S @$$^W4MAIN("TMPS111")@(IND,"KOT")=1
+ ;
+ I $D(P1TOT) G S0
+ I $G(DOCH)'="Z",'$D(P1X) G S0
+ ;
+ N NZ,NP
+ S NZ=$G(@$$^W4GL("Z"))+1
+ S NP=$ZP(@$$^W4GL("Z")@(P1DZ,NZ,99999))+1
+ S @$$^W4GL("Z")@(P1DZ,NZ,NP)=STZNP
+ ;
+ Q:$D(NOPC)
+ ;
+S0 ;
+ N TXT S TXT=STZ
+S1 I '$G(PRINT) G ES1
+ I $$GETP^%W1PRM("NOPC") G ES1
+ S:$D(TXT("R")) TXT=%MDP("R")_TXT_%MDP("RL")
+ N SM S SM=6 S:$D(SM1) SM=SM1
+ I '$D(TS0)!'$D(TSS) D ^%L1TS
+ N ST S ST=$J("",SM)_$TR(TXT,TS0,TSS)
+ I PRINT=54,$$^%L1T2P(ST) G ES1
+S11 S @$$^W4PC@(PRINT,$ZP(@$$^W4PC@(PRINT,""))+1)=$E(ST,1,255)
+ES1 K TXT,STZ
+ Q
+ ;
+KAV S STZ=$TR($J("",23)," ","-") D STZ
+ Q
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

@@ -1,0 +1,32 @@
+W4LMTHR ; [ 22.02.25 17:03 ] [ 17.02.25 08:27 ] [ 15.09.18 18:21 ] 
+GET
+ S AUTOUT=$G(@$$^W4PRM@("AUTOUT"))
+ N I F I="MAXHRDAY","MAXHRWK","AGENIGHT","AGESTDY" D
+ .S @I=$G(@$$^W4PRM@("AUTOUT",I))
+ .I @I="" S @I=1
+ ;
+ F I="RESTSTDY","HRREST","DAY","WEEK" D
+ .S @I=$G(@$$^W4PRM@("AUTOUT",I))
+ ;
+ I $G(@$$^W4PRM@("AUTOUT","RESTSTDY"))="" S RESTSTDY=3
+ I $G(@$$^W4PRM@("AUTOUT","HRREST"))="" S HRREST=36
+ I $G(@$$^W4PRM@("AUTOUT","DAY"))="" S DAY=10
+ I $G(@$$^W4PRM@("AUTOUT","WEEK"))="" S WEEK=42
+ Q
+ ;
+ ;
+SAVE(PRM) ;
+ D ^%W1GETPR(PRM)
+ ;
+ S @$$^W4PRM@("AUTOUT")=$G(AUTOUT)
+ F I="MAXHRDAY","MAXHRWK","AGENIGHT","AGESTDY","RESTSTDY","HRREST","DAY","WEEK" D
+ .S @$$^W4PRM@("AUTOUT",I)=$G(@I)
+ Q 1
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

@@ -1,0 +1,229 @@
+W4CARDKB ; [ 11.04.17 09:16 ] [ 14.11.16 14:33 ] [ 05.10.16 14:01 ] 
+ ;--- SET TO ^W4ORD : MZ, HNH1, CH
+ ;    ASR - W4ASR
+ ;    V   - W4TRAN
+ ;-----------------------------------------------------------
+ N (JB,%ARG,%REM)
+ Q:$G(%ARG("SHOW"))=0
+ S HZM=$$GET^%W1PRM("HZM")
+ ;
+ D NOSELECT^%W1JS
+ ;
+ I $G(%ARG("SHOW"))=1 D  Q  ; --- IF SHOW -- > BACK BUTTON ONLY
+ .N MGROUP
+ .S MGROUP="CENTER;FSZ16"
+ .S MGROUP(1)=$$^%W1DICT("BACK")
+ .S MGROUP(1,"TO")="Back()"
+ .I $G(%ARG("VZ"))="SHOWONLY" S MGROUP(1,"TO")="Back('HREF')"
+ .S MGROUP("HG")="20%"
+ .S TOP="1"
+ .D ^W4SHEET("","","",TOP)
+ ;
+ S VP=$$VP Q:VP=""
+ S VZ=$$VZ Q:VZ=""
+ D PUT^%W1PRM("VP",VP)
+ D PUT^%W1PRM("VZ",VZ)
+ ;
+ ;--------------------- SHOW ASK------------------------------------
+ ;
+ S NP=$$GET^%W1PRM("NP") I NP<1 S NP=$$FIRST^W4ASK(VP,VZ)
+ Q:NP=""
+ S %ARG("HEAD")=$$NM^W4ASK(VP,VZ,NP)
+ Q:%ARG("HEAD")=""
+ S OU=$$OU^W4ASK(VP,VZ,NP) I OU,'$G(%ARG("IN")) Q
+ I $G(%ARG("OU")) Q
+ ;
+ S CD=$$NM^W4ASK(VP,VZ,NP) Q:CD=""
+ S VL=$$GET^W4TMPANS(VP,CD)
+ ;
+ I VP="VCARD"!(VP="BSL"),CD="SUM" D
+ .S VL=$$ITRA^W4HZMST(+$$GET^%W1PRM("HZM"))
+ .D PUTDFLT^W4TMPANS(VP,CD,VL)
+ ;
+ I 'VL S VL=$$DFLT^W4TMPANS(VP,CD)
+ ;
+ I $$MENU^W4ASK(VP,VZ,NP) D  G END ;--------- CHOICE ASNWER FROM MENU
+ .N GLASK S GLASK="^[$$^W3MAIN]W4ASK"
+ .D INITUR^W4MENU(VP)
+ .D MENU^W4SCASK(VP,VZ,NP)
+ ;
+ D KB^W4KB($$DL^W4ASK(VP,VZ,NP),VL)
+ ;
+END Q
+ ;
+ ;
+SBM(PRM) ;
+ N %SC
+ N NP,VP,VZ,VL,DL,CMD
+ S NP=+$$GET^%W1PRM("NP")
+ S VP=$$GET^%W1PRM("VP")
+ S VZ=$$GET^%W1PRM("VZ")
+ S:VZ["UNDEF" VZ=""
+ I VP="" Q "0;NOVP"
+ I '$L(VZ) Q "0;NOVZ"
+ ;
+ S:NP<1 NP=$$FIRST^W4ASK(VP,VZ)
+ ;;W "NP="_NP,!
+ S VL=PRM
+ D PUT^%W3DEB("W4CARDKB-SBM","NP=NP & VP=VP & VZ=VZ &PRM=PRM")
+ ;
+ S DL=$$DL^W4ASK(VP,VZ,NP)
+ N CMD S CMD=$$CMD^W4ASK(VP,VZ,NP)
+ S CD=$$NM^W4ASK(VP,VZ,NP)
+ I CD="" Q "0;NOCD"
+ I CD="CARDNUMBER",$E(VL)'?1N S VL=$E(VL,2,255)
+ N OK
+ I $L(CMD) X "D "_CMD I $D(%SC("ER")) S OK="0;"_$G(%SC("ER","MSG")) Q OK
+ ;
+ D PUT^W4TMPANS(VP,CD,VL) ; ------------- ANSWER --> ^TMPANS
+ ;
+ K @$$^W4TMPANS@(VP,CD,"DFLT")
+ ;
+ S NP=$$NEXT^W4ASK(VP,VZ,NP) I NP="" Q "END"
+ D PUT^%W1PRM("NP",NP)
+ Q 1
+ ;
+ ;
+CNC(PRM) ;
+ N NP,VP,VZ,VL,DL
+ S NP=+$$GET^%W1PRM("NP")
+ S VP=+$$GET^%W1PRM("VP")
+ S VZ=$$GET^%W1PRM("VZ")
+ I '$L(VP) Q "BEG"
+ I '$L(VZ) Q "BEG"
+ S:NP<1 NP=$$FIRST^W4ASK(VP,VZ)
+ S VL=PRM
+ S NP=$$PREV^W4ASK(VP,VZ,NP) I NP="" Q "BEG"
+ D PUT^%W1PRM("NP",NP)
+ Q 1
+ ;
+ ;
+SUM ;
+ D NOZERO Q:$G(%SC("ER"))
+ ;
+ S VL=$J(VL,2,2)
+ Q
+ ;
+ ;
+LASTSTAGE(STAM) ;
+ N IND
+ S IND=$O(@$$^W4MAIN("TMPSTAGE")@(999),-1)
+ I IND="" Q " "
+ Q $G(@$$^W4MAIN("TMPSTAGE")@(IND))
+ ;
+ADDSTAGE(STAGE)
+ Q:$G(STAGE)=""
+ N IND
+ S IND=$O(@$$^W4MAIN("TMPSTAGE")@(999),-1)
+ S @$$^W4MAIN("TMPSTAGE")@(IND+1)=STAGE
+ Q
+ ;
+KILLSTAGE ;
+ N IND
+ S IND=$O(@$$^W4MAIN("TMPSTAGE")@(999),-1)
+ I IND="" Q
+ S STAGE=$G(^(IND)) Q:STAGE=""
+ N N
+ ;
+ K @$$^W4MAIN("TMPSTAGE")@(IND)
+ Q
+ ;
+NOZERO ;
+ I VL'?."-"1N.N.".".N D  Q
+ .S %SC("ER")=1
+ .S %SC("ER","MSG")="NUMBERONLY"
+ ;
+NOZERO1 I 'VL D  Q
+ .S %SC("ER")=1
+ .S %SC("ER","MSG")="NOZERO"
+ Q
+ ;
+NONOTHING I VL="" D  Q
+ .S %SC("ER")=1
+ .S %SC("ER","MSG")="NONOTHING"
+ Q
+ ;
+VP(STAM) ;
+ I $L($G(%ARG("VP"))) Q %ARG("VP")
+ Q $$GET^%W1PRM("VP")
+ ;
+VZ(STAM) ;
+ I $L($G(%ARG("VZ"))) Q %ARG("VZ")
+ Q $$GET^%W1PRM("VZ")
+ ;
+NEXTNP(PRM) ;
+ N VP,VZ,NP
+ S VP=$P(PRM,";")
+ S VZ=$P(PRM,";",2)
+ S NP=$$GET^%W1PRM("NP")
+ S NP=$$NEXT^W4ASK(VP,VZ,NP) I NP="" Q "END"
+ D PUT^%W1PRM("NP",NP)
+ Q 1
+ ;
+VVCARD(STAM) ;
+ N (JB,%ARG,%REM)
+ S VP=$$GETP^%W1PRM("VP")
+ I VP="" Q "ER;NOVP"
+ S VZ=$$GETP^%W1PRM("VZ")
+ I VZ="" Q "ER;NOVZ"
+ D PUT^%W1PRM("CARDANS",1)
+ ;
+ N MSD S MSD=$$GETP^%W1PRM("MSD")
+ I $$SUPER^W3PRM(MSD) S A=$$DELVCSUPER^W4CARDVW I 'A Q A
+ ;
+ S CARD=$$GET^W4TMPANS(VP,"CARDNUMBER")
+ I CARD=""!(CARD=0),$$SUPER^W3PRM(MSD) Q "DELSUPER"
+ ;
+ S SUM=+$$GET^W4TMPANS(VP,"SUM")
+ S COUPON=$$GET^W4TMPANS(VP,"COUPON")
+ ;
+ I VP="VCARD"&(VZ="PAY") D  Q:$$^W4ISORD(HZM) $$^WVPAY(CARD,HZM,SUM)  Q "ER;WRONGORDNUMBER"
+ .S HZM=$$GET^%W1PRM("HZM")
+ ;
+ I VP="VCARD"&(VZ?1"BONUS".N) D  Q:$$^W4ISORD(HZM) $$^WVBONUS(CARD,HZM,COUPON)  Q "ER;WRONGORDNUMBER"
+ .S HZM=$$GET^%W1PRM("HZM")
+ ;
+ I VP="VCARD"&(VZ="CANCELBONUS") D  Q:$$^W4ISORD(HZM) $$^WVCBONUS(HZM)  Q "ER;WRONGORDNUMBER"
+ .S HZM=$$GET^%W1PRM("HZM")
+ ;
+ I VP="BSL"&(VZ="PAY") D  Q:$$^W4ISORD(HZM) $$^WBPAY(CARD,HZM,SUM)  Q "ER;WRONGORDNUMBER"
+ .S HZM=$$GET^%W1PRM("HZM")
+ ;
+ ;-------- LOADC OR BERUR ITRA ------
+ S PRM=CARD_";"_COUPON_";"_VZ_";VC"
+ S A=$$VVCARD^WVGETINF(PRM)
+ Q A
+ ;
+ ;
+INIT ;
+ I $G(%ARG("FIRST")) D
+ .D CLEAR^W4SCASK
+ ;
+ I $L($G(%ARG("VZ")))&$L($G(%ARG("VP"))) D
+ .D CREATE^W4ASK(%ARG("VP"),%ARG("VZ"))
+ ;
+ D PUT^%W1PRM("VP",$G(%ARG("VP")))
+ D PUT^%W1PRM("VZ",$G(%ARG("VZ")))
+ ;
+ I $G(%ARG("VP"))="VCARD"!($G(%ARG("VP"))="BSL"),$G(%ARG("VZ"))="PAY" D
+ .N HZM S HZM=$$GET^%W1PRM("HZM") Q:'HZM
+ .D PUTDFLT^W4TMPANS(%ARG("VP"),%ARG("VZ"),$$ITRA^W4HZMST(HZM))
+ Q
+ ;
+ ;
+PAYSUM ;
+ D NOZERO Q:$G(%SC("ER"))
+ N HZM S HZM=$$GET^%W1PRM("HZM") Q:'HZM
+ I $$TOOMUCH^W4PAYKB(VL,HZM) D
+ .S %SC("ER")=1
+ .S %SC("ER","MSG")="SUMTOOBIG"
+ Q
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

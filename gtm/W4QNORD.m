@@ -1,0 +1,12 @@
+W4QNORD(HZ) ; [ 18.08.23 11:13 ] [ 
+ N TS S TS=$$TSHL^W4HZMST(HZ)
+ N QN
+ D
+ .S QN=1
+ .I $$DEL^W4DEL(HZ) S QN=0 Q
+ .I '$$DEL^W4DEL(HZ),TS<-.9 S QN=0 Q
+ .I $$^W4PIZUL(HZ) S QN=2 Q
+ ; 
+ Q QN
+ 
+ 

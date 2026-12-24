@@ -1,0 +1,2 @@
+W4ASKPRC(STAM) ; [ 20.08.10 20:12 ] [
+ Q +$G(@$$^W4PRM@("ASKPRC"))

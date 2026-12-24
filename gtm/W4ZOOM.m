@@ -1,0 +1,163 @@
+W4ZOOM(DAT1,DAT2) ; [ 17.04.14 08:27 ] [ 15.04.14 10:31 ] [ 07.12.11 19:11 ]
+ N (JB,%ARG,%REM,DAT1,DAT2)
+ S DT1=$$^%L1DC(DAT1,3)
+ S DT2=$$^%L1DC(DAT2,3)
+ ;
+ I DT2<DT1 D MSG("RANGENOTVALID") Q
+ S LKA=$G(@$$^W4PRM@("ZOOM","LKHAKR"))
+ S HESHIN=$G(@$$^W4PRM@("ZOOM","HESHIN"))
+ ;
+ I LKA=""!(HESHIN="") D MSG("PARAMETERSNOTDEFINED") Q
+ ;
+ N DT,STOUT,HZ
+ ;
+ D TEMP
+ K @TEMP
+ ;
+ S DLM=$C(9)
+ S YYMMDD=$$^%L1DC(DT2,2)
+ ;
+ D INIT
+ S FLZOOM="ZO"_YYMMDD
+ S FL0=PATH_FLZOOM
+ S FL=FL0_".txt"
+ ;
+ D PUT^%W3DEB("W4ZOOM","FL=FL")
+ O FL:(REWIND:NEWVERSION:WRITE:SYSTEM="rwx":GROUP="rx":WORLD="rx")
+ ;;O FL:(WRITE:REWIND:NEWVERSION)
+ ;
+ S SH=0,QNDOC=0,SUMDOC=0
+ ;
+ D HMK(DT1,DT2,FL)
+ ;
+ S @TEMP=QNDOC_"\"_SUMDOC
+ ;
+ C FL
+ ;
+ ;;ZSY "unix2dos "_FL
+ ZSY "zip -j "_FL0_" "_FL
+ ;
+ D ^W4ZOOMRP(FLZOOM,DAT1,DAT2)
+ ;
+END ;;K @TEMP
+ Q
+ ;
+ ;
+HMK(DT1,DT2,FL) ;
+ N (JB,%ARG,%REM,DT1,DT2,FL,DLM,SH,QNDOC,SUMDOC,TEMP)
+ D ^%L1TS
+ S SUMHMK=0,SHMK=0
+ F DT=DT1:1:DT2 D
+ .S MAM=$$MAMD^W4L(DT)
+ .S HZ=""
+ .F  S HZ=$O(@$$^W4GL("P1H")@(DT,HZ)) Q:HZ=""  D
+ ..S HD=$G(@$$^W4ORD@(HZ)) Q:HD=""
+ ..I '$$^W4CLOSE(HZ) Q
+ ..S NCAB=$$NCAB^W4HZMST(HZ) I 'NCAB Q
+ ..S STOUT="1"
+ ..S LKHN=$$LKHN^W4HZMST(HZ)
+ ..I LKHN="" S LKHN=$G(@$$^W4PRM@("ZOOM","LKHAKR"))
+ ..S STOUT=STOUT_DLM_LKHN
+ ..S STOUT=STOUT_DLM_$TR($P($$DATCB^W4HZMST(HZ),"  "),".","/")
+ ..S STOUT=STOUT_DLM_901
+ ..S STOUT=STOUT_DLM_$J($$MZM^W4HZMST(HZ),2,2)
+ ..S STOUT=STOUT_DLM_NCAB
+ ..S STOUT=STOUT_DLM_$$HBR($$HRAED^W4HZMST(HZ))
+ ..S STOUT=STOUT_DLM ;--- TZ
+ ..S PRMAM="001"
+ ..I $$IR^W4HZMST(HZ)["zli`" S PRMAM="000"
+ ..S STOUT=STOUT_DLM_PRMAM
+ ..S STOUT=STOUT_DLM_$J($$SHUL^W4HZMST(HZ),2,2)
+ ..D W(STOUT)
+ ..
+ ..S N="" F  S N=$O(@$$^W4ORD@(HZ,"CB","CH",N)) Q:N=""  D
+ ...S A=$G(^(N))
+ ...D ^W4GTVCH(A,"CH")
+ ...S STOUT="2"
+ ...S STOUT=STOUT_DLM_$TR(DATP,".","/")
+ ...S STOUT=STOUT_DLM_$J(CHS,2,2)
+ ...S STOUT=STOUT_DLM_NCHECK
+ ...S STOUT=STOUT_DLM_$E(BSN,1,2)
+ ...S STOUT=STOUT_DLM_$E(BSN,3,5)
+ ...S STOUT=STOUT_DLM_HESH
+ ...S STOUT=STOUT_DLM
+ ...D W(STOUT)
+ ..
+ ..S N="" F  S N=$O(@$$^W4ORD@(HZ,"CB","V",N)) Q:N=""  D
+ ...S A=$G(^(N))
+ ...D ^W4GTVCH(A,"V")
+ ...F PP=1:1:PN+1 D
+ ....S STOUT="3"_DLM_"3"
+ ....S STOUT=STOUT_DLM_$E(NCA,$L(NCA)-3,$L(NCA))
+ ....S STOUT=STOUT_DLM_TKFCA
+ ....N SUM S SUM=CAV/(PN+1)
+ ....I PP=1,PN,P1 S SUM=P1*.01
+ ....S STOUT=STOUT_DLM_$J(SUM,2,2)
+ ....S STOUT=STOUT_DLM_(PN+1)
+ ....D
+ .....S DATPR=$P($$DATCB^W4HZMST(HZ),"  ")
+ .....S MM=$P(DATPR,".",2)
+ .....S GG=$P(DATPR,".",3)
+ .....I MM=12 S MM1="01",GG1=$TR($J(GG+1,2)," ",0)
+ .....E  S MM1=$TR($J(MM+1,2)," ",0),GG1=GG
+ .....S DATPR="02-"_MM1_"-"_GG1
+ ....S STOUT=STOUT_DLM_DATPR
+ ....D W(STOUT)
+ ..
+ ..F I=1:1 Q:'$D(@$$^W4ORD@(HZ,I))  D
+ ...S ST=$G(^(I))
+ ...S STN=$G(^(I+1))
+ ...S STOUT="4"
+ ...S COD=$P(ST,"\")
+ ...S CODN=$P(STN,"\")
+ ...I $E(COD)="-",COD["%" Q
+ ...S STOUT=STOUT_DLM_COD
+ ...S KAM=$P(ST,"\",5)
+ ...S SUM=$P(ST,"\",7)*100/(100+MAM)
+ ...S STOUT=STOUT_DLM_$J(KAM,2,2)
+ ...S MH=0 I KAM S MH=SUM/KAM
+ ...S STOUT=STOUT_DLM_$J(MH,2,2)
+ ...S HESH=$G(@$$^W4PRM@("ZOOM","HESHIN"))
+ ...S STOUT=STOUT_DLM_HESH
+ ...S AH=0
+ ...I $E(CODN)="-",CODN["%" S AH=+$E(CODN,2,$L(CODN))
+ ...S STOUT=STOUT_DLM_$J(AH,2,2)
+ ...S NM=$P(ST,"\",3)
+ ...S STOUT=STOUT_DLM_$$HBR(NM)
+ ...D W(STOUT)
+ ..
+ ..S SHMK=SHMK+1,SUMHMK=SUMHMK+$$SHUL^W4HZMST(HZ)
+ .
+ S SH=SH+1,@TEMP@(SH)=$$H2U^%L1FRM("dlaw/qn zipeayg")_"\"_SHMK_"\"_SUMHMK
+ S QNDOC=QNDOC+SHMK
+ S SUMDOC=SUMDOC+SUMHMK
+ Q
+ ;
+HBR(TXT) ;
+ Q $TR($$INVH^%L1FRM(TXT),TS0,TS1)
+ ;
+W(ST) ;
+ U FL W ST,!
+ Q
+ ;
+TEMP ;
+ S TEMP=$$^W4MAIN("TEMP")
+ Q
+ ;
+INIT ;
+ N MSD S MSD=$$GET^%W1PRM("MSD")
+ S DIR0=$$WEBL^W3MAIN_+MSD_"/"
+ S DIRW=$$WEB^W3MAIN_+MSD_"/"
+ S DIR="" ;"/zoom/"
+ I $E(DIR,$L(DIR))'="/" S DIR=DIR_"/"
+ S:$E(DIR)'="/" DIR="/"_DIR
+ S PATH=$E(DIR0,1,$L(DIR0)-1)_DIR
+ S PATHW=$E(DIRW,1,$L(DIRW)-1)_DIR
+ Q
+ ;
+MSG(TXT) ;
+ W "<script>",!
+  W "MsgA('"_TXT_"')",!
+  W "Back()",!
+ W "</script>",!
+ Q

@@ -1,0 +1,18 @@
+WBSGINVC(HZM) ; [ 08.02.18 14:55 ] [ 07.02.18 14:40 ] [ 12.08.15 11:43 ] 
+ N (JB,%ARG,%REM,HZM)
+ S ERR="OK"
+ I '$$BSCARD^W4HZMST(HZM) Q
+ I $$TSHL^W4HZMST(HZM)<0 Q
+ I '$$^W4CLOSE(HZM) S ERR="ORDERNOTCLOSED"
+ S SGINVC=$G(@$$^W4ORD@(HZM,"BSL","SGINVC"))
+ I $P(SGINVC,";",2)="OK" Q
+ ;
+ D CLINV^WBFUNC(HZM)
+ I $G(BZLER) S ERR=BZLER
+ S ERR=$$^WBERR
+ S @$$^W4ORD@(HZM,"BSL","SGINVC")=$ZD($H,"DD.MM.YY  24:60")_";"_ERR
+ D ^WBCDATA("^TMP($P)")
+ D PC^WBPCBON("^TMP($P)","wi'bel qpfiaa zipeayg zxibq wzt!","",1)
+ Q
+ 
+ 

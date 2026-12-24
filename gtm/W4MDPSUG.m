@@ -1,0 +1,2 @@
+W4MDPSUG(STAM) ; [ 26.10.16 13:31 ] [ 
+ Q $$^W4GL("MDPSUG")

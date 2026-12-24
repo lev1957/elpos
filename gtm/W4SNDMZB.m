@@ -1,0 +1,62 @@
+W4SNDMZB(JB,DT) ; [ 23.12.26 13:23 ] [ 07.07.26 06:04 ] [ 16.08.24 10:51 ] 
+ N (JB,%ARG,%REM,DT)
+ N $ZT S $ZT="S zr=$R X ^ZT  ZG "_$ZL_":SVER^%L1X"
+ ;
+ N TMP S TMP=$$^W4MAIN("TMP") K @TMP
+ ;
+ N LK S FDBMZB=DT_"^"
+ N MSD S MSD=$G(@$$^W4PRM@("WEB","MSD"))
+ ; 
+ S NZ=$O(@$$^W4GL("Z")@(DT,""))
+ S HZ="" F  S HZ=$O(@$$^W4REF@(DT,HZ)) Q:HZ=""  D
+ .N NOMHZ S NOMHZ=$G(^(HZ))
+ .N OK S OK=0,MZB=0
+ .N N S N="" F  S N=$O(@$$^W4ORD@(HZ,"CB","MZ",N)) Q:N=""  D:N
+ ..I $G(^(N))<0 S OK=1,MZB=MZB+$G(^(N))
+ .Q:'OK
+ .S SHAA=$P($$DATCB^W4HZMST(HZ),"  ",2)
+ .S MAZMIN=$$MAZMIN^W4HZMST(HZ)
+ .S TEL=$$TELB^W4HZMST(HZ)
+ .S FDBMZB=FDBMZB_HZ_"~"_MZB_"~"_SHAA_"~"_$$CLWEB^%L1FRM(MAZMIN)_"~"_TEL_"~"_NZ_"^"
+ .I $L(FDBMZB)>1500 D SNDMZB(MSD,DT,FDBMZB) S FDBMZB=DT_"^" H 1
+ .I NOMHZ[",^" S NZ=NZ+1
+ ;
+ I $L(FDBMZB)>6 D SNDMZB(MSD,DT,FDBMZB)
+ K @TMP
+ Q  ;
+ ;
+ ;
+SNDMZB(MSD,DT,FDBMZB) ;
+ S SH=$G(SH)+1
+ N FILEINT S FILEINT="tmpmzb"_MSD_"_"_DT
+ N URLT S URLT=$$OU^W3ASKURL_"w3ansmzb.jsp?"
+ S MSDR=$G(@$$^W4PRM@("WEB","MSDR"))
+ I 'MSDR S MSDR=$G(@$$^W4PRM@("IT4WEB","MSDR"))
+ N PRM S PRM="MSDR="_MSDR_"&MSD="_$G(@$$^W4PRM@("WEB","MSD"))_"&PSW="_$G(@$$^W4PRM@("WEB","PSW"))_"&SH="_SH
+ D SEND(FILEINT,URLT,PRM,FDBMZB)
+ Q
+ ;
+ ;
+SEND(FILEIN,URL,PRM,FDB)
+ D SEND^W3ASKFD1(FILEIN,URL,PRM,FDB)
+ Q 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+

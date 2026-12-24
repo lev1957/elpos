@@ -1,0 +1,346 @@
+W4SET11 ; [ 17.06.26 11:04 ] [ 20.07.23 19:58 ] [ 11.12.22 18:04 ] 
+ Q
+ ;
+US(%TXT) ;
+ N OK,SH,MHMIN S OK=0,MHMIN=0
+ I $$LV^W3HZMST(%TXT)=0,'$$^W4AIN D
+ .N COD,QN,CMNT S COD=$$CD^W3HZMST(%TXT)
+ .N MH S MH=$$MH^W3HZMST(%TXT)
+ .S SH=$$LASTI0^W3HZMST(JB)
+ .;
+ .;;S ^AA("W4SET11-US","COD")=COD
+ .;;S ^AA("W4SET11-US","SH")=SH
+ .S QN=$$ITRA(COD,SH) ; -- KAMA NIMKAR KVAR PRITIM BE MIVZA
+ .;;S ^AA("W4SET11-US","QN")=QN
+ .;
+ .I 'QN Q
+ .S MHMIN=$P(QN,";",2),QN=+QN
+ .;;S ^AA("W4SET11-US","MHMIN")=MHMIN
+ .I MH<MHMIN S MHMIN=MH 
+ .N BELONG S BELONG=$$BELONG11^W4TSF(COD,QN) Q:'$L(BELONG)
+ .;;S ^AA("W4SET11-US","BELONG")=BELONG
+ .N QNMVC S QNMVC=$P(BELONG,";",3) I 'QNMVC S QNMVC=1 ; -- KAMA MAGIA BE MIVZA
+ .;;S ^AA("W4SET11-US","QNMVC")=QNMVC
+ .I QN>0 S OK=QNMVC
+ ;
+ I OK,'$$CD11^W4PRM Q "NOIT4SALE11"
+ Q OK_";"_MHMIN
+ ;
+ ;
+UST(STAM)
+ N TXT S TXT=$$LAST0^W3HZMST(JB)
+ Q $$US(TXT)
+ ;
+SALE11(COD,QN) ;
+ N BELONG S BELONG=$$BELONG11^W4TSF(COD,$G(QN))
+ I BELONG["!",$L(BELONG)>2 Q 2  ; -- MIVZA RAK LE OTO PARIT
+ I $L(BELONG)>1 Q $S($$OLDMVC11^W4PRM:0,1:1)
+ Q 0
+ ;
+ ;
+ITRA(COD,SH) ; --- KAMUT PRITIM SHE MAT'IMIM LE MIVZA 1+1 ( LELO SH  )
+ N (JB,COD,SH)
+ I $$^W4AIN Q ""
+ N I,A,ITRA,QN,MH,ONLY
+ N MVC,MVC1
+ ;
+ N BELONG11 S BELONG11=$$BELONG11^W4TSF(COD) ; -- LE EISE MIVZA SHAYAH COD
+ ;;S ^AA("W4SET11-ITRA","BELONG11")=BELONG11
+ ;
+ N MHMVC S MHMVC=$P(BELONG11,";",2)
+ N SALE11 S SALE11=$$SALE11(COD)
+ ;;S ^AA("W4SET11-ITRA","SALE11")=SALE11
+ I SALE11=2 S BELONG11=COD
+ ;
+ S ITRA=0,ONLY=0
+ ;
+ S I="" F  S I=$O(^[$$^W3MAIN]TMPORD(JB,I))  Q:I=""  I I D
+ .S A=$G(^(I))
+ .Q:$$LV^W3HZMST(A)'=0
+ .;
+ .S EX=0
+ .I $$CMST11^W3HZMST(JB,I) D  Q:EX
+ ..N CMNT S CMNT=$$CMST^W3HZMST(JB,I)
+ ..I CMNT'[("{{"_BELONG11_"}}") Q
+ ..I CMNT["[[" D  S EX=1
+ ...N QNMVC S QNMVC=+$$SPA^%L1FRM($P(CMNT,"[[",2))
+ ...K MVC S ITRA=0
+ .
+ .N CDST S CDST=$$CD^W3HZMST(A)
+ .N ADJ S ADJ=$$ADJ11(CDST,COD,BELONG11)
+ .Q:'ADJ  ; -- PARIT LO SHAYAH LE MIVCA
+ .S QN=$$QN^W3HZMST(A)
+ .S MH=$$MHP^W3HZMST(A)
+ .S MVC(I)=MH
+ .I $G(SH),I=SH Q  ; -- LO COLEL SHURA NOHEHIT
+ .S ITRA=ITRA+QN
+ ;
+ ;;M ^AA("W4SET11-ITRA","MVC")=MVC
+ ;
+ N MHMIN S MHMIN=99999
+ S I="" F  S I=$O(MVC(I))  Q:I=""  I I D
+ .S MHST=MVC(I)
+ .I MHST<MHMIN S MHMIN=MHST
+ ;
+ I MHMIN>9999 S MHMIN=0
+ ;;S ^AA("W4SET11-ITRA","MHMIN0")=MHMIN
+ S MHMIN=$S(MHMVC["%":MHMIN*(100-MHMVC)*.01,1:MHMIN-MHMVC)
+ ;;S ^AA("W4SET11-ITRA","MHMIN")=MHMIN
+ Q ITRA_";"_MHMIN ; --- KAMA PRITIM NIMKERU AD KAN BE MIVZA ; MH. MIN
+ ;
+ ;
+SET(STAM) ;
+ N SH0 S SH0=$$LASTI0^W3HZMST(JB) I 'SH0 Q "NOPREVITEMS"
+ N CD S CD=$$CDST^W3HZMST(JB,SH0) I 'CD Q "NOCODEITEMS"
+ N MH S MH=$$MHST^W3HZMST(JB,SH0)
+ ;
+ N QN S QN=$$ITRA(CD,SH0)
+ ;
+ ;;S ^AA("W4SET11-SET","SH0")=SH0
+ ;;S ^AA("W4SET11-SET","CD")=CD
+ ;;S ^AA("W4SET11-SET","MH")=MH
+ ;;S ^AA("W4SET11-SET","QN")=QN
+ ;
+ N MHMIN S MHMIN=0
+ I QN[";" S MHMIN=$P(QN,";",2),QN=+QN
+ I MH<MHMIN S MHMIN=MH
+ I MHMIN="" Q "NOPRCSALE"
+ ;
+ N RES S RES=$$BELONG11^W4TSF(CD,QN) Q:'$L(RES) -1
+ ;;S ^AA("W4SET11-SET","RES")=RES
+ N MHMVC S MHMVC=$P(RES,";",2)
+ N QNMVC S QNMVC=$P(RES,";",3) I 'QNMVC Q -2
+ ;
+ N CDMVC S CDMVC=$$CD11^W4PRM I 'CDMVC Q -3
+ N ST S ST="0~"_CDMVC_"~"_$$SHEM^W4P(CDMVC)_"~"_-MHMIN_"~1"
+ N LAST S LAST=$O(@$$^W4TMPORD@(99999),-1)+1
+ D ADD^%L1GSEQ($$^W4TMPORD,LAST,ST,1)
+ I RES["!" S RES=CD
+ S ST="1~"_CDMVC_"-C0~"_$$CMNT11(QNMVC)_" {{"_RES_"}}"
+ D ADD^%L1GSEQ($$^W4TMPORD,LAST+1,ST,1)
+ Q 1
+ ;
+ ;
+DEL(SH) ;
+ Q:$$^W4AIN
+ N CD,MH,LV,A,A7,QN,A0,END
+ S A0=$G(@$$^W4TMPORD@(SH))
+ S LV=$$LVST^W3HZMST(JB,SH) I LV Q
+ ;
+ S CD=$$CDST^W3HZMST(JB,SH)
+ S MH=$$MHST^W3HZMST(JB,SH)
+ S QN=$$QNST^W3HZMST(JB,SH) ; -- NEW
+ ;
+ I 'CD!'MH Q
+ N BELONG11 S BELONG11=$$BELONG11^W4TSF(CD,QN)
+ ;
+ N OK S OK=0
+ N NMB S NMB=$$NMB^W3HZMST(JB)
+ N LKHN S LKHN=$$LKHN^W3HZMST(JB)
+ ;
+ N LVST,MHST,CDST
+ ;
+ ;;I $$SALE11(CD),MH,$$ITRA(CD,SH)<1 D  ; -- 11/12/22
+ ;
+ I $$SALE11(CD) D
+ .N SH1 S SH1=SH
+ .F  S SH1=$O(@$$^W4TMPORD@(SH1)) Q:SH1=""  D:SH1  Q:OK
+ ..S A=$G(^(SH1))
+ ..;
+ ..S LVST=$$LV^W3HZMST(A)
+ ..S CDST=$$CD^W3HZMST(A) Q:'CDST
+ ..S MHST=$$MHP^W3HZMST(A)
+ ..
+ ..N STNX S STNX=$G(@$$^W4TMPORD@(SH1+1))
+ ..;
+ ..I LVST=0,A0'["@@",STNX["[[",STNX["]]",STNX["+" D  S OK=1 Q
+ ...I STNX["{{",$L($G(BELONG11)),STNX'[BELONG11 Q
+ ...D DEL^%L1GSEQ($$^W4TMPORD,SH1)
+ ...D DEL^%L1GSEQ($$^W4TMPORD,SH1)
+ ..;
+ ..;;I LVST=0,$$ADJ11(CDST,CD),'MHST D  ; -- 11.12.22
+ ..;
+ ..I LVST=0,A0["@@" D
+ ...I $$CMST11^W3HZMST(JB,SH1) D
+ ....S A7=$P(A,"~",7)
+ ....N BITMVC S BITMVC="[[ ""1+1"" rvan lehia ]]"
+ ....;
+ ....I A7["[[",A7["]]" D  Q
+ .....I A7["{{",$L($G(BELONG11)),A7'[BELONG11 Q
+ .....S A7=$P(A7,"[[")_" "_BITMVC_" "_$P(A7,"]]",2,20)
+ .....S $P(@$$^W4TMPORD@(SH1),"~",4)=0
+ .....S $P(@$$^W4TMPORD@(SH1),"~",7)=A7,OK=1
+ ....;
+ ....S CMST=$G(@$$^W4TMPORD@(SH1+1))
+ ....I $P(CMST,"~",2)["-C" D
+ .....N CMNT S CMNT=$P(CMST,"~",3)
+ .....;
+ .....I CMNT["[[",CMNT["]]" D  Q
+ ......I CMNT["{{",$L($G(BELONG11)),CMNT'[BELONG11 Q
+ ......S CMNT=$P(CMNT,"[[")_" "_BITMVC_" "_$P(CMNT,"]]",2,20)
+ ......S $P(@$$^W4TMPORD@(SH1),"~",4)=0,OK=1
+ ......S $P(@$$^W4TMPORD@(SH1+1),"~",3)=CMNT
+ Q
+ ;
+ ;
+CMNT11(QN);
+ S:'$G(QN) QN=1
+ N CMNT S CMNT="[[ "
+ S CMNT=CMNT_QN_"+1 rvan ]]"
+ Q CMNT
+ ;
+ADJ11(CDST,CD,BELONG11) ;
+ N ONLY S ONLY=0
+ I $$SALE11(CD)=2 S ONLY=1
+ ;
+ I ONLY,CDST=CD,$$BELONG11^W4TSF(CDST)'="" Q 1
+ I $L($G(BELONG11)),$$BELONG11^W4TSF(CDST)=BELONG11 Q 1  ; -- BLI KAMUT - RAK BDIKAT SHIUH
+ Q 0
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

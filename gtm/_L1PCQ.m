@@ -1,0 +1,6 @@
+%L1PCQ(QUERY) ; [ 08.04.05  4:44 PM ] [
+ ; IN: QUERY - NAME OF QUESTION
+ ;
+ N I F I="MIUN","SIK0","CT","FLD0" D
+ .S ^rep(%REPN,I)=$G(^rep(%REPN,"QUERY",QUERY,I))
+ Q

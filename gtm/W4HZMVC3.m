@@ -1,0 +1,176 @@
+W4HZMVC3(HZM,PRPC) ;  [ 24.11.21 16:22 ] [ 18.11.21 13:48 ] [ 23.02.21 19:02 ] 
+ N (JB,%ARG,%REM,HZM,HSBENG,PRPC) S P1DZ=$$^W4DZ
+ ;
+ I $G(HZM)<1 Q
+ I $$^W4CLOSE(HZM) D PCET(HZM) Q
+ ;
+ D GL
+ I '$D(@GLMVC) Q
+ I '$D(@GLSET) Q
+ I '$D(@GLORD) Q
+ ;
+ D GETMTN(HZM)
+ ;
+ D LASTMVC3
+ ;
+ I $D(@GLTMP)<10 D
+ .D CLR(HZM)
+ ;
+ S MVC="" F  S MVC=$O(@GLTMP@(MVC)) Q:MVC=""  D
+ .S GETMTN=$G(^(MVC))
+ .D CLR(HZM,MVC)
+ .D SETMTN(HZM,MVC,GETMTN)
+ .I $G(PRPC) D PC(HZM,MVC,GETMTN)
+ ;
+ S TSHL=$$TOTORD^W4HZMST(HZM)
+ K @GLTMP
+ Q
+ ;
+ ;
+GETMTN(HZM) ;
+ D GL
+ K PARSET,PARSETS
+ S I="" F  S I=$O(@GLORD@(I)) Q:I=""  I I?1N.N D
+ .S PAR=$$PAR(HZM,I) Q:'PAR
+ .S QN=$$QN(HZM,I)
+ .S MVC="" F  S MVC=$O(@GLMVC@(MVC)) Q:MVC=""  D
+ ..S A=$G(^(MVC,1))
+ ..S DT1=$$GETMVC(MVC,"DT1")
+ ..S DT2=$$GETMVC(MVC,"DT2")
+ ..I P1DZ<DT1!(P1DZ>DT2) Q
+ ..S SET=$$GETMVC(MVC,"SET") Q:'SET
+ ..I $D(@GLSET@(SET,PAR)) D
+ ...S PARSET(MVC)=$G(PARSET(MVC))+QN
+ ...S PARSETS(SET,MVC)=$G(PARSETS(SET,MVC))+QN
+ ;
+ K QNMAX,MVCMAX
+ S SET="" F  S SET=$O(PARSETS(SET)) Q:SET=""  D
+ .S MVC="" F  S MVC=$O(PARSETS(SET,MVC)) Q:MVC=""  D
+ ..I PARSETS(SET,MVC)>$G(QNMAX(SET)) D
+ ...S QNMAX(SET)=PARSETS(SET,MVC)
+ ...S MVCMAX(SET)=MVC
+ ;
+ S SET="" F  S SET=$O(PARSETS(SET)) Q:SET=""  D
+ .S MVC="" F  S MVC=$O(PARSETS(SET,MVC)) Q:MVC=""  D
+ ..I $G(MVCMAX(SET)),MVC'=MVCMAX(SET) D
+ ...K PARSET(MVC)
+ ...K PARSETS(SET,MVC)
+ ;
+ K @GLTMP
+ S MVC="" F  S MVC=$O(PARSET(MVC)) Q:MVC=""  D
+ .S QNORD=PARSET(MVC) Q:'QNORD
+ .;
+ .S MVC3=$G(@GLMVC@(MVC))
+ .S SETMVC=$$GETMVC(MVC,"SET") I 'SETMVC Q
+ .S SETMVC3=$G(@GLSET@(SETMVC))
+ .S QNMVC=$$GETMVC(MVC,"QN") I 'QNMVC Q
+ .I QNORD<QNMVC Q
+ .S HNHMVC=$$GETMVC(MVC,"HNH") Q:'HNHMVC
+ .S HNH=$J(HNHMVC*(QNORD\QNMVC),2,2)
+ .S @GLTMP@(MVC)=HNH_";"_MVC3_";"_QNORD_";"_SETMVC_";"_SETMVC3_";"_QNMVC_";"_HNHMVC
+ Q
+ ;
+ ;
+GL ;
+ S GLORD=$$^W4ORD_"(HZM)"
+ S GLMVC=$$^W4GL("W4MVC3")
+ S GLSET=$$^W4GL("P1SETM")
+ S GLTMP=$$^W4MAIN("TMPM")
+ Q
+ ;
+PAR(HZM,I)
+ D GL
+ Q $P($G(@GLORD@(I)),"\")
+ ;
+QN(HZM,I) ;
+ D GL
+ Q $P($G(@GLORD@(I)),"\",5)
+ ;
+GETMVC(MVC,PRM) ;
+ N A S A=$G(@GLMVC@(MVC,1))
+ I PRM="SET" Q $P(A,"\",1)
+ I PRM="QN" Q $P(A,"\",2)
+ I PRM="HNH" Q $P(A,"\",3)
+ I PRM="DT1" Q $$^%L1DC($P(A,"\",4),3)
+ I PRM="DT2" Q $$^%L1DC($P(A,"\",5),3)
+ Q ""
+ ;
+CLR(HZM,MVC) ;
+ N N,A,WHO
+ S N="" F  S N=$O(@GLORD@("CB","HNH1",N)) Q:N=""  I N D
+ .S A=$G(^(N))
+ .S WHO=$P(A,"*",3)
+ .I $G(MVC) I $P(WHO,"-",1,2)=("MVC3-"_MVC) K @GLORD@("CB","HNH1",N)
+ .I '$G(MVC) I WHO["MVC3-" K @GLORD@("CB","HNH1",N)
+ Q
+ ;
+SETMTN(HZM,MVC,GETMTN) ;
+ N N,A,WHO,HNH
+ S IND=$O(@GLORD@("CB","HNH1",9999),-1)+1
+ S HNH=$J(GETMTN,2,2)
+ S @GLORD@("CB","HNH1",IND)=HNH_"*"_$H_"*MVC3-"_MVC_"-"_GETMTN
+ S @GLORD@("MVC3")=$ZD($H,"DD.MM.YY  24:60")
+ Q
+ ;
+PC(HZM,MVC,GETMTN) ;
+ D ^W4MDPPC Q:'$D(%MDP("B"))
+ D PRS^%L1FRM(GETMTN,"HNH;MVC3;QNORD;SETMVC;SETMVC3;QNMVC;HNHMVC",";")
+ D KAV(20)
+ I '$D(HSBENG) D
+ .N GWPC S GWPC=40
+ .S TXT=%MDP("B")_$$CENTRB^%L1FRM(MVC3,GWPC)_%MDP("N") D S1
+ .N WORD S WORD="zecigi"
+ .I QNORD#1 S WORD="b""w",QNORD=$J(QNORD,3,3)
+ .S TXT=%MDP("BB")_$$CENTRB^%L1FRM("!!! rvana !!!",GWPC)_%MDP("N") D S1
+ .S TXT=%MDP("B")_$$CENTRB^%L1FRM(WORD_" "_QNORD_" zipw",GWPC)_%MDP("N") D S1
+ .S TXT=%MDP("B")_$$CENTRB^%L1FRM(SETMVC3,GWPC)_%MDP("N") D S1
+ .S TXT=%MDP("B")_$$CENTRB^%L1FRM("dgpd g""y "_HNH_" law",GWPC)_%MDP("N") D S1
+ ;
+ I $D(HSBENG) D
+ .S TXT=%MDP("B")_$$CENTRB^%L1FRM("COGRAGULATIONS - SALE !!!",GWPC)_%MDP("N") D S1
+ .S TXT=%MDP("B")_$$CENTRB^%L1FRM("GET "_HNH_" NIS DISCOUNT",GWPC)_%MDP("N") D S1
+ D KAV(20)
+ Q
+ ;
+KAV(WD) ;
+ I '$G(WD) S WD=19
+ S TXT=%MDP("B")_$TR($J("",WD)," ","*")_%MDP("N") D S1
+ Q
+ ;
+S1 ;
+ D S1^W4HZTH
+ Q
+ ;
+PCET(HZM) ;
+ N (JB,%ARG,%REM,HZM,HSBENG)
+ S N="" F  S N=$O(@$$^W4ORD@(HZM,"CB","HNH1",N)) Q:N=""  I N?1N.N D
+ .S A=$G(^(N))
+ .S WHO=$P(A,"*",3)
+ .I WHO["MVC3-" D
+ ..S MVC=$P(WHO,"-",2)
+ ..S GETMTN=$P(WHO,"-",3)
+ ..D PC(HZM,MVC,GETMTN)
+ Q
+ ;
+LASTMVC3
+ N N,A,WHO,OKMVC3 S OKMVC3=0
+ S N="" F  S N=$O(@GLORD@("CB","HNH1",N)) Q:N=""  I N D
+ .S A=$G(^(N))
+ .S WHO=$P(A,"*",3)
+ .I WHO["MVC3-" S OKMVC3=1
+ ;
+ I OKMVC3 S @GLORD@("LASTMVC3")=$O(@GLORD@(99999),-1)
+ Q
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

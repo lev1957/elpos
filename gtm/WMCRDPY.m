@@ -1,0 +1,223 @@
+WMCRDPY(JB) ; [ 04.03.15 16:44 ] [ 24.02.15 13:53 ] [ 23.02.15 08:53 ]
+ N (JB,%ARG)
+ N MYDVN S MYDVN=JB,UR=1 K @$$^W4MAIN("VRMM")
+ S $ZT="k @$$^W4flag@(""MYCH"") S $ZT="""",zr=$R ZG "_$ZL_":SVER^%L1X"
+ ;
+ I $G(@$$^W4flag@("MYCH")),$G(@$$^W4flag@("MYCH"))'=MYDVN Q
+ S @$$^W4flag@("MYCH")=MYDVN
+ ;
+ S GL=$$GT^WMCGL,GTOK=0
+CYC ;
+ I $G(@$$^W4flag@("MYCH")),$G(@$$^W4flag@("MYCH"))'=MYDVN Q
+ S @$$^W4flag@("MYCH")=MYDVN
+ ;
+ I $G(GTOK) D
+ .S INDH=$P($H,",",2)
+ .N DT S DT=$$^W4DZ
+ .K ^[$$^W3MAIN]WMCHGTA(DT-10)
+ .K ^[$$^W3MAIN]WMCHGTA(DT,JB)
+ .M ^[$$^W3MAIN]WMCHGTA(DT,JB)=@GL
+ .S GTOK=0
+ ;
+ K @GL
+ ;
+ D CHKPAYMENT^WMCHFUNC ; -------- PRIEM
+ ;
+TV S ORD="",CARD="",ORDMYCH="",NOMDISC=0,ASM=""
+ S GL=$$GT^WMCGL,MYDVN=JB
+ S PRW=0,END=0
+ ;
+ S N="" F  S N=$O(@GL@(N)) Q:N=""  D  Q:END
+ .S A=$G(^(N))
+ .
+ .I A["Waiter" D  Q  ; -- CALL A WAITER
+ ..S N1=N F  S N1=$O(@GL@(N1)) Q:N1=""  Q:$G(^(N1))="]"  D
+ ...S CLC=$$VL($G(^(N1))) Q:'CLC
+ ...S HZM=$$ORD(CLC)
+ ...S SHULH=$$NMB^W4HZMST(HZM) Q:'SHULH
+ ...S @$$WTR^WMCGL@(SHULH)=$ZD($H,"DD.MM.YY  24:60")
+ ...S GTOK=1
+ ..I N1="" S END=1 Q
+ ..S N=N1 Q
+ .
+ .I A["""ID"":" S ID=$$VL(A) Q
+ .
+ .I A["ClientCode" S CLCOD=$$VL(A),ORD=$$ORD(CLCOD) D:ORD  Q
+ ..S (PAY,TIP,VT,ATAVATYPE,DISCOUNT,SID,QN,PRICE,ASM)=""
+ .;
+ .Q:'$G(ORD)  Q:'$G(ID)  I '$D(@$$^W4ORD@(ORD)) Q
+ .
+ .D ATAVA Q:OKATV
+ .
+ .I A["Amount" S PAY=$$VL(A) S GTOK=1 Q
+ .I A["Tip" S TIP=$$VL(A) S GTOK=1 Q
+ .I A["ApprovalNum" S APRVNUM=$$VL(A),GTOK=1 Q
+ .
+ .I A["CreditType" D  Q
+ ..I $G(ORD),$G(CLCOD) D SETSTAGE(ORD,CLCOD,10)
+ ..;
+ ..I $D(@$$^W4ORD@(ORD,"MYCH","V","ID",ID)) Q  ; -- TASHLUM KVAR HITKABEL
+ ..I $G(ORD),$G(CLCOD) D SETSTAGE(ORD,CLCOD,11)
+ ..I $$^W4CLOSE(ORD) Q
+ ..;;I $$SSHUL(ORD)'<$$TSHL^W4HZMST(ORD) Q
+ ..I $G(ORD),$G(CLCOD) D SETSTAGE(ORD,CLCOD,12)
+ ..S VT=$$VL(A)
+ ..N LAST0 S LAST0=$O(@$$^W4ORD@(ORD,"CB","V",999),-1)
+ ..L +@$$^W4ORD@(ORD):5
+ ..D PAYCAJ(ORD,CLCOD,ID,PAY,TIP,VT) ;-------------- CA PAID BY MY CHECK
+ ..L -@$$^W4ORD@(ORD)
+ ..N LAST S LAST=$O(@$$^W4ORD@(ORD,"CB","V",999),-1)
+ ..I 'LAST!(LAST'>LAST0) Q
+ ..S GTOK=1
+ ..S @$$^W4ORD@(ORD,"MYCH","V",LAST,"AMOUNT")=PAY
+ ..S @$$^W4ORD@(ORD,"MYCH","V",LAST,"TIP")=TIP
+ ..S @$$^W4ORD@(ORD,"MYCH","V",LAST,"ID")=ID
+ ..S @$$^W4ORD@(ORD,"MYCH","V",LAST,"APRVNUM")=$G(APRVNUM)
+ ..S @$$^W4ORD@(ORD,"MYCH","V",LAST,"CLCOD")=$G(CLCOD)
+ ..S @$$^W4ORD@(ORD,"MYCH","V","ID",ID)=LAST
+ ..
+ ..N EXTID,I,NN S NN="",I=0
+ ..F  S NN=$O(@$$^W4ORD@(ORD,"MYCH","V",NN)) Q:NN=""  I NN S I=I+1
+ ..D APRVPAY^WMCHFUNC(ORD,ID,I,CLCOD) ; - PODTV TASHLUMA
+ ;
+ I $$MSGTBL'="" D
+ .S %MSG="<E></SPAN><E>"_$$MSGTBL_" : zepgleyl xvln ze`ixw yi"_"<E><SPAN STYLE=""COLOR:RED;FONT-WEIGHT:BOLD""><E>"
+ .D ALL^W4PCPROG
+ ;
+ ;
+ENDC ;
+ H 4 G CYC
+ ;
+ ;
+VL(A) ;
+ Q $$VL^WMCINF(A)
+ ;
+ORD(CLCOD)
+ Q +$G(@$$CL2HZ^WMCGL@(CLCOD))
+ ;
+ ;
+SSHUL(HZM)
+ N SHUL
+ S SHUL=$$SSHUL^W4HZMST(HZM)+$$SAS^W4HZMST(HZM)
+ Q SHUL
+ ;
+ ;
+PAYCAJ(HZM,CLCOD,ID,PAY,TIP,BRAND) ;-------------- CA PAID BY MY CHECK
+ N (JB,%ARG,%REM,HZM,CLCOD,ID,PAY,TIP,BRAND,ASM,MYDVN)
+ S HZM=+$G(HZM)
+ N MYCHPY S MYCHPY=$$PY^WMCGL_"(HZM,CLCOD)"
+ I '$G(HZM)!'$L($G(ID))!'$L(CLCOD) Q
+ I $G(HZM),$G(CLCOD) D SETSTAGE(HZM,CLCOD,13)
+ S HZMMYCH=ID
+ ;
+ I $G(HZM),$G(CLCOD) D SETSTAGE(HZM,CLCOD,14)
+ D CAJ($J(PAY,2,2),$J(TIP,2,2),BRAND,ID) Q:$G(S21)=""
+ ;
+ D
+ .N IND S IND=$O(@$$^W4ORD@(HZM,"CB","V",999),-1)+1
+ .S @$$^W4ORD@(HZM,"CB","V",IND)=S21
+ .S @$$^W4ORD@(HZM,"MYCH",IND)=CLCOD_"\"_HZMMYCH_"\"_$H
+ ;
+ S @$$^W4MAIN("VRMM")=$G(@$$^W4PRM@("MYCH","PRINT"))
+ ;
+ I $G(HZM),$G(CLCOD) D SETSTAGE(HZM,CLCOD,15)
+ D CHKTIP(HZM)
+ ;
+ D ^W4T(HZM,2)
+ ;
+ I $G(HZM),$G(CLCOD) D SETSTAGE(HZM,CLCOD,16)
+ K @$$^W4MAIN("VRMM")
+ ;
+ S @MYCHPY@("PAY")="OK"
+ ;
+ I $G(HZM),$G(CLCOD) D SETSTAGE(HZM,CLCOD,17)
+ ;;D UPDPAYSTATUS^MYCHFUNC(HZM,HZMMYCH,1,0)
+ I $G(HZM),$G(CLCOD) D SETSTAGE(HZM,CLCOD,18)
+ ;
+ Q
+ ;
+ ;
+CHKTIP(HZM) ;
+ N SSHUL,TIP
+ S SSHUL=$$SSHUL(HZM)
+ S TIP=SSHUL-$$TSHL^W4HZMST(HZM)
+ I TIP>0 S $P(@$$^W4ORD@(HZM,"CB"),"\",10)=TIP
+ Q
+ ;
+TAG(A) ;
+ Q "<"_A_">"
+ ;
+ ;
+ATAVA ;
+ S OKATV=0
+ I A["AtavaType" S ATAVATYPE=$$VL(A) G OKAT
+ I A["Discount" S DISCOUNT=$$VL(A) G OKAT
+ I A["SerialID" S SID=$$VL(A) G OKAT
+ I A["Quantity" S QN=$$VL(A) G OKAT
+ ;
+ I A["Price" S PRICE=$$VL(A) D  S OKATV=9
+ .I $G(CLCOD)="" Q
+ .I $G(ID)="" Q
+ .I $G(SID)="" S SID=0
+ .I $G(QN)="" S QN=1
+ .I $G(PRICE)="" S PRICE=0
+ .S DISCOUNT=$G(DISCOUNT)
+ .
+ .I $L($G(ATAVATYPE)) D
+ ..D ATVIT(ORD,CLCOD,ID,SID,QN,PRICE,DISCOUNT,ATAVATYPE)
+ Q
+ ;
+OKAT S OKATV=1
+ Q
+ ;
+ ;
+ATVIT(ORD,CLCOD,ID,SID,QN,PRICE,DISCOUNT,TYP)
+ N (JB,%ARG,%REM,ORD,CLCOD,ID,SID,QN,PRICE,DISCOUNT,TYP)
+ Q:$G(ORD)'>0
+ S TYP=$$FUNC^%UCASE(TYP)
+ I $D(@$$^W4ORD@(ORD,"MYCH",TYP,CLCOD,ID)) Q
+ Q:SID=""  S:'$G(QN) QN=1  S:'$G(PRICE) PRICE=0
+ N SUM S SUM=$J(QN*PRICE,2,2)
+ ;
+ I TYP["ITEM" D
+ .N LAST S LAST=$O(@$$^W4ORD@(ORD,99999),-1)+1
+ .S @$$^W4ORD@(ORD,LAST)=SID_"\\"_$$SHEM^W4P(SID)_"\"_$J(PRICE,2,2)_"\"_QN_"\\"_$J(SUM,2,2)_"\ID:"_ID_" "_CLCOD_" gewll MYCHECK zahd"
+ ;
+ S @$$^W4ORD@(ORD,"MYCH","DISC",CLCOD,ID)=DISCOUNT_"\"_SID_"\"_QN_"\"_PRICE_"\"_TYP
+ ;
+ D ^W4CALC(ORD)
+ ;
+ D
+ .N HZM S HZM=ORD N ORD
+ .D ^W4HZMPC
+ ;
+ Q:'$G(DISCOUNT)
+ ;
+ N TSHL S TSHL=$$TSHL^W4HZMST(ORD)
+ I DISCOUNT>TSHL S DISCOUNT=TSHL
+ ;
+ S $P(@$$^W4ORD@(ORD),"\",8)=$P($G(@$$^W4ORD@(ORD)),"\",8)+DISCOUNT
+ S $P(@$$^W4ORD@(ORD),"\",11)=$P($G(@$$^W4ORD@(ORD)),"\",11)-DISCOUNT
+ ;
+ S @$$^W4ORD@(ORD,"MYCH","DISC",CLCOD)=$G(@$$^W4ORD@(ORD,"MYCH","DISC",CLCOD))+DISCOUNT
+ ;
+ D APRVATAVA^WMCHFUNC(ORD,ID,CLCOD)
+ Q
+ ;
+ ;
+CAJ(CA,TIP,SUGT,ASM) ;
+ S S21="$V"_SUGT_"*MYCHECK****"_$J(CA+TIP,2,2)_"*"_$J(CA+TIP,2,2)
+ S $P(S21,"*",12)=ASM
+ S $P(S21,"*",27)=TIP
+ Q
+ ;
+MSGTBL(STAM) ;
+ N MSG S MSG=""
+ N N S N="" F  S N=$O(@$$WTR^WMCGL@(N)) Q:N=""  D
+ .S MSG=MSG_N_","
+ I $L(MSG) S MSG=$E(MSG,1,$L(MSG)-1)
+ Q MSG
+ ;
+SETSTAGE(ORD,CLCOD,STAGE) ;
+ S @($$PY^WMCGL_"(ORD,CLCOD,""STAGE"")")=STAGE
+ Q

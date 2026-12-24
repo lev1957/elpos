@@ -1,0 +1,37 @@
+W4CH ; [ 28.06.14 08:55 ] [ 27.06.14 18:28 ] [ 25.07.11 09:13 ]
+ ;--- INPUT : KUP,DATP,BSN,HESH,NCHECK,TZ,CHS
+ N (JB,%ARG,%REM,KUP,DAT,DATP,BSN,HESH,NCHECK,TZ,CHS,%BS,HZM,CODDOC)
+ S:$G(CODDOC)="" CODDOC="HZ"
+ D ^W4IN
+ S %BS=0
+ ;
+ I '$D(DATP)!'$D(BSN) S %BS=1,CHS=0 Q
+ ;
+ S DATPR=$$^%L1DC(DATP,2)
+ S SNIF=$E(BSN,3,5),BANK=$E(BSN,1,2)
+ S BANK=$TR($J(BANK,2)," ",0),SNIF=$TR($J(SNIF,3)," ",0)
+ S HESH=$TR($J(HESH,11)," ",0)
+ S HSBN=BANK_SNIF_HESH
+ ;
+ I TZ,$D(@$$^W4GL("CHEKBL")@(TZ)) S %BS=2,CHS=0 Q  ; -- HESHBON MUGBAL
+ I HSBN,$D(@$$^W4GL("CHEKBL")@(HSBN)) S %BS=3,CHS=0 Q  ; -- HESHBON MUGBAL
+ ;
+ S MSHM=+$G(@$$^W4GL("MSHM")@(DAT,KUP),1)
+ L +@$$^W4GL("CHECK")@(DAT,KUP,MSHM):1
+ S NSID=$O(@$$^W4GL("CHECK")@(DAT,KUP,MSHM,99999),-1)+1
+TV Q:'CHS
+ S ASM=HZM_$S(CODDOC="HZ":"",1:CODDOC)
+ S @$$^W4GL("CHECK")@(DAT,KUP,MSHM,NSID)=CHS_"\"_BANK_"\"_NCHECK_"\"_TZ_"\"_DATPR_"\"_SNIF_"\"_HESH_"\"_ASM
+ D ^%S2GLSV($$^W4GL("CHECK")_"("""_DAT_""","""_KUP_""","""_MSHM_""","""_NSID_""")",$$^W4FGIB)
+ ;
+ I DATPR'="" L +@$$^W4GL("CHBA")@(DATPR):1
+ I DATPR'="",BANK'="",SNIF'="",NCHECK'="",CHS>0 D
+ .S @$$^W4GL("CHBA")@(DATPR,BANK,SNIF,+NCHECK)=CHS_"\"_DAT_"\"_HESH_"\\"_TZ_"\"_KUP_"\"_MSHM_"\"_NSID_"\"_ASM
+ .I $G(KBL) S $P(@$$^W4GL("CHBA")@(DATPR,BANK,SNIF,+NCHECK),"\",12)=KBL
+ .D ^%S2GLSV($$^W4GL("CHBA")_"("""_DATPR_""","""_BANK_""","""_SNIF_""","""_+NCHECK_""")",$$^W4FGIB)
+ ;
+ I DATPR'="",BANK'="",SNIF'="",NCHECK'="",CHS<0 D
+ .K @$$^W4GL("CHBA")@(DATPR,BANK,SNIF,+NCHECK)
+ .D ^%S2GLSV($$^W4GL("CHBA")_"("""_DATPR_""","""_BANK_""","""_SNIF_""","""_+NCHECK_""")",$$^W4FGIB,"K")
+ L  ;
+ Q

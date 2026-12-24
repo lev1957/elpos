@@ -1,0 +1,41 @@
+W4VVTZ ; [ 17.06.26 11:00 ] [ 20.05.24 16:13 ] [ 12.05.24 15:09 ] 
+ N (JB,%ARG,%REM)
+ S %ARG("MAXL")=9
+ S %ARG("HEAD")="CUSTBUSINESSID"
+ D ^W4KB
+ Q
+ ;
+ ;
+PUT(PRM) ;
+ N (JB,%ARG,%REM,PRM)
+ ;;S ^AA("W4VVTZ-PUT","PRM")=PRM
+ 
+ S HB=$P(PRM,";") I 'HB Q "NOTINVOICE"
+ S CODDOC=$P(PRM,";",2) I CODDOC="" Q "NOCODDOC"
+ S TZ=$P(PRM,";",3) I 'TZ Q "NOTZ"
+ ;;S ^AA("W4VVTZ-PUT","CODDOC")=CODDOC
+ ;
+ K @$$^W4GL("W4HBMAS")@(CODDOC,HB)
+ S @$$^W4GL("W4HBMAS")@(CODDOC,HB,"VATLK")=TZ
+ ;
+ I CODDOC="HMK" D
+ .N HZ S HZ=$$GETP^%W1PRM("HZM")
+ .D HBMAS^W4MKR(HZ,HB)
+ ;
+ I CODDOC="H"!(CODDOC="TZ")!(CODDOC="HBZ") D
+ .D HBMAS^W4LHBNEW(HB,CODDOC)
+ ;
+ Q 1
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

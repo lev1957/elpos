@@ -1,0 +1,49 @@
+W4MAIL(MSGBODY,HD,TO,H) ; [ 10.08.26 17:47 ] [ 01.09.22 14:27 ] [ 02.06.21 10:07 ] 
+ I $G(H)="H" S MSGBODY=$$H2U^%L1FRM(MSGBODY)
+ N FROM,SMTP,USER,PSW
+ D PRM
+ ;
+ Q $$MSG^W3SNDMSG(MSGBODY,HD,TO,FROM,SMTP,USER,PSW) ;
+ ;
+ ;
+PRM ;
+ S FROM=$G(@$$^W4PRM@("MAILZ","FROM"))
+ S SMTP=$G(@$$^W4PRM@("MAILZ","SMTP"))
+ S USER=$G(@$$^W4PRM@("MAILZ","USER"))
+ S PSW=$G(@$$^W4PRM@("MAILZ","PSW"))
+ Q
+ ;
+CMD(PRM) ; 
+ N BODY,HD,TO
+ S BODY=$P(PRM,"=BD=",2,225)
+ S BODY=$$CNWEB(BODY)
+ S BODY="<DIV DIR=""LTR"">"_BODY_"</DIV>"
+ S HD=$P($P(PRM,"=HD=",2),"=")
+ S HD=$$CNWEB(HD)
+ S TO=$P($P(PRM,"=TO=",2),"=")
+ S TO=$$CNWEB(TO)
+ ;
+ N RES S RES=$$W4MAIL(BODY,HD,TO)
+ Q RES
+ ;
+ ;
+CNWEB(TX) ;
+ S TX=$$CNWEB^%L1FRM(TX)
+ S TX=$$RPL^%L1FRM(TX,"%0a","<P>")
+ S TX=$$RPL^%L1FRM(TX,"%0A","<P>")
+ Q TX
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

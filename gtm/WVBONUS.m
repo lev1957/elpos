@@ -1,0 +1,28 @@
+WVBONUS(CARD,HZM,COUPON) ; [ 04.11.24 14:17 ] [ 23.08.11 18:11 ] [ 22.08.11 19:30 ] 
+ N (JB,%ARG,%REM,CARD,HZM,COUPON)
+ N V1GETINF
+ S V1GETINF="BONUS:"_HZM
+ I $$WASBON^WV(HZM) Q "ER"  ; -- 04/11/24
+ ;
+ S PRM=CARD_";"_$G(COUPON)_";"_V1GETINF
+ S RES=$$VVCARD^WVGETINF(PRM)
+ ;
+ I $P(RES,";")["ER" Q RES
+ ;
+MODHNH ;
+ N FIN S FIN=0
+ N N S N=999 F  S N=$O(@$$^W4ORD@(HZM,"VC",N),-1) Q:N=""  D  Q:FIN
+ .I $D(@$$^W4ORD@(HZM,"VC",N,"DISCO")) D  Q
+ ..I '$D(@$$^W4ORD@(HZM,"VC",N,"DISCO","MOD")) D
+ ...S FIN=-@$$^W4ORD@(HZM,"VC",N,"DISCO")
+ ...S @$$^W4ORD@(HZM,"VC",N,"DISCO","MOD")=$H
+ ...D ^W4ADDHNH(HZM,FIN,"VALUECARD BONUS")
+ .
+ .I $D(@$$^W4ORD@(HZM,"VC",N,"DISC")) D  Q
+ ..I '$D(@$$^W4ORD@(HZM,"VC",N,"DISC","MOD")) D
+ ...S FIN=@$$^W4ORD@(HZM,"VC",N,"DISC")
+ ...S @$$^W4ORD@(HZM,"VC",N,"DISC","MOD")=$H
+ ...D ^W4ADDHNH(HZM,FIN,"VALUECARD BONUS")
+ Q "OK"
+ 
+ 

@@ -1,0 +1,4 @@
+W3TMPORD(STAM) ; [ 07.01.08 21:02 ] [
+ Q "^[$$^W3MAIN]TMPORD"
+ ;
+D(JB) Q $D(@$$W3TMPORD@(JB))

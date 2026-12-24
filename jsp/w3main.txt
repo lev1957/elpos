@@ -1,0 +1,166 @@
+﻿<html>
+<head>
+<title>Lev On-line לב אן ליין - תוכנה להזמנות אוכל און ליין ומשלוחים</title>
+<meta name="description" content="Order Pizza,sandwich and other food on-line for delivery directly to your home in 30-60 minutes" />
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+
+<meta name="keywords" content=" order online, orders online, order eat online, order food online, delivery, eat, food, pizza, sandwich, restaurant, delivery online, eat delivery, food delivery, software,לב,סנדוויצ'ים, לחם, אוכל,משלוחים,משלוחי אוכל,משלוחי אוכל איטלקי,משלוחי אוכל טאילנדי,משלוחים און ליין,מסעדה,מסעדות, אוכל, שירות,סנדביצ'ים, משלוחים, רוסטביף, צמחוני, בשרי, מרק, שתיה, רטבים, קייטרינג, מגשים, עסקים, אירועים, הארץ,סנדוויץ,סנדביץ,מגשי כריכים,מגשי סנדוויצים" />
+
+
+<script language="javascript" type="text/javascript">
+	var convertHebrewToUnicode = true;
+</script>
+<script language="javascript" src="/mumps-examples/mapplet/script.js"></script>
+<style>
+ .redbg {
+   background-color:#d90300;color:white;
+   text-align:center;font-size:32;
+   height:80;cursor:pointer
+         }
+
+ .whitebg {
+   background-color:white;color:red;
+   text-align:center;font-size:32;
+   height:80;cursor:pointer
+         }
+</style>
+
+<script>
+
+var webaddr="http://www.2order.org/mumps-examples/jsp/"
+
+function ToEnglish()
+{
+ OpenWindow("w3sitee.jsp",0)
+}
+
+function ToHebrew()
+{
+ OpenWindow("w3site.jsp",1)
+}
+
+function ToRussian()
+{
+ OpenWindow("w3siter.jsp",2)
+}
+
+var win=new Array(3)
+win[0]=null; win[1]=null; win[2]=null;
+
+function OpenWindow(site,ind)
+{
+ if (ind > (win.length-1)) return;
+ //alert("ind="+ind+" win[ind]="+win[+ind])
+ var wd=screen.availWidth;
+ var pr800=0 
+ if (wd<801) {pr800=1;}
+ var hg=screen.availHeight;
+ //alert("wd="+wd+"  hg="+hg)
+ if (win[+ind] ===null || win[ind]===0)
+ {
+  var to=webaddr+site+"?MAIN=1&PR800="+pr800
+  win[+ind]=window.open(to,"","toolbar=no,location=0,scrollbars=1,directories=0,width="+wd+",height="+hg);
+  return;
+ }
+
+ if (win[+ind].closed)
+ {
+  var to=webaddr+site+"?MAIN=1&PR800="+pr800
+  win[+ind]=window.open(to,"","toolbar=no,location=0,scrollbars=1,directories=0,width="+wd+",height="+hg);
+  return;
+ }
+
+ alert("Already opened")
+}
+
+
+function Parse(Str,Dlm,Start,Fin)
+ {
+  Str=Str+'';
+  var arr=new Array(80);
+  arr=Str.split(Dlm);
+  var st;
+  var i;
+  if (Str.indexOf(Dlm)<0 && Start===1) {return Str;}
+  if (Str.indexOf(Dlm)<0 && Start>1) {return '';}
+  if (Start<1) {Start=1;}
+  if (Fin>arr.length) {Fin=arr.length;}
+  if (Start>arr.length) {return '';}
+  st=arr[Start-1];
+  for (i=Start;i<Fin;i++)
+    {
+       st=st+Dlm+arr[i]; 
+    }
+  return st;
+  }
+</script>
+
+</head>
+
+
+<body bgcolor="eeeeee">
+<table dir="RTL" width="100%"><tr><td style="font-size:22pt;text-dexoration:underline"><i>הזמן און ליין</i></td></tr></table>
+
+<div style="position:absolute;top:360">
+
+<span style="color:eeeeee;font-size:8pt">
+<pre>
+order eat online food delivery software restaurant internet
+,order eat online food delivery restaurant software eat
+delivery online food sandwich delivery pizza delivery food 
+servis restaurant lev delivery online pizza order
+ online pasta israel lev on-line software web delivery 
+tel aviv fast food eat online orders lev online
+סנדוויצ'ים, לחם, אוכל,משלוחים,משלוחי אוכל,משלוחי אוכל איטלקי
+משלוחים  און ליין,מסעדה,מסעדות, אוכל, שירות,סנדביצ'ים, משלוחים
+לב, צמחוני, בשרי, שתיה, רטבים, קייטרינג, מגשים, עסקים, אירועים, 
+הארץ,סנדוויץ,סנדביץ,מגשי כריכים,מגשי סנדוויצים
+</pre>
+
+</span>
+
+<script>
+var hr=self.location.href
+// alert(hr)
+if (hr.indexOf('2288.')>-1)
+ {self.location.replace("http://www.2order.org/mumps-examples/jsp/w3msd.jsp?MSDR=1")}
+</script>
+
+</div>
+
+<div style="position:absolute;top:90;width:95%" align="center">
+
+<table border=1 align="center" width="70%">
+
+ <tr>
+  <td width="50%" valign="center" class="redbg" onClick="ToEnglish()" >
+   Lev On-line
+  </td>
+  <td class="whitebg" onClick="ToEnglish()" >
+  English 
+  </td>
+ <tr>
+  <td class="whitebg" onClick="ToHebrew()" >
+   &#1500;&#1489; &#1488;&#1493;&#1503; &#1500;&#1497;&#1497;&#1503;</td>
+
+  <td class="redbg" onClick="ToHebrew()" >
+  (Hebrew) &#1506;&#1489;&#1512;&#1497;&#1514;</td>
+ </tr>
+ <tr>
+  <td class="redbg" onClick="ToRussian()" >
+   &#1051;&#1077;&#1074; &#1054;&#1085;-&#1083;&#1072;&#1081;&#1085;</td>
+  <td class="whitebg" onClick="ToRussian()" >
+
+  &#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081; (Russian)
+  </td>
+ </tr>
+</table>
+</div>
+<script> 
+</script>
+</body>
+</html>
+
+
+
+

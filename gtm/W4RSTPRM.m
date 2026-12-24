@@ -1,0 +1,28 @@
+W4RSTPRM ; [ 25.10.14 12:40 ] [ 22.10.14 18:00 ] [ 30.04.14 04:47 ]
+GET ;
+ N I,A
+ F I="RESTID","TMOUT" D
+ .S A=$G(@$$^W4PRM@("RESTORAN",I))
+ .I I="RESTID" S A=$$FUNC^%UCASE(A)
+ .S @I=A
+ Q
+ ;
+PUT(PRM) ;
+ D PUT^%W3DEB("W4RSTPRM","PRM=PRM")
+ D ^%W1GETPR(PRM)
+ ;
+ S RES="OK"
+ ;
+ N I,A
+ ;
+ S @$$^W4PRM@("RESTORAN")=0
+ ;
+ F I="RESTID","TMOUT" D
+ .S A=$$SPA^%L1FRM($G(@I))
+ .I I="RESTID" S A=$$FUNC^%LCASE(A)
+ .S @$$^W4PRM@("RESTORAN",I)=A
+ .I A'="",I="RESTID" S @$$^W4PRM@("RESTORAN")=1
+ ;
+END Q RES
+ ;
+ ;

@@ -1,0 +1,30 @@
+W4DEL(HZM) ; [ 25.04.24 17:07 ] [ 16.10.20 04:15 ] [ 08.07.20 19:04 ] 
+ I $G(HZM)="" Q 0
+ I $G(HZM)<-20,$D(@$$^W4ORD@(HZM,"DELORD")) Q -1
+ Q $G(@$$^W4GL("P1DEL")@(HZM))
+ ;
+I(HZM) ;
+ I $G(HZM)="" Q 0
+ I $G(HZM)<-20,$D(@$$^W4ORD@(HZM,"DELBY")) Q $G(^("DELBY"))
+ Q $G(@$$^W4GL("P1DELI")@(HZM))
+ ;
+DEL(HZM) ;
+ I $G(HZM)="" Q 0
+ I $$W4DEL(HZM)!$$I(HZM) Q 1
+ Q 0
+ ;
+DELYOM(HZM) ; 
+ I $G(HZM)="" Q 0
+ I '$$DEL(HZM) Q 0
+ N DTK S DTK=$$^%L1DC($$DATK^W4HZMST(HZM),3)
+ N HZB S HZB=$$W4DEL(HZM)
+ N OK S OK=0
+ I HZB D  Q OK
+ .N DTB S DTB=$$^%L1DC($$DATK^W4HZMST(HZB),3)
+ .I HZB,DTB=DTK S OK=1
+ N HZI S HZI=$$I(HZM) I 'HZI Q 0
+ N DTI S DTI=$$^%L1DC($$DATK^W4HZMST(HZI),3)
+ I DTI=DTK Q 1
+ Q 0
+ 
+ 

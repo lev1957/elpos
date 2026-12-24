@@ -1,0 +1,25 @@
+W4BDKTS ; [ 02.11.21 13:15 ] [ 
+Z1 R !,"DAT1 :",DAT1 Q:'DAT1
+ S ZAPR="DAT2 [ "_DAT1_" ] :"
+ W !,ZAPR R DAT2
+ S:DAT2="" DAT2=DAT1
+ I DAT2="^" G Z1
+ S DT1=$$^%L1DC(DAT1,3)
+ S DT2=$$^%L1DC(DAT2,3)
+ F DT=DT1:1:DT2 D
+ .S N="" F  S N=$O(^P1H(DT,N)) Q:N=""  D
+ ..S TS=$$TSHL^W4HZMST(N)+$$TIP^W4HZMST(N)
+ ..S SHUL=$$SSHUL^W4HZMST(N)
+ ..S SHULA=$$SHULA^W4HZMST(N)
+ ..I (SHUL+SHULA>(TS*1.1))&(TS>0)!(SHUL+SHULA<(TS*1.1)&(TS<0)) D
+ ...W !,$ZD(DT,"DD.MM.YY")_" ORD:"_$J(N,7)_" TO PAY :"_$J(TS,7,2)_"  PAIDED :"_$J(SHUL+SHULA,2,2)
+ Q
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

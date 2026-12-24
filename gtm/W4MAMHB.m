@@ -1,0 +1,3 @@
+W4MAMHB(STAM) ; [ 06.03.12 08:44 ] [
+ I $G(@$$^W4PRM@("MAMHB")) Q 1
+ Q 0

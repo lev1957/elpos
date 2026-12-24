@@ -1,0 +1,4 @@
+W4NMTB(NMB) ; [ 10.11.08 17:15 ] [ 16.02.05 14:15 ] [
+ N NMB1
+ S NMB1="" I $L(NMB)<4,$$SUGL1^W4L(NMB)["OTH" S NMB1=$G(@$$^W4GL("LKH")@(NMB))
+ Q NMB1

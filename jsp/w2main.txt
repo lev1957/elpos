@@ -1,0 +1,113 @@
+<html>
+<head>
+<title>Lev On-line</title>
+<script language="javascript" type="text/javascript">
+	var convertHebrewToUnicode = true;
+</script>
+<script language="javascript" src="/mapplet/script.js"></script>
+<style>
+ .redbg {
+   background-color:#d90300;color:white;
+   text-align:center;font-size:36;
+   height:80;cursor:pointer
+         }
+
+ .whitebg {
+   background-color:white;color:red;
+   text-align:center;font-size:36;
+   height:80;cursor:pointer
+         }
+</style>
+
+<script>
+var webaddr="http://www.2order.org/mumps-examples/jsp/"
+function ToEnglish()
+{
+ OpenWindow("w3sitee.jsp",0)
+}
+function ToHebrew()
+{
+ OpenWindow("w3site.jsp",1)
+}
+function ToRussian()
+{
+ OpenWindow("w3siter.jsp",2)
+}
+
+var win=new Array(3)
+win[0]=null; win[1]=null; win[2]=null;
+
+function OpenWindow(site,ind)
+{
+ if (ind > (win.length-1)) return;
+ //alert("ind="+ind+" win[ind]="+win[+ind])
+ var wd=screen.availWidth;
+ var hg=screen.availHeight;
+ //alert("wd="+wd+"  hg="+hg)
+ if (win[+ind] ===null || win[ind]===0)
+ {
+  win[+ind]=window.open(webaddr+site,"","toolbar=no,location=0,scrollbars=1,directories=0,width="+wd+",height="+hg);
+  return;
+ }
+
+ if (win[+ind].closed)
+ {
+  win[+ind]=window.open(webaddr+site,"","toolbar=no,location=0,scrollbars=1,directories=0,width="+wd+",height="+hg);
+  return;
+ }
+
+ alert("Already opened")
+}
+
+
+function Parse(Str,Dlm,Start,Fin)
+ {
+  Str=Str+'';
+  var arr=new Array(80);
+  arr=Str.split(Dlm);
+  var st;
+  var i;
+  if (Str.indexOf(Dlm)<0 && Start===1) {return Str;}
+  if (Str.indexOf(Dlm)<0 && Start>1) {return '';}
+  if (Start<1) {Start=1;}
+  if (Fin>arr.length) {Fin=arr.length;}
+  if (Start>arr.length) {return '';}
+  st=arr[Start-1];
+  for (i=Start;i<Fin;i++)
+    {
+       st=st+Dlm+arr[i]; 
+    }
+  return st;
+  }
+</script>
+</head>
+<body bgcolor="eeeeee">
+</br><br>
+<table border=1 align="center" width="70%">
+ <tr>
+  <td width="50%" valign="center" class="redbg" onClick="ToEnglish()" >
+   Lev On-line
+  </td>
+  <td class="whitebg" onClick="ToEnglish()" >
+  English 
+  </td>
+ <tr>
+  <td class="whitebg" onClick="ToHebrew()" >
+   &#1500;&#1489; &#1488;&#1493;&#1503; &#1500;&#1497;&#1497;&#1503;</td>
+  <td class="redbg" onClick="ToHebrew()" >
+  (Hebrew) &#1506;&#1489;&#1512;&#1497;&#1514;</td>
+ </tr>
+ <tr>
+  <td class="redbg" onClick="ToRussian()" >
+   &#1051;&#1077;&#1074; &#1054;&#1085;-&#1083;&#1072;&#1081;&#1085;</td>
+  <td class="whitebg" onClick="ToRussian()" >
+  &#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081; (Russian)
+  </td>
+ </tr>
+</table>
+<script> 
+</script>
+</body>
+</html>
+
+

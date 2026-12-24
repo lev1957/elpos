@@ -1,0 +1,51 @@
+W4ZAG(STAM) ; [ 23.05.25 08:02 ] [ 06.02.19 19:34 ] [ 25.12.18 09:01 ] 
+ Q +$G(%ARG("ZAG"))
+ ;
+JBFROM(DV) ;
+ I $G(DV)="" S DV=$$^W4MYDVN
+ Q $G(^[$$^W3MAIN]devpi(DV))
+ ;
+ ;
+INIT ;
+ N (JB,%ARG,%REM)
+ D:$G(%REM) PUT^%W1PRM("REM",%REM)
+ S JBFROM=$$JBFROM I 'JBFROM D  Q:'JBFROM
+ .I $G(%ARG("FROMDV")) D
+ ..S JBFROM=$$JBFROM(%ARG("FROMDV"))
+INIT1 ;
+ K @$$^W3TMPORD@(JB)
+ M @$$^W3TMPORD@(JB)=@$$^W3TMPORD@(JBFROM)
+ Q
+ ;
+DIF(JBFROM) ;
+ N (JB,JBFROM,%ARG,%REM)
+ I '$G(JBFROM) Q ""
+ N LASTPREV S LASTPREV=$O(@$$^W3TMPORD@(JB,99999),-1)
+ K @$$^W3TMPORD@(JB)
+ M @$$^W3TMPORD@(JB)=@$$^W3TMPORD@(JBFROM)
+ N LAST S LAST=$O(@$$^W3TMPORD@(JB,99999),-1)
+ Q +LAST_":"_+LASTPREV
+ ;
+TXT(SH) ;
+ Q $G(@$$^W3TMPORD@(JB,SH))
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

@@ -1,0 +1,16 @@
+%W1TXTJS(TXT) ; [ 24.06.07 20:02 ] [ 22.06.07 17:26 ] [ 09.06.07 13:49 ]
+ I $$^%W1LNG="E" Q TXT
+ I $$^%W1LNG="H" N TXTH D  Q TXTH
+ .S TXTH=""
+ .S TXTH=$$H2U^%L1FRM(TXT)
+ .S TXTH=$$D2H(TXTH)
+ Q ""
+D2H(TXTH) ;
+ S TXTH=$TR(TXTH,"&#;","\u")
+ Q $$D2H1(TXTH)
+D2H1(TXTH) ;
+ N PZ S PZ=0 F  S PZ=$F(TXTH,"\u",PZ) Q:'PZ  D
+ .S PZ1=$F(TXTH,"\u",PZ)
+ .I 'PZ1 S PZ1=$L(TXTH)+3
+ .S $E(TXTH,PZ,PZ1-3)=$TR($J($$^%L1ZH($E(TXTH,PZ,PZ1-3)),4)," ",0)
+ Q TXTH

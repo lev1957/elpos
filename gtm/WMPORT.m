@@ -1,0 +1,3 @@
+WMPORT(STAM) ; [ 24.08.15 02:08 ] [ 25.03.08 13:42 ] [ 09.01.06 15:19 ]
+ I '$$^WMNALAN Q $$PORT^WMPRM
+ Q "SCK$"_$J

@@ -1,0 +1,19 @@
+%L1IDK ;     [ 28.11.01  6:08 AM ] [
+ N (%UPRCOD,%XMSG,%XMSGV,%XMSGN,%CV,%POSIC,%HBRY) D ^%L1C
+ S %SCRN="IDKUN"
+ D GET D A^%L1SC
+ S %SC("ENDS")=""
+ S %SC("MOVE")=""
+ S %SC("MIUN")=""
+SC D GETFG^%L1SC
+ D IS3^%L1GET
+ I %S=1 G SC
+ I %S=2 D SAVE
+END K ^TEMP($P) Q
+ ;
+GET K ^TEMP($P) M ^TEMP($P)=^IDKUN
+ Q
+SAVE K ^IDKUN
+ S J=0
+ F I=1:1 Q:'$D(^TEMP($P,I))  I $P(^(I),"\",3)'?.P S J=J+1,^IDKUN(J)=^TEMP($P,I)
+ Q

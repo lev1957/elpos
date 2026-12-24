@@ -1,0 +1,13 @@
+WVGP(ST,IO) ; [ 18.07.17 11:09 ] [ 15.07.16 15:25 ] [ 28.08.13 16:25 ] 
+ N POS,SH
+ S POS=$$^W4MYDVN
+ N BL S BL=1800
+ N H S H=$$^W4DZ
+ S SH=$O(@$$^W4GL("WVGP")@(H,POS,999999),-1)+1
+ I '$D(TSS) D ^%L1TS
+ S @$$^W4GL("WVGP")@(H,POS,SH,IO)=$TR($E(ST,1,BL),TSS,TS0)
+ I $L(ST)>BL D
+ .S @$$^W4GL("WVGP")@(H,POS,SH,IO_1)=$TR($E(ST,BL+1,2*BL),TSS,TS0)
+ Q
+ 
+ 

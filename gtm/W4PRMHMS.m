@@ -1,0 +1,23 @@
+W4PRMHMS ; [ 30.05.24 03:50 ] [ 17.05.24 18:46 ] [ 02.05.24 11:47 ] 
+ Q
+GET ;
+ ;;S CLIENTID=$G(@$$^W4PRM@("HBMAS","CLIENTID"))
+ S CLIENTPW=$G(@$$^W4PRM@("HBMAS","CLIENTPW"))
+ S SUM=$G(@$$^W4PRM@("HBMAS","SUM"))
+ Q
+ ;
+ ;
+SAVE(PRM) ;
+ D ^%W1GETPR(PRM)
+ ;
+ S RES=1
+ K @$$^W4PRM@("HBMAS")
+ ;F I="CLIENTID","CLIENTPW","SUM" D
+ F I="SUM" D
+ .N VL S VL=$G(@I)
+ .S @$$^W4PRM@("HBMAS",I)=$G(@I)
+ Q RES
+ 
+ 
+ 
+ 

@@ -1,0 +1,5 @@
+W4TO(PRM) ; [ 25.05.23 12:20 ] [ 
+ K @$$^W4PARCAT D ^W4KORD(JB)
+ D PUT^%W1PRM("DLVCSR",$S($G(PRM)="DLV":1,1:0))
+ Q 1
+ 

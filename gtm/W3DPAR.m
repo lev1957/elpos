@@ -1,0 +1,167 @@
+W3DPAR(MEDAT,ADDAT) ; [ 29.03.26 11:16 ] [ 02.02.25 12:24 ] [ 31.12.24 07:46 ] 
+ N (%ARG,JB,%REM,MEDAT,ADDAT,%REPN)
+ D ^W4IN
+ I $G(%ARG("MSDR")) D CRARRMSD^W3ORDLS(%ARG("MSDR")); *** 29.03.26
+ I $G(%ARG("MSDR"))=8005 K %ARG("MSD"); *** 29.03.26
+Z ;
+ S D1=$$^%L1DC(MEDAT,3),D2=$$^%L1DC(ADDAT,3)
+ I $$^W4LKH D ^W3DPARC Q
+ ;
+ S REF="^[$$^W3MAIN]W3LINKD"
+ S PRTN=$$^%W1JB
+ ;;S VRM=$$^W4GL("VRM")_"(PRTN)"
+ S VRM=$$^W4MAIN("VRM")
+ S W3ORD=$$^W3ORD
+ K @VRM
+ K ^|$$^W3MAIN|VRMLKH(JB)
+ K ^|$$^W3MAIN|VRMPAR(JB)
+ K ^|$$^W3MAIN|VRMIR(JB)
+ ;
+ F DT=D1:1:D2  I $D(@REF@(DT)) D
+ .S ORD="" F  S ORD=$O(@REF@(DT,ORD)) Q:ORD=""  D
+ ..S REST=$G(^(ORD)) I '$$INCL(REST) Q
+ ..I $$DELORD(ORD) Q
+ ..S A=$G(@W3ORD@(ORD)) Q:A=""
+ ..S IR=$$CITY^W3HZMST(ORD,W3ORD) I IR="" S IR=" - "
+ ..S ^|$$^W3MAIN|VRMIR(JB,IR)=IR
+ ..S LKH=$$CODE^W3HZMST(ORD,W3ORD) I LKH="" S LKH=" - "
+ ..S ^|$$^W3MAIN|VRMLKH(JB,LKH)=$$NAME^W3HZMST(ORD,W3ORD)
+ ..
+ ..S IND="" F  S IND=$O(@W3ORD@(ORD,IND)) Q:IND=""  D
+ ...S PAR=$$CDST^W3HZMST(ORD,IND,W3ORD) I PAR["-C" Q
+ ...S PAR1=$$NMST^W3HZMST(ORD,IND,W3ORD)
+ ...S CAM=$$QNST^W3HZMST(ORD,IND,W3ORD)
+ ...I $TR(CAM," ","")?1"+"."+" S CAM=$L(CAM,"+")-1
+ ...S MH=$J($$MHST^W3HZMST(ORD,IND,W3ORD),2,2)
+ ...S SUM=$J(CAM*MH,2,2)
+ ...I PAR D
+ ....N VL S VL=$G(@VRM@(DT,REST,IR,LKH,ORD,PAR))
+ ....S @VRM@(DT,REST,IR,LKH,ORD,PAR)=($P(VL,"*")+CAM)_"*"_($P(VL,"*",2)+SUM)
+ ....S @VRM@(DT,REST,IR,LKH)=$$NAME^W3HZMST(ORD,W3ORD)
+ ....S ^|$$^W3MAIN|VRMPAR(JB,PAR)=PAR1
+ ....;
+ ;
+ K %L1PC
+ S %REPN("PRTN")=PRTN
+ ;
+ I $G(%ARG("MSD")) D
+ .S %REPN("MEREST")=%ARG("MSD")
+ .S %REPN("ADREST")=%ARG("MSD")
+ .S %REPN("MEREST","VIEW")=""
+ .S %REPN("ADREST","VIEW")=""
+ ;
+ I '$G(%ARG("MSD")) D
+ .S %REPN("MEREST")=0
+ .S %REPN("ADREST")=999999
+ .S %REPN("MEREST","VIEW")=""
+ .S %REPN("ADREST","VIEW")=""
+ ;
+ S %REPN("METRH")=MEDAT,%REPN("ADTRH")=ADDAT
+ S %REPN("METRH","VIEW")=""
+ S %REPN("ADTRH","VIEW")=""
+ ;
+ S %REPN="W3DPAR"
+ S %REPN("TRH","NM")=$$TV^%W1DICT($$^%W1LNG,"DATE")
+ ;
+ K @$$^%W1GLPRM
+ M @$$^%W1GLPRM@("REPN")=%REPN
+ D PUT^%W1PRM("HRFREP","w3dpar.jsp?JB="_JB_"&MSDR="_$G(%ARG("MSDR"))_"&MSD="_$G(%ARG("MSD")))
+END Q
+ ;
+INCL(REST) ;
+ I $G(REST)="" Q 0
+ N MSD S MSD=$G(%ARG("MSD"))
+ ;;I 'MSD S MSD=$$GET^%W1PRM("MSD")
+ I MSD,REST=MSD Q 1
+ ;;I MSD,REST'=MSD Q 0
+ ;;I $G(%ARG("MSDR")),$G(^[$$^W3MAIN]W3MSDR(%ARG("MSDR"),REST)) Q 1
+ I $G(%ARG("MSDR")),$D(ARRMSD(%ARG("MSDR"),REST)) Q 1
+ Q 0
+ ;
+DAT ; 
+ S TRH=$ZD(DT,"DD.MM.YY")
+ Q
+ ;
+REST ;
+ I REST<MEREST!(REST>ADREST) S OK=0 Q
+ Q
+ ;
+IR ;
+ I MEIR'?.P,MEIR'=0,MEIR'="ALL",IR'=MEIR S OK=0 Q
+ Q
+ ;
+LKH ;
+ I LKH<MELKH!(LKH>ADLKH) S OK=0 Q
+ Q
+LKH1 ;
+ S LKH1=$G(^|$$^W3MAIN|VRMLKH(JB,LKH))
+ Q
+ ;
+PAR ;
+ I PAR<MEPAR!(PAR>ADPAR) S OK=0 Q
+ S x1=$P($G(@GLOB),"*")
+ S x2=$P($G(@GLOB),"*",2)
+ S x3=$$MH^W3P(PAR)
+ Q
+ ;
+RESTNAME(STAM) ;
+ Q $$^%W1PCNMR
+ ;
+DELORD(ORD) ;
+ Q $$DELORD^W3ORDLS(ORD)
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

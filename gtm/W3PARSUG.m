@@ -1,0 +1,8 @@
+W3PARSUG ; [ 12.06.12 14:52 ] [
+CMNT(SUG) ;
+ Q $G(@$$^W4GL("PARSUG")@(SUG,"CMNT"))
+ ;
+PUT(SUG,RKV,VL) ;
+ I RKV="CMNT" S @$$^W4GL("PARSUG")@(SUG,"CMNT")=VL
+ Q
+ ;

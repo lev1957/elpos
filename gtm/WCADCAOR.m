@@ -1,0 +1,24 @@
+WCADCAOR(UID,SUM,CID) ; [ 10.05.23 08:39 ] [ 08.05.23 13:48 ] [ 03.09.10 18:29 ] 
+ N STR,STROU,RES,WCM
+ K WCV
+ S WCG=$$^WCG
+ S STR=UID_"#"_@WCG@("NCOID")_"#"_@WCG@("RID")_"#"_SUM_"#"_@WCG@("PID")_"#"_CID
+ S STR="CRD"_$L(STR)_"~"_STR
+ ;
+ S RES=$$^WCCON(STR)
+ I RES'=WCC("OK") G END
+ ;
+ D GETANS I RES'=WCC("OK") G END
+ ;
+ S WCV("OID")=$G(WCM(1))
+ S WCV("SUM")=SUM ;;WCM(2)
+ S WCV("CNAME")=$G(WCM(3))
+ S WCV("ITRA")=$G(WCM(4))
+ S WCV("RES")=WCC("OK")
+END Q
+ ;
+GETANS ;
+ D ^WCGETANS
+ Q
+ 
+ 

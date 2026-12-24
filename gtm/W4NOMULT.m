@@ -1,0 +1,3 @@
+W4NOMULTY(STAM) ; [ 02.07.11 16:44 ] [
+ I $G(@$$^W4PRM@("NOMULTY")) Q 1
+ Q 0

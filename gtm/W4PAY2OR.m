@@ -1,0 +1,26 @@
+W4PAYORD ; [ 17.04.09 17:03 ] [ 10.12.08 09:03 ] [
+  W $$^%W1DICT("WAITING")
+  N GLORD D GLORD^W4HZMST
+  N VT,ER S ER="OK"
+  S VT=+$$GET^%W1PRM("VT")
+  N M,HZM
+  S HZM=$$GET^%W1PRM("HZM") Q:HZM="" "ORDERNOTDEFINED"
+  ;
+  I VT=1 D
+  .S ODEF=$$SODEF^W4HZMST(HZM)
+  .I ODEF<0 S ODEF=0
+  .S $P(@GLORD@("CB"),"\",2)=MZM-ODEF
+  .S $P(@GLORD@("CB"),"\",8)=ODEF
+  .D ^W4T(HZM,1)
+  ;
+  I VT=3 S ER=$$^W4PAYCA(HZM)
+  ;
+  D ^W4CBOLD(HZM)
+  D CLEAR
+  Q
+  ;
+CLEAR ;
+  D KILL^W4TMPPAY
+  D PUT^%W1PRM("VT","")
+  D PUT^%W1PRM("NP","")
+  Q

@@ -1,0 +1,23 @@
+WMCSETU ; [ 28.01.15 05:04 ] [ 26.01.15 10:19 ] [ 25.01.15 15:59 ]
+GET ;
+ S MYCH=$G(@$$^W4PRM@("MYCH"))
+ S MYCH1=""
+ I $G(MYCH) S MYCH1=$$SHEM^W4P(MYCH)
+ S MSD=$G(@$$^W4PRM@("MYCH","MSD"))
+ S PRINT=$G(@$$^W4PRM@("MYCH","PRINT"))
+ Q
+ ;
+SAVE(PRM) ;
+ D PUT^%W3DEB("WMCSETU","PRM=PRM")
+ D ^%W1GETPR(PRM)
+ ;
+ S RES=1
+ K @$$^W4PRM@("MYCH")
+ I MSD D
+ .I MYCH="" S %SC("ER")=1
+ .S @$$^W4PRM@("MYCH","MSD")=MSD
+ .S @$$^W4PRM@("MYCH","PRINT")=PRINT
+ .S @$$^W4PRM@("MYCH")=MYCH
+ Q RES
+ ;
+END Q

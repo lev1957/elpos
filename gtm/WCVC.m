@@ -1,0 +1,4 @@
+WCVC(APP,UID,CID) ; [ 30.06.11 10:45 ] [ 03.09.10 12:08 ] [
+ I +APP'=$G(@$$^WCG@("APP")) Q WCC("WVER")
+ I '$$^WCCCD(UID) Q WCC("WUID")
+ Q WCC("OK")

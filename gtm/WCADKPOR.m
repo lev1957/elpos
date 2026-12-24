@@ -1,0 +1,29 @@
+WCADKPOR(UID,UCD,SUM,CID) ; ADD KEYPAD ORDER [ 10.05.23 11:17 ] [ 08.05.23 13:48 ] [ 15.11.22 07:38 ] 
+ N STR,STROU,RES
+ K WCV
+ I $G(@$$^WCG@("KEYPAD"))="N" S WCV("RES")=WCC("NOKEYP") G END
+ S STR=UID_"#"_@$$^WCG@("NCOID")_"#"_@$$^WCG@("RID")_"#"_SUM_"#"_@$$^WCG@("PID")_"#"_UCD_"#"_CID
+ S STR="KPD"_$L(STR)_"~"_STR
+ ;
+ S RES=$$^WCCON(STR)
+ S WCV("RES")=RES
+ I RES'=WCC("OK") G END
+ ;
+ D GETANS I RES'=WCC("OK") G END
+ ;;N J F J=1:1:4 I '$D(WCM(J)) G END
+ ;
+ S WCV("OID")=WCM(1)
+ S WCV("SUM")=SUM ; WCM(2)
+ S WCV("CNAME")=$G(WCM(3))
+ S WCV("ITRA")=$G(WCM(4))
+ S WCV("RES")=WCC("OK")
+END Q
+ ;
+ ;
+GETANS ;
+ D ^WCGETANS
+ Q
+ 
+ 
+ 
+ 

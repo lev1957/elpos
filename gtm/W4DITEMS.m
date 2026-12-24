@@ -1,0 +1,19 @@
+W4DITEMS ; [ 28.08.22 10:11 ] [ 02.02.17 23:20 ] [ 31.10.16 19:07 ] 
+ N (JB,%ARG,%REM)
+ Q:$G(%ARG("SHOW"))=0
+ S %ARG("MEDAT")=$G(%ARG("DAT1"))
+ S %ARG("ADDAT")=$G(%ARG("DAT2"))
+ D TV^W4DP1
+ K @$$^W4MAIN("TMPREP")
+ M @$$^W4MAIN("TMPREP")@("G")=@$$^W4MAIN("TEMP")
+ K @$$^W4MAIN("TEMP")
+ S %SCRN=$$SCRN^W4DP1
+ ;
+ D PCPRM^W4DMANY(%SCRN)
+ Q
+ 
+ 
+ 
+ 
+ 
+ 

@@ -1,0 +1,14 @@
+WO1A ; [ 12.08.09 22:37 ] [
+ S STOU="A100"
+ S @$$^WOG@("NP")=1
+ ;
+ S STOU=STOU_$$NP^WO1P("NP")
+ S STOU=STOU_$$HP^WO1P
+ S STOU=STOU_$$RN^WO1P
+ S STOU=STOU_$$VER^WO1P
+ S STOU=STOU_$TR($J("",50)," ","!")
+ ;
+ D ^WO1WR("BKMVDATA.TXT",STOU,"W")
+ ;
+ S @$$^WOG@("NP")=$G(@$$^WOG@("NP"))+1
+ Q

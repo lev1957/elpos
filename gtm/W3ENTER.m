@@ -1,0 +1,95 @@
+W3ENTER ; [ 10.08.26 15:04 ] [ 03.10.24 04:51 ] [ 02.01.22 09:38 ] 
+ Q
+NEXTPIC(CD) ;
+ N NCD,PATH,PATHL,TYPE,PRE,NOPIC,PIC,PICNAME,FLPIC,FLPICL,I
+ S NCD=CD
+NP ;
+ F I=1:1:$R(10)+10 S NCD=$O(@$$^W4GL("PAR")@(NCD))
+ D PUT^%W3DEB("W3ENTER-PIC","CD=CD & NCD=NCD")
+ ;
+ S PIC=$$GETPIC(NCD)
+ S FLPICL=$P(PIC,"~")
+ I FLPICL=0 Q PIC
+ S FLPIC=$P(PIC,"~",2)
+ ;
+ I FLPICL=1 G NP
+ ;
+ Q NCD_"~"_FLPIC
+ ;
+GETPIC(NCD,LOC) ;
+ N MSD
+ S MSD=$$GET^%W1PRM("MSD")
+ I $G(W3GETPIC("MSD")) S MSD=+W3GETPIC("MSD")
+ N PATH,PATH0,PATHL,TYPE,PICNAME,FLPIC,FLPICL,NOPIC,FLNOPICL,FLRLOGO,FLRLOGOW
+ S PATH=$$WEB^W3MAIN(1)
+ ;
+ N LOGOR S LOGOR="w3pic"_MSD_".jpg"
+ S FLRLOGOW=PATH_LOGOR
+ S PATH=PATH_MSD_"/itp/"
+ S PATHL=$$WEBL^W3MAIN
+ S FLRLOGO=PATHL_LOGOR
+ S PATHL=PATHL_MSD_"/itp/"
+ ;
+ N PICTYPE S PICTYPE=$G(@$$^W4PRM@("PICTYPE"))
+ S TYPE=$S($L(PICTYPE):PICTYPE,1:"jpg")
+ ;
+ S:'$D(PRE) PRE="pic"
+ ;
+ S NOPIC=PRE_"logo."_TYPE
+ N RSDPIC S RSDPIC=0
+ ;
+ I '$$EXIST^%L1ZOS(PATHL_NOPIC) S NOPIC="w3pic.jpg",RSDPIC=1
+ ;
+ I NCD="" Q "0~"_PATH_NOPIC
+ ;
+ S NCD=$TR(NCD,"*","")
+ S PICNAME=PRE_NCD_"."_TYPE
+ S FLPIC=PATH_PICNAME
+ S FLPICL=PATHL_PICNAME
+ S FLNOPICL=PATHL_NOPIC
+ ;
+ I RSDPIC S FLNOPICL=$$WEBL^W3MAIN_NOPIC,PATH=$$WEB^W3MAIN
+ ;
+ ;;I $$^%L1ZOS(10,FLPICL)<0 Q "1~"_PATH_NOPIC
+ ;
+ I '$$EXIST^%L1ZOS(FLPICL),'$$EXIST^%L1ZOS(FLNOPICL),'$$EXIST^%L1ZOS(FLRLOGO) Q "1"
+ ;
+ I '$$EXIST^%L1ZOS(FLPICL),'$$EXIST^%L1ZOS(FLNOPICL) Q "1~"_FLRLOGOW
+ ;
+ I '$$EXIST^%L1ZOS(FLPICL) Q "1~"_PATH_NOPIC
+ ;
+ D PUT^%W3DEB("W3ENTER-PIC","CD=CD & FLPICL=FLPICL & FLPIC=FLPIC & OLDFLPICL=OLDFLPICL")
+ Q FLPICL_"~"_FLPIC
+ ;
+ ;
+SELECT ;
+ W "<table bgcolor=""white"" border=""1"" cellspacing=""0"" id=""clrtbl"" style=""visibility:hidden""> ",!
+ F I="RW","VG","YB","BL" I I=$$COLOR^W3CSS D  Q
+ .D CLRLINE(I)
+ F I="RW","VG","YB","BL" D
+ .I I=$$COLOR^W3CSS Q
+ .D CLRLINE(I)
+ W "</table>",!
+ Q
+CLRLINE(I) ;
+ W "<tr><td style="""_$$BGBODY^W3CSS(I)
+ W ";color:"_$$FC^W3CSS(I)_""""
+ W " onMouseOver=""this.style.cursor='pointer'"""
+ W " onClick=""ChangeColor("_JB_",'"_I_"')"""
+ W " >"
+ W $$^%W1DICT("CHOICECOLORS")_"</td></tr>",!
+ Q
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

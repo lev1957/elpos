@@ -1,0 +1,40 @@
+W4GFRCV ; [ 27.06.13 10:36 ] [ 07.06.13 14:31 ] [ 06.06.13 18:16 ]
+BG ;
+ N FLIN,MSD,UCI,OKP,OKL
+ S $ZT="ZG "_$ZL_":ER^W4GFRCV"
+ ;
+ S $ZGBLDIR=$$^W4GFUCI
+CYC I $G(^[$$^W3MAIN]STLOOP("W4GFRCV")) H
+ ;
+ D RCV("MRK2WEB","MRK2WEB")
+ D RCV("Z2WEB","Z2WEB")
+ ;
+END S ^[$$^W3MAIN]W4GFUCI=$ZD($H,"DD.MM.YY  24:60")_"\"_$J
+ H 2 G CYC
+ ;
+ ;
+RCV(NMFL,IND)
+ N FLIN,MSD,UCI
+ ;
+ S FLIN=$G(^[$$^W3MAIN]PL("SND","DIRCV"))_NMFL_"_*"
+ S FLIN=$ZSEARCH(FLIN) I FLIN'[(NMFL_"_") G RCVE
+ ;
+ ZSY "rm -f "_$G(^[$$^W3MAIN]PL("SND","DIRCV"))_NMFL_"A_*"
+ ZSY "rm -f "_$G(^[$$^W3MAIN]PL("SND","DIRCV"))_NMFL_"E_*"
+ ;
+ S UCI=$$^W4GFUCI
+ ;
+ S OKP=$$PRIEM^W3RCVRSD(FLIN,UCI)
+ ;
+ I 'OKP D ERR(-2,IND,FLIN) G RCVE
+ ;
+RCVE ;
+ Q
+ ;
+ ;
+ER D SVER^%L1X
+ H
+ ;
+ERR(CDER,IND,FL) ;
+ S ^[$$^W3MAIN]W4GFRCVER(+$H,$P($H,",",2))=$G(CDER)_"\"_IND_"\"_FL
+ Q

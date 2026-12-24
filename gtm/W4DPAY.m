@@ -1,0 +1,43 @@
+W4DPAY ; -- DOH LEFI SUGEY TASHLUM ; [ 24.11.26 09:14 ] [ 14.05.26 12:51 ] [ 04.11.25 12:50 ] 
+ S $ZT="S zr=$R X ^ZT  ZG "_$ZL_":ERWB^%L1X"
+ Q:'$G(JB)
+ K @$$^%W1GLPRM
+ S @$$^%W1GLPRM@("BEGIN")=1
+ M @$$^%W1GLPRM@("REPN")=%ARG("REPN")
+ Q
+ ;
+DATH I DATH<METRHT!(DATH>ADTRHT) S OK=0 Q
+ N REPDAYS S REPDAYS=$$GETP^%W1PRM("REPDAYS")
+ I REPDAYS,'$E(REPDAYS,$$^%L1DC(DATH,8)) S OK=0 Q
+ ;
+ S TRHT=$$^%L1DC(DATH,1)
+ Q
+ ;
+ ;
+HZM D GA^W4SCREF("P1HZMS",$$^W4ORD_"("_HZM_")")
+ S MLZ=MKBL
+ I $$^W4MSD(NMB),$G(@$$^W4PRM@("LAST")),$G(@$$^W4PRM@("MLZ")) D
+ .I $G(@$$^W4GL("P1MLZ")@(HZM)) S MLZ=$G(^(HZM))
+ ;
+ I MLZ<MEMLZ!(MLZ>ADMLZ) S OK=0 Q
+ ;
+ S GIFT=$$GIFT^W4HZMST(HZM)
+ S CA=CA-GIFT
+ ;
+ S MLZ1=$$^W4NAME(MLZ)
+ N AVR S AVR=0
+ I CHK,$G(@$$^W4ORD@(HZM,"CB","CH",1))[("*B*") S AVR=CHK,CHK=0
+ S x1=TSHL,x2=MZM,x3=CHK,x4=AVR,x5=CA,x6=GIFT,x7=ASR,x8=TL,x9=TIP
+ Q
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+

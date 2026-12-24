@@ -1,0 +1,54 @@
+W4GTVCH(GLBL,SUG) ;       [ 02.09.26 17:22 ] [ 01.06.26 18:56 ] [ 26.05.26 10:32 ] 
+  ; GLBL - DIRECT REFERENCE
+  ;  1    2     3    4     5      6    7   8
+MZ ;SUM*TIME*WAITER*POS*ODEFMZ*TIPMZ*TRID*ZIC
+  ;  1  2    3    4     5    6    7  8  9  10 11   12     13     14    15    16     17    18    19    20    21    22   23    24   25    27       30     31  32  33   34
+V ;VTS*NCA*NISKA*SUG21*SUG1*CAVT*CAV*P1*PN*PC*FLP*AUTHNO*MIAUTH*TKFCA*SIBA*OFENCA*SUGMTB*KHVCA*HUZCA*SHEMCA*MOAD*SUGI*ASHTZ*CVV2*CVV4**TIPCA***VERSION*TRID*ZIP*MANP*ZIC
+CH ;CHS*NCHECK*TZ*BSN*HESH*DATP*****FLP*TIPCH*****************TIME
+HRA ;HRA
+    ; 1    2     3    4   5    6    7      8    9    11   12    13     14    15     16     17     18     19    20     21      22     23     24      25    26    27
+ASR ;LKHN*LKAH*LKHNH*ASR*HRA1*LKHR*HZMLK*TLUSH*KMTL**FLP*LKHN1*LKHR1*CIBVT*CIBCARD*CIBCID*CIBUID*CIBUIC*TSFMH*TIPAS*TBCARD*TBRECID*COUPNMB*COUPNM*COUPTEL*POS*CIBORD
+ N I,ST S ST=$P($T(@SUG),";",2)
+ F I=1:1:$L(ST,"*") I $L($P(ST,"*",I)) S @$P(ST,"*",I)=$P(GLBL,"*",I)
+ Q
+ ;
+PUT(GLBL,SUG) ;--- GLBL - INDIRECT REFERECE
+ N I,ST S ST=$$GETST(SUG)
+ F I=1:1:$L(ST,"*") I $L($P(ST,"*",I)) S $P(@GLBL,"*",I)=$G(@$P(ST,"*",I))
+ Q
+ ;
+GETST(SUG) ;
+ Q $P($T(@SUG),";",2)
+ ;
+GET(HZM,NOM,SUG,RKV) ;
+ N STHZ S STHZ=$G(@$$^W4ORD@(HZM,"CB",SUG,NOM))
+ Q $$GETSTHZ(SUG,STHZ,RKV) ;
+ ;
+GETSTHZ(SUG,STHZ,RKV) ;
+ N ST S ST=$$GETST(SUG)
+ N VL S VL=""
+ N I F I=1:1:$L(ST,"*") I $P(ST,"*",I)=RKV S VL=$P(STHZ,"*",I) Q
+ Q VL
+ ;
+SUM(SUG,ST) ;
+ I SUG="MZ" Q $$GETSTHZ(SUG,ST,"SUM") ;
+ I SUG="V" Q $$GETSTHZ(SUG,ST,"CAV") ;
+ I SUG="CH" Q $$GETSTHZ(SUG,ST,"CHS") ;
+ I SUG="ASR" Q $$GETSTHZ(SUG,ST,"ASR") ;
+ Q 0
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

@@ -1,0 +1,7 @@
+W4BDCAJ(HZM) ; [ 17.12.18 15:40 ] [ 
+ N (JB,%ARG,HZM)
+ S N="V",N1="",OK=0
+ F  S N1=$O(@$$^W4ORD@(HZM,"CB",N,N1)) Q:N1=""  D  Q:OK
+ .I '$$GET^W4GTVCH(HZM,N1,"V","NCA") S OK=1
+ I OK,$$SHUL^W4HZMST(HZM) Q 0
+ Q 1

@@ -1,0 +1,328 @@
+W3PRM() ; [ 24.06.25 12:42 ] [ 19.06.25 11:32 ] [ 01.02.24 09:55 ] 
+ Q $$^W4GL("W3PRM")
+ ;
+CODE(MSD) ;
+ N A S A=$G(@$$W3PRM@("CODE"))
+ I $$^W4ELPOS S A=2
+ Q A
+ ;
+NOADD(MSD) ;
+ Q +$G(@$$W3PRM@("NOADD"))
+ ;
+LKHCSR(MSD) ;
+ Q +$G(@$$W3PRM@("LKHCSR"))
+ ;
+BUTTONGR(MSD) ;
+ Q +$G(@$$W3PRM@("BUTTONGR"))
+ ;
+ONLINE(MSD) ;
+ Q +$G(@$$W3PRM@("ONLINE"))
+ ;
+CMNT(MSD)
+ Q +$G(@$$W3PRM@("CMNT"),1)
+ ;
+CDKV(MSD)
+ Q +$G(@$$W3PRM@("CDKV"))
+ ;
+GRPIC(MSD) ;
+ Q +$G(@$$W3PRM@("GRPIC"))
+ ;
+PICTURE(MSD) ;
+ Q +$G(@$$W3PRM@("PICTURE"))
+ ;
+PICUL(MSD) ;
+ Q +$G(@$$W3PRM@("PICUL"))
+ ;
+NOCHECK(MSD) ;
+ I '$G(@$$W3PRM@("CHECK")) Q 1
+ I $G(@$$W3PRM@("NOCHECK")) Q 1
+ Q 0
+ ;
+NOCASH(MSD) ;
+ Q +$G(@$$W3PRM@("NOCASH"))
+ ;
+NOCRCARD(MSD) ;
+ Q +$G(@$$W3PRM@("NOCRCARD"))
+ ;
+NOASR(MSD) ;
+ Q +$G(@$$W3PRM@("NOASR"))
+ ;
+NOREST(MSD) ;
+ Q +$G(@$$W3PRM@("NOREST"))
+ ;
+HKBEEF(MSD) ;
+ Q ($$GET^%W1PRM("MSD")=4000)
+ ;
+COLOR(MSD) ;
+ I $L($G(%ARG("COLOR"))) Q %ARG("COLOR")
+ I $G(%ARG("MSDR")) Q $$COLOR^W3MSDR(%ARG("MSDR"))
+ I $$GET^%W1PRM("MSDR") Q $$COLOR^W3MSDR($$GET^%W1PRM("MSDR"))
+ ;
+ I $G(@$$W3PRM@("COLOR",JB))'?.P Q ^(JB)
+ I $G(@$$W3PRM@("COLOR"))'?.P Q ^("COLOR")
+ Q "DRW"
+ ;
+ ;
+CHNCLR(PRM)
+ N JB,CLR
+ S JB=$P(PRM,";"),CLR=$P(PRM,";",2)
+ I '$G(JB)!(CLR="") Q
+ S @$$W3PRM@("COLOR",JB)=CLR
+ Q
+ ;
+MAINWEB(MSD) ;
+ I '$D(@$$W3PRM@("MAINWEB")) Q "w3site.jsp"
+ Q $G(@$$W3PRM@("MAINWEB"))
+ ;
+PSW(MSD) ;
+ Q $G(@$$W3PRM@("PSW"))
+ ;
+PSWADM(MSD) ;
+ Q 1976
+ ;
+ADDR(MSD) ;
+ Q $G(@$$W3PRM@("ADDR"))
+ ;
+PLUS(MSD) ;
+ Q +$G(@$$W3PRM@("PLUS"))
+ ;
+AHUZ(MSD) ;
+ Q $G(@$$W3PRM@("AHUZHN"))
+ ;
+DEMO(MSD) ;
+ I '$G(MSD) S MSD=$$GET^%W1PRM("MSD")
+ I 'MSD Q ""
+ Q +$G(^[$$^W3MAIN]W3MSD(MSD,"DEMO"))&($$GET^%W1PRM("ADMIN")'=6812270)
+ ;
+COMP(MSD) ;
+ Q +$G(@$$W3PRM@("COMP"))
+ ;
+MUSTCOMP(MSD) ;
+ Q +$G(@$$W3PRM@("MUSTCOMP"))
+ ;
+MUSTFLOOR(MSD) ;
+ Q +$G(@$$W3PRM@("MUSTFLOOR"))
+ ;
+MUSTSTREET(MSD) ;
+ Q +$G(@$$W3PRM@("MUSTSTREET"))
+ ;
+MUSTREGISTRY(MSD) ;
+ Q +$G(@$$W3PRM@("MUSTREGISTRY"))
+ ;
+MUSTCVV(MSD) ;
+ Q +$G(@$$W3PRM@("MUSTCVV"))
+ ;
+QNDR(MSD) ;
+ Q +$G(@$$W3PRM@("QNDR"))
+ ;
+NOFUTDAT(MSD) ;
+ Q +$G(@$$W3PRM@("NOFUTDAT"))
+ ;
+FAX2MAIL(MSD) ;
+ Q +$G(@$$W3PRM@("FAX2MAIL"))
+ ;
+STAYORTAKE(MSD) ;
+ Q +$G(@$$W3PRM@("STAYORTAKE"))
+ ;
+ROWLOG1(MSD) Q $G(@$$W3PRM@("ROWLOG1"),12)
+ ;
+FAST(MSD) ;
+ I $G(JB),$G(@$$W3PRM@("NOFAST")) Q 0
+ I $$DLVWEB^W4DLVCSR Q 1
+ Q 1
+ ;
+NOMHTSF(MSD) ;
+ Q +$G(@$$W3PRM@("NOMHTSF"))
+ ;
+COUNTRY(MSD) ;
+ Q $G(@$$W3PRM@("COUNTRY"),"IS")
+ ;
+KDM(MSD)
+ N KDM S KDM=""
+ I $$COUNTRY="IS" D
+ .S KDM=$G(@$$W3PRM@("KDM"))
+ Q KDM
+ ;
+TFN(MSD) ;
+ Q +$G(@$$W3PRM@("TFN"))
+ ;
+PAYDET(MSD) ;
+ Q +$G(@$$W3PRM@("PAYDET"))
+ ;
+MM(MSD) ;
+ I $L($G(^[$$^W3MAIN]UCI(MSD)))=0 Q 0
+ Q +$G(@$$W3PRM@("MM"))
+ ;
+SEND(NSNIF) ;
+ I '$G(NSNIF) S NSNIF=1
+ I '$D(@$$W3PRM@("SEND",NSNIF)),$G(@$$W3PRM@("SEND")) Q @$$W3PRM@("SEND")
+ Q $G(@$$W3PRM@("SEND",NSNIF))
+ ;
+NOTAKEAWAY(MSD) ;
+ Q $G(@$$W3PRM@("NOTAKEAWAY"))
+ ;
+TAKEAWAY(MSD) ;
+ Q '$$NOTAKEAWAY($G(MSD))
+ ;;Q $G(@$$W3PRM@("TAKEAWAY"))
+ ;
+AUTOPRINT(MSD) ;
+ Q $G(@$$W3PRM@("AUTOPRINT",$G(%REM,"UNKNOWN")))
+ ;
+AUTOPR(MSD) ;
+ Q $G(@$$W3PRM@("AUTOPRINT"))
+ ;
+AUTOSEND(JB) ;
+ Q +$G(@$$W3PRM@("AUTOSEND"))
+ ;
+NOAUTOSEND(JB) ;
+ Q +$G(@$$W3PRM@("NOAUTOSEND"))
+ ;
+SNDLATE(MSD) ;
+ Q $G(@$$W3PRM@("SNDLATE"))
+ ;
+MHQALL(MSD)
+ Q $G(@$$W3PRM@("MHQALL"))
+ ;
+BOTDELAY(MSD)
+ Q $G(@$$W3PRM@("BOTDELAY"))
+ ;
+TRANZILA(MSD)
+ I '$G(JB) Q 0
+ Q +$G(@$$W3PRM@("TRANZILA"))
+ ;
+NOISSUETIME(MSD)
+ Q +$G(@$$W3PRM@("NOISSUETIME"))
+ ;
+MAXITNAME(MSD)
+ Q +$G(@$$W3PRM@("MAXITNAME"),24)
+ ;
+DIRNAME(MSD)
+ I '$G(JB) Q "RTL"
+ Q $G(@$$W3PRM@("DIRNAME"),$$^%W1DIR)
+ ;
+OUTCOMP(MSD) ;
+ Q +$G(@$$W3PRM@("OUTCOMP"))
+ ;
+SERNUM(MSD)
+ Q $G(@$$W3PRM@("SERNUM"))
+ ;
+NEWMLY(MSD)
+ Q $G(@$$W3PRM@("NEWMLY"))
+ ;
+PRMAM(MSD)
+ I '$G(JB) Q 0
+ I $G(@$$W3PRM@("PRMAM")) Q 1
+ I $G(@$$W3PRM@("PRMAM"))=0 Q 0
+ I $$^W4LKHCSR Q 1
+ Q 0
+ ;
+HZMH(MSD) ; -- KOD PARIT LE HAZAAT MAHIR
+ N CDHZMH S CDHZMH=$G(@$$W3PRM@("HZMH"))
+ I CDHZMH="",$G(@$$^W4PRM@("HZMH")) S CDHZMH=^("HZMH")
+ Q CDHZMH
+ ;
+HZMH2(MSD) ; -- KOD PARIT LE HAZAAT MAHIR
+ Q $G(@$$W3PRM@("HZMH2"))
+ ;
+CITYDEF(MSD) ; -- IR BRERAT MIHDAL
+ Q $G(@$$W3PRM@("CITYDEF"))
+ ;
+LNG(MSD) ;
+ I $G(MSD)="" S MSD=1
+ Q $G(@$$W3PRM@("LNG"))
+ ;
+MAINPSW(MSD) ; -- PASSWORD MASTER
+ Q $G(@$$W3PRM@("MAINPSW"))
+ ;
+SORTCITY(MSD) ; -- A-B CITY SORTING
+ Q $G(@$$W3PRM@("SORTCITY"))
+ ;
+FAXALW(MSD)
+ N MSD S MSD=$$GET^%W1PRM("MSD")
+ Q $$FAXALW^W3R(MSD)
+ ;
+LOGO(MSD) ;
+ I $G(MSD)="" S MSD=$$GET^%W1PRM("MSD")
+ Q $G(@$$W3PRM@("LOGO"))
+ ;
+UCI(JB,MSD) ;
+ N UCI
+ I $$MM^W4PRM Q $$^W3MAIN
+ I $G(MSD) S UCI=$G(^[$$^W3MAIN]UCI(MSD)) Q:UCI'="" UCI  Q $$^W3MAIN
+ Q $$^%W1UCI(+$G(JB))
+ ;
+ONEGLPAR(MSD) ;
+ Q $G(@$$W3PRM@("ONEGLPAR"))
+ ;
+SUPER(MSD) ;
+ N A
+ I $$MNCUR^W4PRM Q 2
+ S A=$G(@$$W3PRM@("SUPER"))
+ I A Q 1
+ Q 0
+ ;
+NOCD8(MSD) ;
+ Q $G(@$$W3PRM@("NOCD8"))
+ ;
+MHAL(MSD) ;
+ Q $G(@$$W3PRM@("MHAL"))
+ ;
+AUTOMANOT(MSD) ;
+ Q $G(@$$W3PRM@("AUTOMANOT"))
+ ;
+NOMUSTHOME(MSD) ;
+ Q $G(@$$W3PRM@("NOMUSTHOME"))
+ ;
+ERUA(STAM) ;
+ Q +$G(@$$W3PRM@("ERUA"))
+ ;
+NOURGENT(STAM) ;
+ Q +$G(@$$W3PRM@("NOURGENT"))
+ ;
+VIEWONLY(MSD) ;
+ Q +$G(@$$W3PRM@("VIEWONLY"))
+ ;
+OUTCA() ;
+ N MSDR S MSDR=$$GETP^%W1PRM("MSDR")
+ I 'MSDR Q 0
+ Q $$OUTCA^W3MSDR(MSDR)
+ ;
+PLC() ; 
+ Q $$OUTCA=1 
+ ; 
+NAJAX() 
+ Q $$OUTCA=2 
+ ;
+CHNITRA() 
+ Q $G(@$$W3PRM@("CHNITRA"))
+ ;  
+NOVWMHAL(MSD) ;
+ Q +$G(@$$W3PRM@("NOVWMHAL"))
+ ;
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

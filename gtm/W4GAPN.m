@@ -1,0 +1,398 @@
+W4GAPN(JB,DT1,DT2,SND) ; [ 31.07.25 09:05 ] [ 29.07.25 16:13 ] [ 10.07.24 12:41 ] 
+ N (JB,%ARG,%REM,DT1,DT2,SND)
+ I '$G(DT2) S DT2=DT1
+ I $G(SND)="" S SND=1
+ I DT2'=DT1 S SND=0
+ 
+ K @$$^W4MAIN("TMPS111")
+ ;
+ D SCOMP^W4TOT(DT1,DT2)
+ ;
+ S MHIROT=0
+ S SH=0,SDIF=0
+ ;
+ I '$$NOMAM^W4PRM S SMAM=0
+ F DT=DT1:1:DT2 D
+ .I $$PAPJ^W4PRM D DEFMSD^W4GAPNET(DT)
+ .N MHRDT S MHRDT=$$MHIROT^W4GAPNET(DT)
+ .S MHIROT=MHIROT+MHRDT
+ .S MAMAH=$$MAMD^W4L(DT)
+ .I '$$NOMAM^W4PRM S SMAM=SMAM+(MHRDT*MAMAH/(100+MAMAH))
+ .S PRN="" F  S PRN=$O(@$$^W4GL("W4BONA")@(DT,PRN)) Q:PRN=""  D
+ ..S DTTM="" F  S DTTM=$O(@$$^W4GL("W4BONA")@(DT,PRN,DTTM)) Q:DTTM=""  D
+ ...S HZ="" F  S HZ=$O(@$$^W4GL("W4BONA")@(DT,PRN,DTTM,HZ)) Q:HZ=""  D
+ ....S TIME=$G(^(HZ))
+ ....S TIME0=$E(DTTM,1,5)_","_+$E(DTTM,6,10)
+ ....S DIF=$$DIF^%L1TIME(TIME,TIME0)
+ ....S SDIF=SDIF+DIF
+ ....S SH=SH+1
+ ;
+ S MKTIME=0
+ I SDIF S MKTIME=$J(SDIF/SH,2,2)
+ ;
+ S MHIROT0=MHIROT
+ S SDLV=MHIROT-SREST
+ ;
+ S DT=DT2
+ S TKF=$ZD(DT,"YYYYMMDD")
+ S ST=TKF ; -- 1
+ I DT2'=DT1 S TKF=$ZD(DT1,"DD.MM.YY")_" - "_$ZD(DT2,"DD.MM.YY")
+ ;
+ I SND<1 D
+ .N SH S SH=$O(@$$^W4MAIN("TMPS111")@(99999),-1)+1
+ .S @$$^W4MAIN("TMPS111")@(SH)=$$TV^%W1DICT("H","DATABEFORETAX")
+ .
+ .D S1(TKF,"PERIOD")
+ .
+ .N SH S SH=$O(@$$^W4MAIN("TMPS111")@(99999),-1)+1
+ .S @$$^W4MAIN("TMPS111")@(SH)=$TR($J("",39)," ","-")
+ ;
+ S TIM=$ZD($H,"YYYYMMDD:2460SS")
+ S ST=ST_","_TIM ; -- 2
+ I $$SHOW D S1(TIM,"ISSUETIME")
+ ;
+ S UFC="+0200"
+ S ST=ST_","_UFC ;;_$G(@$$^W4PRM@("GAP","UFC")) ; -- 3
+ I $$SHOW D S1(UFC,"UFC")
+ ;
+ S COUNTRYCD=376
+ S ST=ST_","_COUNTRYCD ; -- 4
+ I $$SHOW D S1(COUNTRYCD,"COUNTRY_CODE")
+ ;
+ S COUNTRYNM="ISR"
+ S ST=ST_","_COUNTRYNM ; -- 5
+ I $$SHOW D S1(COUNTRYNM,"COUNTRY_NAME")
+ ;
+ S SID=$G(@$$^W4PRM@("GAP","ID"))
+ S ST=ST_","_SID ; -- 6
+ I $$SHOW D S1(SID,"STORE_ID")
+ ;
+ S DIR=$G(@$$^W4PRM@("GAP","DIR"))
+ S OK=0 F I=1:1 D  Q:OK
+ .S FLNM=DIR_$ZD(DT,"YYYYMMDD")_"_"_SID_"_DPJI_BI_"_I_".POL"
+ .I '$$EXIST^%L1ZOS(FLNM) S OK=1
+ ;
+ S VER=I_".00"
+ S ST=ST_","_VER ; -- 7
+ I $$SHOW D S1(VER,"FILE_VERSION") ; -- 01.07.21
+ ;
+ S ST=ST_",ELPOS"; -- 8
+ I $$SHOW D S1("ELPOS","BO_SOFTNAME") ; -- 01.07.21
+ ;
+ S VERBO="2.00"
+ S ST=ST_","_VERBO ; -- 9
+ I $$SHOW D S1(VERBO,"BO_VERSION") ; -- 01.07.21
+ ;
+ S ST=ST_",ELPOS" ; -- 10
+ I $$SHOW D S1("ELPOS","POS_NAME") ; -- 01.07.21
+ ;
+ S ST=ST_",2.00";  -- 11
+ I $$SHOW D S1("2.00","POS_VERSION") ; -- 01.07.21
+ ;
+ S INFO=$S(VER>1:"UPDATE",1:"NORMAL")
+ S ST=ST_","_INFO
+ I $$SHOW D S1(INFO,"INFO")
+ ;
+ S ST=ST_","_$$INT(MHIROT) ; -- 13
+ D S1($$NUM(MHIROT),"TOTSALES")
+ ;
+ S SWEB=$$LMAM(SWEB)
+ S ST=ST_","_$$INT(SWEB) ; -- 14
+ D S1($$NUM(SWEB),"WEBSALES")
+ ;
+ S SWEBDLV=$$LMAM(SWEBDLV)
+ S ST=ST_","_$$INT(SWEBDLV) ; -- 15
+ D S1($$NUM(SWEBDLV),"DLVWEBSALES")
+ ;
+ S SDLV=$$LMAM(SDLV)
+ S STAW=$$LMAM(STAW)
+ S ST=ST_","_$$INT(SDLV-STAW) ; -- 16
+ D S1($$NUM(SDLV-STAW),"DLVSALES")
+ ;
+ S SREST=$$LMAM(SREST)
+ S ST=ST_","_$$INT(SREST) ; -- 17
+ D S1($$NUM(SREST),"RESTSALES")
+ ;
+ 
+ S ST=ST_","_$$INT(SMAM) ; -- 18
+ D S1($$NUM(SMAM),"TAXES")
+ ;
+ S ST=ST_",0,0,0" ; -- 19,20,21
+ ;
+ S ST=ST_","_$$INT($$LMAM(SBIT)) ; -- 22
+ D S1($$NUM(SBIT),"REFUNDS")
+11 ;
+ S ST=ST_","_ORDQ ; -- 23
+ D S1(ORDQ,"ORDERSNUMBER")
+ ;
+ S ST=ST_","_WEBQ ; -- 24
+ D S1(WEBQ,"WEBORDERSNUMBER")
+ ;
+ S ST=ST_","_(DLVQ-TAWQ) ; -- 25
+ D S1(DLVQ-TAWQ,"DLVORDERSNUMBER")
+ ;
+ S ST=ST_","_RESTQ ; -- 26
+ D S1(RESTQ,"RESTORDERSNUMBER")
+ ;
+ S ST=ST_",000" ; -- 27 - ACTUAL FOOD COST
+ I $$SHOW D S1("000","FOODCOST")
+ ;
+ S ST=ST_","_SMIN_".00" ; -- 28 - ??
+ D S1(SMIN,"ORDERSDLVTIME") ; -- LIVDOK
+ ;
+ S TIMWARM="0.00" ; ?
+ S ST=ST_","_TIMWARM ; -- 29
+ I $$SHOW D S1(TIMWARM,"AVRWARMTIME")
+ ;
+ S DLVOTDQ=DLVQ-TAWQ-DLVDLYQ
+ S ST=ST_","_DLVOTDQ ; -- 30 ; -- LIVDOK
+ D S1(DLVOTDQ,"OTDORDERSNUMBER")
+ ;
+ S BRUTTO=MHIROT0+SDISC
+ S BRUTTO=$$LMAM(BRUTTO)
+ S ST=ST_","_$$INT(BRUTTO) ; -- 31
+ D S1($$NUM(BRUTTO),"BRUTTO")
+ ;
+ S SDISC=$$LMAM(SDISC)
+ S ST=ST_","_$$INT(SDISC) ; -- 32
+ D S1($$NUM(SDISC),"DISCOUNTS")
+ ;
+ ;;S STAW=$$LMAM(STAW)
+ S ST=ST_","_$$INT(STAW) ; -- 33
+ D S1($$NUM(STAW),"T.A.W TOTAL")
+ ;
+ S SWEBTAW=$$LMAM(SWEBTAW) ; -- ???
+ S ST=ST_","_$$INT(SWEBTAW) ; -- 34
+ D S1($$NUM(SWEBTAW),"WEB T.A.W TOTAL")
+ ;
+ S ST=ST_","_TAWQ ; -- 35
+ D S1(TAWQ,"T.A.W ORDERS")
+ ;
+ S ST=ST_","_WEBDLVQ ; -- 36
+ D S1(WEBDLVQ,"WEB ORDERS")
+ ;
+ S ST=ST_","_WEBTAWQ ; -- 37
+ D S1(WEBTAWQ,"WEB TAW ORDERS")
+ ;
+ S ST=ST_",0" ; -- TOTAL RUNS ; -- 38
+ I $$SHOW D S1("0","TOTALRUNS")
+ ;
+ S ST=ST_","_MKTIME ; -- 39
+ D S1(MKTIME,"MAKETIME")
+ ;
+ S ST=ST_","_SDMS ; -- 40
+ D S1(SDMS,"DLVCHARGE")
+ ;
+ S ST=ST_",0,0,0,0,0,0,0,0,0,0" ; -- 41-50
+ I $$SHOW D
+ .D S1(0,"TARGET_FOOD_COST")
+ .D S1(0,"MOBILE_APP_SALES")
+ .D S1(0,"MOBILE_DELIVERY_ORDERS")
+ .D S1(0,"TARGET_DELIVERY_SALES")
+ .D S1(0,"MOBILE_CARRYOUT_ORDERS")
+ .D S1(0,"MOBILE_CARRYOUT_SALES")
+ .D S1(0,"AGGREGATOR_ORDERS")
+ .D S1(0,"AGGREGATOR_SALES")
+ .D S1(0,"OVEN")
+ ;
+ S TTDT="0.00"
+ S UND30="0.00"
+ S OVR40="0.00"
+ ;
+ S DRVTIM=0
+ I $G(DLVQSUPPL) D
+ .S TTDT=$J(STIMSUPPL/DLVQSUPPL,2,2)
+ .I DLVQ-TAWQ S DRVTIM=TTDT-$J(SMIN/(DLVQ-TAWQ),2,2)
+ .S UND30=$J($G(DLVQ30)/DLVQSUPPL*100,2,2)
+ .S OVR40=$J($G(DLVQ40)/DLVQSUPPL*100,2,2)
+ ;
+ S ST=ST_","_$J(DRVTIM,2,2) ; -- 51
+ D S1(DRVTIM,"DRIVETIME")
+ ;
+ S ST=ST_","_$J(TTDT,2,2) ; -- 52
+ D S1(TTDT,"ORDERWAITTIME")
+ ; 
+ S ST=ST_","_$J(UND30,2,2) ; -- 53
+ D S1(UND30,"UNDER30TIME")
+ ; 
+ S ST=ST_","_$J(OVR40,2,2) ; -- 54
+ D S1(OVR40,"OVER40TIME")
+ ;
+ S NETSALES=$$LMAM(MHIROT)
+ S ST=ST_","_$$INT(NETSALES) ; -- 55
+ D S1($$NUM(NETSALES),"NETSALES")
+ ;
+ I SND=1 D
+ .S DIR=$G(@$$^W4PRM@("GAP","DIR"))
+ .S FILE=DIR_$ZD(DT,"YYYYMMDD")_"_"_SID_"_DPJI_BI_"_+VER_".POL"
+ .C FILE:(DELETE)
+ .O FILE:(NEWVERSION:REWIND:WRITE)
+ .U FILE
+ . W ST,!
+ .C FILE
+ .;
+ .S USRPW="Israel1PJFTP:3bNwb7faya&L_5YaL4vY="
+ .S URL="sftp://files.papajohns.com/#/"
+ .N FLOU S FLOU=FILE_".ou"
+ .S CMD="curl -k -s -T "_FILE_" -u """_USRPW_""" "_URL
+ .S @$$^W4GL("W4GAPPR")@(+$H,$P($H,",",2))=CMD
+ .;
+ .ZSY CMD
+ .S @$$^W4GL("W4GAPPR")@(+$H,$P($H,",",2),"ZSY")=$ZSY
+ ;
+ I 'SND,$$^%W1LNG="E" D
+ .N N S N="" F  S N=$O(SMKR(N)) Q:N=""  D
+ ..D S1($J(SMKR(N),2,2),$$MKR1^W3MKR(N)_" k""dq")
+ ..D S1($G(MKRQN(N)),$$MKR1^W3MKR(N)_" zepnfd 'qn")
+ Q
+ ;
+INT(SUM) ;
+ I +SUM=0 Q "000"
+ Q $P(SUM*100,".")
+ ;
+NUM(VL) ; 
+ I +$G(SND)=.5 Q $$INT(VL)
+ Q $J(VL,2,2)
+ ;
+S1(VL,TXCD)
+ N SH S SH=$O(@$$^W4MAIN("TMPS111")@(99999),-1)+1
+ S @$$^W4MAIN("TMPS111")@(SH)=VL_" : "_$$TV^%W1DICT($$^%W1LNG,TXCD)
+ Q
+ ;
+LMAM(SUM) ; 
+ N MAMAH S MAMAH=$$MAMD^W4L(DT1) 
+ Q $J(SUM*100/(100+MAMAH),2,2)
+ ;
+INTQ(VL) ;
+ Q $P(VL,".") 
+ ;
+SHOW() ; 
+ Q (+$G(SND)=.5)
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

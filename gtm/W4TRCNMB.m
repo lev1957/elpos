@@ -1,0 +1,38 @@
+W4TRCNMB(JB) ; [ 04.05.22 12:59 ] [ 24.04.22 12:42 ] [ 13.03.22 10:27 ] 
+ N DV,FLIND,FLTRC,TRC,TRCNMB
+ D DVIND^W4EMV3
+ ;
+ S FLTRC=$$PATH_"tmptrc"_FLIND
+ S TRC=$$DIR_"SPIShell --get-system-trace > "_FLTRC
+ ZSY TRC
+ ;
+ N HZM S HZM=+$$GETP^%W1PRM("HZM")
+ ;
+ S TRCNMB=""
+ ;
+ I $$EXIST^%L1ZOS(FLTRC) D
+ .O FLTRC:(REWIND:READONLY)
+ .U FLTRC R A
+ .S ^LV("TRCNMB1",HZM)=A
+ .S A=$$SPA^%L1FRM(A)
+ .S A=$$SP1^%L1FRM(A)
+ .I $P(A," ")[";" S TRCNMB=$P(A," ") Q
+ .S TRCNMB=$P(A," ",7)
+ .I 'TRCNMB D
+ ..N A1 I '$ZEOF R A1 S TRCNMB=A1
+ ..S ^LV("TRCNMB2",HZM)=$G(A1)
+ ;
+ Q TRCNMB
+ ;
+ ;
+DIR(STAM) ;
+ Q $$EMVDIR^W4PRM
+ ;
+PATH(STAM) ;
+ Q "/tmp/" 
+ 
+ 
+ 
+ 
+ 
+ 

@@ -1,0 +1,117 @@
+%L1WE ; WINDOW ENGLISH ; %X1,%Y1,%X2,%Y2 - COORD WINDOW,%LS - LENGTH,%INV -INVERS  [ 02/26/92 12:48 PM ]
+ ; %X0,%Y0 -
+ S %ZR=$R
+ N (%UPRCOD,%XMSG,%S,%ZR,%L1WE) D ^%L1C
+ U $P:(ECHO:WRAP)
+ O 0:(0::::65) S:'$D(%S) %S="" N %INS S %INS=1
+ S:'$D(%X1) %X1=0 S:'$D(%X2) %X2=79
+ S:'$D(%Y1) %Y1=20 S:'$D(%Y2) %Y2=23
+ N %M,%I,%II,%XX,%YY,%C,%C1,%C2,%TOP,%X0,%Y0,%HBRY
+ S:%X1<0 %X1=0 S:%X1>79 %X1=79
+ S:%Y1<0 %Y1=0 S:%Y1>23 %Y1=23
+ S:%X2<1 %X2=1 S:%X2>79 %X2=79
+ S:%Y2<1 %Y2=1 S:%Y2>24 %Y2=24
+ S:%X2<%X1 %X2=%X1
+ S:%Y2<%Y1 %Y2=%Y1
+ S:'$D(%LS) %LS=(%X2-%X1+1)*(%Y2-%Y1+1)
+ S %S=$E(%S,1,%LS)
+ S %I=1 ;F %II=1:1:$L(%S) S %M(%I)=$E(%S,%II) S %I=%I+1
+ S %TOP=$L(%S)
+ S %I=1 I $D(%INV) W %ENG,%CLI
+ D CLEAR
+ D P G:$D(%L1WE) END1
+ S %X0=%X1,%Y0=%Y1
+POZ S %XX=%X0,%YY=%Y0 X %POSIC
+ R *%C G:%C=13!($ZB=13) END
+ I %C=25 S %TO="END" G END
+ I $L($ZB)>3,$D(%UPRCOD($ZB))#2,$T(@%UPRCOD($ZB))'="" G @%UPRCOD($ZB)
+ I %C=27 R *%C1,*%C2 I %C2>0 S %C=%C1_%C2
+ I %C=0 D DELAY R *%C1:0 D DELAY R *%C2:0 I %C1>0 S %C="0"_%C1
+ I $D(%UPRCOD(%C)),$T(@%UPRCOD(%C))'="" G @%UPRCOD(%C)
+ I %C>31&(%C<127) D VV G POZ
+ G POZ
+ ;-
+VV I $D(CIST),CIST'[$C(%C) W *7 Q
+ I %INS D VSTAV S %XX=%X0,%YY=%Y0 X %POSIC
+ S $E(%S,%I)=$C(%C) W $E(%S,%I) S:%I>%TOP %TOP=%I D RIGHT
+ Q
+ ;-
+CLEAR ;
+ F %II=%Y1:1:%Y2 S %XX=%X1,%YY=%II X %POSIC W $J("",%X2-%X1+1)
+ Q
+ ;-
+P ;
+ S %XX=%X1
+ F %II=%Y1:1:%Y2 S %YY=%II X %POSIC W $E(%S,(%X2-%X1+1)*(%II-%Y1)+1,(%X2-%X1+1)*(%II-%Y1+1))
+ Q
+P1 ;
+ S %SSS=$E(%S,%I,255) W $E(%SSS,1,%X2-%X0+1) S %SSS=$E(%SSS,%X2-%X0+2,255)
+ F %II=%Y0+1:1:%Y2 S %YY=%II,%XX=%X1 X %POSIC W $E(%SSS,1,%X2-%X1+1) Q:%SSS=""  S %SSS=$E(%SSS,%X2-%X1+2,255)
+ Q
+ ;-
+RIGHT ;
+ Q:%X0=%X2&(%Y0=%Y2)!(%I=%LS)!(%I>%TOP)
+ I %X0=%X2 S %X0=%X1,%Y0=%Y0+1
+ E  S %X0=%X0+1
+ S %I=%I+1
+ Q
+LEFT ;
+ Q:%X0=%X1&(%Y0=%Y1)!(%I=1)
+ I %X0=%X1 S %X0=%X2,%Y0=%Y0-1
+ E  S %X0=%X0-1
+ S %I=%I-1
+ Q
+ENDS S %I=%TOP+1 S:%I>%LS %I=%LS G POZ1
+ ;-
+LEVO ;
+ D LEFT G POZ
+PRAVO ;
+ D RIGHT
+ G POZ
+VVERX ;
+ I %Y0=%Y1 S %X0=%X1,%I=1 G POZ
+ S %Y0=%Y0-1,%I=%I-(%X2-%X1+1)
+ G POZ
+VNIZ ;
+ I %Y0=%Y2!(%I+(%X2-%X1+1)>%TOP) S %I=%TOP+1 S:%I>%LS %I=%LS G POZ1 ;S %X0=%X1+(%TOP-.1#(%X2-%X1+1)+.1),%Y0=%Y1+(%TOP-.1\(%X2-%X1+1)) S:%X0>%X2 %X0=%X2 G POZ
+ S %Y0=%Y0+1,%I=%I+(%X2-%X1+1)
+ G POZ
+CHISTS ;
+CHISTE S %TOP=%I-1 S:%TOP<1 %TOP=1 S %S=$E(%S,1,%TOP) D CLEAR,P G POZ
+INS S %INS=1-%INS S %SAY=$S(%INS:"INSERT",1:"OVERFLOW") X %XMSGV G POZ
+TAB I %I+10>%TOP S %I=%TOP+1 S:%I>%LS %I=%LS G POZ1
+ S %I=%I+10 S:%I>%LS %I=%LS G POZ1
+TABN I %I-10<1 S %I=1 G POZ1
+ S %I=%I-10
+POZ1 S %X0=%X1+(%I-.1#(%X2-%X1+1)+.1)-1,%Y0=%Y1+(%I-.1\(%X2-%X1+1)) S:%X0<%X1 %X0=%X1 S:%X0>%X2 %X0=%X2 G POZ
+ ;-
+DEL G:%TOP=0 POZ
+ F %II=%I:1:%TOP-1 S $E(%S,%II)=$E(%S,%II+1)
+ S $E(%S,%TOP)=" " S %TOP=%TOP-1
+ I %I-1>%TOP D LEFT S %XX=%X0,%YY=%Y0 X %POSIC W " " G POZ
+ D P1 ;D CLEAR,P
+ G POZ
+ ;-
+ADD G:%TOP+1>%LS POZ
+ F %II=%TOP:-1:%I S $E(%S,%II+1)=$E(%S,%II)
+ S $E(%S,%I)=" " S %TOP=%TOP+1
+ D CLEAR,P G POZ
+VSTAV Q:%TOP+1>%LS
+ F %II=%TOP:-1:%I S $E(%S,%II+1)=$E(%S,%II)
+ S $E(%S,%I)=" " S %TOP=%TOP+1
+ S %XX=%X0,%YY=%Y0 X %POSIC D P1 Q
+ ;D CLEAR,P S %XX=%X0,%YY=%Y0 X %POSIC Q
+ ;-
+ ;-
+PGDN S %TO="DW" G END
+PGUP S %TO="UP" G END
+ESC S %TO="END" ;
+END S %S=$E(%S,1,%TOP)
+END1 O 0:(0:::::65) I $D(%ECHO) U $P:(ECHO:WRAP:WIDTH=80)
+ X %XCL K CIS,%LS S %ZR=$D(@%ZR) Q
+ ;-
+CHISTS G:%I=0 POZ S %TOP=%I-1
+ D CLEAR,P G POZ
+ ;-
+DELAY F %II=1:1:400
+ Q

@@ -1,0 +1,37 @@
+WVCON(STR) ; [ 07.04.15 12:54 ] [ 11.09.11 16:31 ] [ 19.08.11 19:34 ]
+ D PUT^%W3DEB("WVCON","STR=STR")
+ D ^WVIN
+ ;
+ N FILE S FILE=$$^WVFILE
+ I $$^%L1ZOS(2,FILE)
+ N FILEIN
+ S FILEIN=$$^WVFILEIN
+ O FILEIN:(NEWVERSION:REWIND)
+ U FILEIN W "url="_STR C FILEIN
+ ;
+ D ^WVGP(STR,"IN")
+ ;
+ N CMD
+ S CMD="curl -s -m "_$$^WVTOUT_" -o "_FILE_" -K "_FILEIN
+ D ^WVGP(CMD,"CMD")
+ ZSY CMD
+ ;
+ I $ZSY D  Q -.1
+ .D ^WVGP($ZSY,"ZSY")
+ ;
+ I $$^%L1ZOS(10,FILE)=-1 Q -.1
+ N A S A=""
+ ;;S $ZT="G ER"
+ O FILE:(READONLY:REWIND) U FILE R A C FILE
+ S RC=$$PRS(A,"ReturnCode")
+ ;
+ I RC'>0 D  Q STOU  ;--- ERROR
+ .S STOU=RC_V1RZM_$$PRS(A,"ErrorMsg")_V1RZM_A
+ .D ^WVGP(STOU,"OU")
+ ;
+ S STOU=RC_V1RZM_A  D ^WVGP(STOU,"OU") Q STOU
+ ;
+ER Q
+ ;
+PRS(STR,PRM) ;
+ Q $$^WVPRS(STR,PRM)

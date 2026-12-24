@@ -1,0 +1,100 @@
+W4SNDDLV(PRM) ; [ 30.06.25 12:19 ] [ 10.06.20 14:21 ] [ 10.07.19 13:22 ] 
+ N (JB,%ARG,%REM,PRM)
+ ;
+ S MEDEP=$P(PRM,";")
+ S ADDEP=$P(PRM,";",2)
+ S MEKVZ=$P(PRM,";",3)
+ S ADKVZ=$P(PRM,";",4)
+ S MEPAR=$P(PRM,";",5)
+ S ADPAR=$P(PRM,";",6)
+ ;
+ S MRK=+$G(@$$^W4PRM@("WEB","MSD")) Q:'MRK
+ S GLBP=$$^W4GL("PARSEND")_"("""_MRK_""")"
+ ;
+ S N="" F  S N=$O(@$$^W4GL("PAR")@(N)) Q:N=""  D
+ .I MEDEP,$$DEP^W4P(N)<MEDEP Q
+ .I ADDEP,$$DEP^W4P(N)>ADDEP Q
+ .I MEKVZ,$$SUG^W4P(N)<MEKVZ Q
+ .I ADKVZ,$$SUG^W4P(N)>ADKVZ Q
+ .I MEPAR,N<MEPAR Q
+ .I ADPAR,N>ADPAR Q
+ .D VIB(GLBP,N)
+ ;
+ I MEPAR="",ADPAR="",MEKVZ="",ADKVZ="",MEDEP="",ADDEP="" S @GLBP="ALL"
+ ;
+ ;;S ^[$$^W3MAIN]P1WEB(MRK,"PARSEND","FL")="PARSEND"
+ ;;S ^[$$^W3MAIN]P1WEB(MRK,"PARSEND","DOP")=$$^W4MYDVN
+ ;;S ^[$$^W3MAIN]P1WEB(MRK,"PARSEND","GLOB")="^PARSEND"
+ Q
+ ;
+ ;
+VIB(GLBP,PAR) ;
+ D
+ .N N S N="" F  S N=$O(@$$^W4PRM@("PARSEND",N)) Q:N=""  D
+ ..M @GLBP@(N,N)=@N
+ ;
+ N DEP,SUGP,N,SUGP,DEP Q:$G(PAR)=""
+ S @GLBP@(PAR)=$G(@$$^W4GL("PAR")@(PAR))
+ S @GLBP@(PAR,"PAR",PAR)=$G(@$$^W4GL("PAR")@(PAR))
+ S $P(@GLBP@(PAR,"PAR",PAR),"**",11)=""  ;-- BLI MADPESET
+ ;
+ I $D(@$$^W4GL("P1EZA")@(PAR)) M @GLBP@(PAR,"P1EZA",PAR)=@$$^W4GL("P1EZA")@(PAR) D PICK($$^W4GL("P1EZA")_"(PAR)",GLBP,PAR)
+ I $D(@$$^W4GL("P1EZR")@(PAR)) M @GLBP@(PAR,"P1EZR",PAR)=@$$^W4GL("P1EZR")@(PAR)
+ I $D(@$$^W4GL("P1EZT")@(PAR)) M @GLBP@(PAR,"P1EZT",PAR)=@$$^W4GL("P1EZT")@(PAR) D PICK($$^W4GL("P1EZT")_"(PAR)",GLBP,PAR)
+ I $D(@$$^W4GL("P1EZ")@(PAR)) M @GLBP@(PAR,"P1EZ",PAR)=@$$^W4GL("P1EZ")@(PAR)
+ I $D(@$$^W4GL("P1EZK")@(PAR)) M @GLBP@(PAR,"P1EZK",PAR)=@$$^W4GL("P1EZK")@(PAR)
+ I $D(@$$^W4GL("P1EZI")@(PAR)) M @GLBP@(PAR,"P1EZI",PAR)=@$$^W4GL("P1EZI")@(PAR) D PICK1(GLBP,PAR)
+ I $D(@$$^W4GL("MHT")@(PAR)) M @GLBP@(PAR,"MHT",PAR)=@$$^W4GL("MHT")@(PAR)
+ I $D(@$$^W4GL("L1TIP")@("MTK",PAR)) M @GLBP@(PAR,"L1TIP",PAR)=@$$^W4GL("L1TIP")@("MTK",PAR)
+ I $D(@$$^W4GL("L1TIPE")@("MTK",PAR)) M @GLBP@(PAR,"L1TIPE",PAR)=@$$^W4GL("L1TIPE")@("MTK",PAR)
+ I $D(@$$^W4GL("QNDEF")@(PAR)) M @GLBP@(PAR,"QNDEF",PAR)=@$$^W4GL("QNDEF")@(PAR)
+ I $D(@$$^W4GL("P1EZKI")@(+$$SUG^W4P(PAR))) M @GLBP@(PAR,"P1EZKI",+$$SUG^W4P(PAR))=@$$^W4GL("P1EZKI")@(+$$SUG^W4P(PAR))
+ I $D(@$$^W4GL("P1SETAI")@(PAR)) M @GLBP@(PAR,"P1SETAI",PAR)=@$$^W4GL("P1SETAI")@(PAR)
+ I $D(@$$^W4GL("MHT")@(PAR)) M @GLBP@(PAR,"MHT",PAR)=@$$^W4GL("MHT")@(PAR)
+ I $D(@$$^W4GL("P1PRTMDB")@(PAR)) M @GLBP@(PAR,"P1PRTMDB",PAR)=@$$^W4GL("P1PRTMDB")@(PAR)
+ I $D(@$$^W4GL("PRTBH")@(PAR)) M @GLBP@(PAR,"PRTBH",PAR)=@$$^W4GL("PRTBH")@(PAR)
+ I $$NL^W4PRTVW(PAR) M @GLBP@(PAR,"PRTNO",PAR)=@$$^W4GL("PRTNO")@(PAR)
+ I '$$NL^W4PRTVW(PAR) S @GLBP@(PAR,"PRTNNO",PAR)=1
+ ;
+ S SUGP=$$SUG^W4P(PAR) I SUGP D
+ .S DEP=$G(@$$^W4GL("PARSUG")@(SUGP,1))
+ .M @GLBP@(PAR,"PARSUG",SUGP)=@$$^W4GL("PARSUG")@(SUGP)
+ .I DEP M @GLBP@(PAR,"DEP",DEP)=@$$^W4GL("DEP")@(DEP)
+ ;
+ Q
+ ;
+ ;
+PICK(GLOB,GLBP,PAR) ;
+ N N,N1 S N="" F  S N=$O(@GLOB@(N)) Q:N=""  D
+ .I $E(N)'="A" S @GLBP@(PAR,"PAR",N)=$G(@$$^W4GL("PAR")@(N)) Q
+ .N SET S SET=$E(N,2,22)
+ .M @GLBP@(PAR,"P1SETA",SET)=@$$^W4GL("P1SETA")@(SET)
+ .S N1="" F  S N1=$O(@$$^W4GL("P1SETA")@(SET,N1)) Q:N1=""  D
+ ..S @GLBP@(PAR,"PAR",N1)=$G(@$$^W4GL("PAR")@(N1)) Q
+ Q
+PICK1(GLBP,PAR) N N S N="" F  S N=$O(@$$^W4GL("P1EZI")@(PAR,N)) Q:N=""  D
+ .S @GLBP@(PAR,"PAR",N)=$G(@$$^W4GL("PAR")@(N))
+ Q
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

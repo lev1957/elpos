@@ -1,0 +1,47 @@
+W3ANSGAP ; [ 05.07.26 11:34 ] [ 29.06.26 11:32 ] [ 09.06.26 16:01 ] 
+ N (JB,%ARG,%REM)
+ N $ZT S $ZT="S zr=$R X ^ZT  ZG "_$ZL_":SVER^%L1X"
+ D ^%W1ARG
+ S FDB=$G(%ARG("FDB"))
+ ;;S ^AA("W3ANSGAP","FDB")=$E(FDB,1,2000)
+ I '$L(FDB) Q
+ S FDB=$$CNWEB^%L1FRM(FDB)
+ ;
+ S DLM=","
+ S MKT="MSDR,MSD,DT,MHIROT,SWEB,SWEBDLV,SDLV,SREST,SMAM,SBIT,ORDQ,WEBQ,DLWEBQ,RESTQ"
+ S MKT=MKT_",SMIN,DLVNET,BRUTTO,SDISC,STAW,TAWQ,WEBDLVWQ,WEBTAWQ"
+ D PRS^%L1FRM(FDB,MKT,DLM)
+ ;;S ^AA("W3ANSGAP","MSDR")=$G(MSDR)
+ ;;S ^AA("W3ANSGAP","MSD")=$G(MSD)
+ ;
+ F J=31:1:$L(FDB,",") D
+ .S MKR=$P(FDB,",",J)
+ .S M=$P(MKR,"~") Q:'M
+ .S MQ(M)=$P(MKR,"~",2)
+ .S MS(M)=$P(MKR,"~",3)
+ ;
+ ;;S ^AA("W3ANSGAP","DT")=$G(DT)
+ I MSDR=""!(DT="")!(MSD="") Q
+ S H=+$H
+ S GL="^|"""_$$^W3MAIN_"""|W4GAPNET"
+ S @GL@(MSDR,DT,MSD)=FDB
+ S ^|$$^W3MAIN|W4NETSND(MSDR,MSD,H,DT)=$H_"\"_$ZD($H,"DD.MM.YY 24:60")
+ S DD="",N="" F  S N=$O(^|$$^W3MAIN|W4NETSND(MSDR,MSD,H,N)) Q:N=""  S DD=DD_N_","
+ S ^|$$^W3MAIN|W4NETSND(MSDR,MSD)=$H_"\"_$ZD($H,"DD.MM.YY 24:60")_"\"_$P(DD,",",1,$L(DD,",")-1)
+ Q
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

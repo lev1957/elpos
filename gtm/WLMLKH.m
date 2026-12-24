@@ -1,0 +1,133 @@
+WLMLKH(LKMCARD) ; [ 17.06.26 11:01 ] [ 29.09.25 01:02 ] [ 28.09.25 06:21 ] 
+ N (JB,%ARG,%REM,LKMCARD)
+ Q LKMCARD
+ ;
+ ;
+GET ;
+ N %RKV,%VL,%REG,LK,N
+ S LKMCARD=$$^WLMPARAM("LKMCARD")
+ S LK=$$WLMLKH(LKMCARD)
+ D ^WLMGET(LK,1,.WLMGET,.LKMER)
+ S N="" F  S N=$O(WLMGET(N)) Q:N=""  S @N=$G(WLMGET(N))
+ Q  ;
+ ;
+ ;
+SAVE(PRM) ;
+ N (JB,%ARG,PRM)
+ ;;S ^AA("WLMLKH","PRM")=PRM
+ N LKH
+ S LKMCARD=$$^WLMPARAM("LKMCARD")
+ S LKH=$$WLMLKH(LKMCARD)
+ ;
+ F I=1:1:$L(PRM,";") D
+ .S CPL=$P(PRM,";",I)
+ .S RKV=$P(CPL,"=")
+ .S VL=$P(CPL,"=",2)
+ .S VL=$$CNWEB^%L1FRM(VL)
+ .I RKV="EMAIL" S VL=$$FUNC^%UCASE(VL)
+ .S VL=$$INVH^%L1FRM(VL)
+ .I RKV?1U.E S @RKV=VL D
+ ..I RKV="LKMNAME" D SET^WLMPARAM("LKMNAME",VL)
+ ;
+ N LKH S LKH=$$^WLMLKH(LKMCARD) Q:'LKH
+ N LKH1,TO
+ S LKH1=LKMNAME
+ S TO=$S($$LKMLOCAL^W4PRM:"LKH=",1:"LKMNAME=")_LKH1_"<>TEL="_$G(TEL)_"<>PELE="_$G(PELE)_"<>"
+ S TO=TO_"EMAIL="_$$FUNC^%UCASE(EMAIL)_"<>"
+ S TO=TO_"TZ="_TZ_"<>"
+ S TO=TO_"IR="_IR_"<>"
+ S TO=TO_"KTV="_KTV_"<>"
+ S TO=TO_"BAIT="_BAIT_"<>"
+ S TO=TO_"DIRA="_DIRA_"<>"
+ S TO=TO_"CNISA="_CNISA_"<>"
+ S TO=TO_"KOMA="_KOMA_"<>"
+ S TO=TO_"JOMH="_JOMH
+ ;
+ I $$LKMLOCAL^W4PRM D PUT2^W4L(LKH,TO,$$GL^WLKM) G END
+ ;
+ N (JB,%ARG,LKMCARD,TO)
+ N FUNC,RESP,MSD
+ I LKMCARD[";" S LKMCARD=$P(LKMCARD,";")
+ S FDB="CODE="_LKMCARD_"<>"_TO
+ ;
+ K WLMGET
+ D ^W4SNDSRV("SETLKH","w3anslkm",FDB,.STANS,.ER)
+ ;
+ S STANS=$P(STANS,"<CustomData>",2)
+ S STANS=$P(STANS,"</CustomData>")
+ ;
+ D ALL^WLMGETVL(STANS)
+ S N="" F  S N=$O(WLMGET(N)) Q:N=""  S @N=$G(WLMGET(N))
+ ;
+END S WLMLKH="UPD"
+ D CRTMPDET^WLMSTAT("CUSTDET")
+ Q 1
+ ;
+ ;
+MSDR() ;
+ N MSDR S MSDR=$G(@$$^W4PRM@("WEB","MSDR")) 
+ I MSDR="" S MSDR=$G(@$$^W4PRM@("IT4WEB","MSDR"))
+ Q MSDR
+ ;
+MSD() ;
+ N MSD S MSD=$G(@$$^W4PRM@("WEB","MSD")) 
+ I MSD="" S MSD=$G(@$$^W4PRM@("IT4WEB","MSD"))
+ Q MSD
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

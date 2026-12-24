@@ -1,0 +1,168 @@
+W3SP ; [ 24.04.22 16:43 ] [ 12.04.22 17:52 ] [ 29.10.18 15:50 ] 
+ Q
+ ;
+DMS(IRI) ;
+ I $$GET^%W1PRM("TAW") Q 0
+ I $G(IRI)=""!'$D(@$$^W4GL("P1IR")) Q $J($$DSHL^W4PRM,2,2)
+ Q $J($$FIND(IRI,1),2,2)
+ ;
+ZMSHD(IRI) ;
+ I $G(IRI)="" Q ""
+ Q +$$FIND(IRI,2)
+ ;
+MHMIN(IRI) ;
+ S IRI=$G(IRI)
+ I $TR(IRI," .","")="TAKEAWAY"!($TR(IRI," .","")="TAW")!(IRI["zgwl") Q $$MHMIN1
+ ;
+ N MHMIN S MHMIN=""
+ I $$POLYGON^W4PRM,$$GETP^%W1PRM("AZRPLGN") D  I MHMIN'="" Q MHMIN
+ .N PRM S PRM=$$GETP^%W1PRM("AZRPLGN")
+ .N MAP,AZ S MAP=$P(PRM,";"),AZ=$P(PRM,";",2)
+ .I MAP=""!(AZ="") Q
+ .S MHMIN=$$MHMIN^W3AZRIDK(MAP,AZ)
+ ;
+ I $G(IRI)=""!'$D(@$$^W4GL("P1IR")) Q $$MHMIN1
+ N NR ;;S NR=4 I $$DLVWEB^W4DLVCSR S NR=6
+ S NR=6
+ N MHMIN S MHMIN=$J($$FIND(IRI,NR),2,2)
+ I 'MHMIN Q $$MHMIN1
+ I MHMIN>1000 S MHMIN=""
+ Q MHMIN
+ ;
+ ;
+MHMIN1(STAM) ;
+ ;;N MSD S MSD=$$GET^%W1PRM("MSD") I 'MSD Q 0
+ ;;N CODE S CODE=$$GET^%W1PRM("CODE")
+ Q $J($G(@$$^W4PRM@("MSLMHMIN")),2,2)
+ ;
+ ;
+MHCNC(IRI) ;
+ N MHCNC S MHCNC=""
+ I $$POLYGON^W4PRM,$$GETP^%W1PRM("AZRPLGN") D  I MHCNC Q MHCNC
+ .N PRM S PRM=$$GETP^%W1PRM("AZRPLGN")
+ .N MAP,AZ S MAP=$P(PRM,";"),AZ=$P(PRM,";",2)
+ .I MAP=""!(AZ="") Q
+ .S MHCNC=$$DLVCNC^W3AZRIDK(MAP,AZ)
+ ;
+ I $G(IRI)=""!'$D(@$$^W4GL("P1IR")) Q $J($G(@$$^W4PRM@("TSHLDM")),2,2)
+ N MHCNC S MHCNC=$J($$FIND(IRI,3),2,2)
+ I 'MHCNC S MHCNC=$J($G(@$$^W4PRM@("TSHLDM")),2,2)
+ I MHCNC>1000 S MHCNC=""
+ Q MHCNC
+ ;
+ ;
+TMARV(IRI) ;
+ N TMARV
+ I $$POLYGON^W4PRM,$$GETP^%W1PRM("AZRPLGN") S TMARV=$$TMARVPLGN I TMARV Q TMARV
+ Q $$THZ^W3TIME($G(IRI))
+ ;
+TMARVPLGN(STAM) ;
+ N PRM S PRM=$$GETP^%W1PRM("AZRPLGN")
+ N MAP,AZ S MAP=$P(PRM,";"),AZ=$P(PRM,";",2)
+ I MAP=""!(AZ="") Q
+ N TMARV S TMARV=$$DLVTM^W3AZRIDK(MAP,AZ)
+ Q TMARV
+ ;
+FIND(IRI,IND)
+ N (JB,%ARG,IRI,IND)
+ S OK=0
+ S IRI=$$CLEAR^%L1FRM($$CNWEB^%L1FRM(IRI))
+ N STREETI S STREETI=$$SPA^%L1FRM($P(IRI,":",2))
+ N HOME S HOME=$P(IRI,":",3)
+ S IRI=$$SPA^%L1FRM($P(IRI,":"))
+ N IR S IR=$$INV(IRI)
+ N STREET S STREET=$$INV(STREETI)
+ ;
+ S N="" F  S N=$O(@$$^W4GL("P1IR")@(N)) Q:N=""  D  Q:OK
+ .N IR1 S IR1=$TR($G(^(N)),"-"," ")
+ .I IR1=$TR(IR,"-"," ")!(IR1=$TR($$INV(IR),"-"," ")) S OK=1 Q
+ I 'OK Q ""
+ ;
+ N FND S FND=""
+ N CNTRY S CNTRY=$$COUNTRY
+ ;
+ I $L(STREETI),$L(IRI),$D(@$$^W4GL("W3AZR")@(CNTRY,IRI))>9 D  I $L(FND) Q FND
+ .N STR
+ .N INDEX S INDEX=""
+ .F  S INDEX=$O(@$$^W4GL("W3AZS")@(CNTRY,IRI,INDEX)) Q:INDEX=""  D  Q:$L(FND)
+ ..N AZ S AZ=$G(^(INDEX)) Q:'AZ
+ ..S STR=$$SPA^%L1FRM($P(INDEX,":"))
+ ..S MEHOME=$P(INDEX,":",2)
+ ..S ADHOME=$P(INDEX,":",3)
+ ..I STREETI=STR,HOME'<MEHOME,HOME'>ADHOME D
+ ...Q:'$D(@$$^W4GL("W3AZR")@(CNTRY,IRI,AZ))
+ ...N A S A=$G(@$$^W4GL("W3AZR")@(CNTRY,IRI,AZ,1))
+ ...S FND=$P(A,"\",IND)
+ ;
+ S FND=$G(@$$^W4GL("P1IR")@(N,1))
+ ;
+ Q $P(FND,"\",IND)
+ ;
+ ;
+INV(TXT) ;
+ I $$^%W1DIR="LTR" Q TXT
+ Q $$INV^%L1FRM(TXT)
+ ;
+COUNTRY(STAM) ;
+ N MSD S MSD=$$GET^%W1PRM("MSD") I 'MSD Q "IS"
+ Q $$COUNTRY^W3R(MSD)
+ ;
+EXSTREET(PRM) ; 
+ N CITY,STREET
+ S CITY=$P(PRM,";")
+ S STREET=$P(PRM,";",2)
+ I CITY="" Q 0 
+ I STREET="" Q 0
+ S CITY=$$CNWEB^%L1FRM(CITY)
+ S STREET=$$CNWEB^%L1FRM(STREET)
+ I CITY="" Q 0 
+ I STREET="" Q 0
+ S CNTRY=$$COUNTRY
+ I CNTRY="" Q 0
+ Q $D(^[$$^W3MAIN]P1STREET(CNTRY,CITY,STREET))
+ ;
+CITY(CITY)
+ S CITY=$$SPA^%L1FRM(CITY)
+ I $$^%W1LNG="H" S CITY=$TR(CITY,"-"," ")
+ I CITY="eti aia` lz" S CITY="aia` lz"
+ I CITY="aia`lz" S CITY="aia` lz"
+ I CITY="`""z" S CITY="aia` lz"
+ I CITY="b""x" S CITY="ob znx"
+ I CITY="z""t" S CITY="deewz gzt"
+ I CITY="v""ly`x" S CITY="oeivl oey`x"
+ Q CITY
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

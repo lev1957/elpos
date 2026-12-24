@@ -1,0 +1,17 @@
+W4PRMCMV ; [ 28.10.24 12:02 ] [ 14.06.18 13:17 ] [ 03.06.18 10:40 ] 
+ Q
+ ;
+SAVE(PRM) ; 
+ N CMVUSR,CMVADR,CMVDIR
+ D ^%W1GETPR(PRM)
+ ;
+ F I="MEDAT","ADDAT","MESHAA","ADSHAA","DAYS","HN" D
+ .S @$$^W4PRM@("CIBMVC",I)=$G(@I)
+ Q 1
+ 
+ 
+ 
+ 
+ 
+ 
+ 

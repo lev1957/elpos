@@ -1,0 +1,26 @@
+WCADCCOR(CARD,SUM,CID) ; ADD CARD COMPANY ORDER [ 10.05.23 08:42 ] [ 30.03.21 14:40 ] [ 03.09.10 18:29 ] 
+ N STR,STROU,RES,WCM
+ K WCV
+ S STR=CARD_"#"_$G(@$$^WCG@("NCOID"))_"#"_$G(@$$^WCG@("RID"))_"#"_SUM_"#"_$G(@$$^WCG@("PID"))_"#"_CID
+ S STR="CMP"_$L(STR)_"~"_STR
+ ;
+ S RES=$$^WCCON(STR)
+ ;
+ S WCV("RES")=RES
+ I RES'=WCC("OK") Q
+ ;
+ D GETANS I RES'=WCC("OK") Q
+ ;
+ S WCV("OID")=$G(WCM(1))
+ S WCV("SUM")=SUM ;;$G(WCM(2)) ;-- 10/05/23
+ S WCV("CNAME")=$G(WCM(3))
+ S WCV("ITRA")=$G(WCM(4))
+ S WCV("UID")=$G(WCM(5))
+ S WCV("RES")=WCC("OK")
+ Q
+ ;
+GETANS ; -> RES,STROU
+ D ^WCGETANS
+ Q
+ 
+ 

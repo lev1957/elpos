@@ -1,0 +1,25 @@
+W4OUTPRM ; [ 29.12.21 08:10 ] [ 20.03.15 18:00 ] [ 19.03.15 16:36 ] 
+GET ;
+ N (JB,%ARG,OUT,IP,USR,PSW)
+ S OUT=$$FUNC^%UCASE($G(@$$^W4PRM@("SNDOUT")))
+ S IP=$$FUNC^%UCASE($G(@$$^W4PRM@("SNDOUT","IP")))
+ ;;S USR=$$FUNC^%UCASE($G(@$$^W4PRM@("SNDOUT","USR")))
+ ;;S PSW=$$FUNC^%UCASE($G(@$$^W4PRM@("SNDOUT","PSW")))
+ Q
+ ;
+PUT(PRM) ;
+ N I,RES
+ D PUT^%W3DEB("W4OUTPRM","PRM=PRM")
+ D ^%W1GETPR(PRM)
+ ;
+ S RES="OK"
+ ;
+ S @$$^W4PRM@("SNDOUT")=+$G(OUT)
+ ;
+ ;;F I="IP","USR","PSW" D
+ F I="IP" D
+ .S @$$^W4PRM@("SNDOUT",I)=$G(@I)
+ ;
+END Q RES
+ ;
+ 

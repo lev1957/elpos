@@ -1,0 +1,12 @@
+%W1D2U(VL) ; [ 09.07.26 11:50 ] [ 08.07.26 13:36 ] [ 
+ N OSMAC S OSMAC=$$GETP^%W1PRM("OSMAC")
+ I 'OSMAC S OSMAC=$G(@$$^W4PRM@("EX2UTF"))
+ I OSMAC Q $$D2U^%L1CNV($$INVH^%L1FRM(VL))
+ ;
+ I '$D(TS0)!'$D(TS1) D ^%L1TS
+ Q $TR($$INVH^%L1FRM(VL),TS0,TS1)
+ 
+ 
+ 
+ 
+ 

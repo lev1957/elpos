@@ -1,0 +1,2 @@
+WMTMPPC(STAM) ; [ 20.09.15 14:24 ] [
+ Q $$^W4MAIN("TMPPC")

@@ -1,0 +1,85 @@
+W3VLDTM(DAT,SHAA) ; [ 21.06.20 11:36 ] [ 16.06.20 14:32 ] [ 17.10.18 12:55 ] 
+ N MSD S MSD=$$GET^%W1PRM("MSD") I '$G(MSD) Q 1
+ G TV
+ ;
+TV0(DAT,SHAA) ;
+TV N HRN,DTN,DIAP,DP1,DP2
+ S HRN=SHAA
+ S DP1=$$DP1(MSD,DAT)
+ S DP2=$$DP2(MSD,DAT)
+ I HRN<6,DP2<DP1 S HRN=HRN+24
+ I DP2<DP1 S DP2=DP2+24
+ ;
+ I $$MIN(HRN)'<$$MIN(DP2),+$$^%L1DC(DAT,3)=+$H Q -3 ; ??
+ ;;I +$$^%L1DC(DAT,3)=+$H,MSD=1!(MSD=99999),$$^%L1DC($H,8)=6 Q -3
+ I +$$^%L1DC(DAT,3)=+$H,$D(@$$^W4GL("HAG")@(+$H)) Q -3
+ ;
+ I $$MIN(HRN)<$$MIN(DP1) Q -2 ; < BEG
+ I $$^%L1DC(DAT,3)<$H Q -4
+ ;
+ N RES S RES=1 I +$$^%L1DC(DAT,3)=+$H D  Q RES
+ .I $$MIN(HRN)<$$MIN($$T^%L1TIME($H)) S RES=-1 Q
+ .I '$G(JB) Q
+ .I '$D(^[$$^W3MAIN]TMPORD(JB)) Q
+ .S CITY=$$CITY^W3HZMST(JB) Q:CITY=""  Q:$TR(CITY," ","")="TAKEAWAY"
+ .I $D(@$$^W4GL("P1IR")) D
+ ..N OK,N S OK=0
+ ..S N="" F  S N=$O(@$$^W4GL("P1IR")@(N)) Q:N=""  Q:OK  D
+ ...I ^(N)=CITY S OK=1
+ ..Q:'OK
+ .S TM=$$^W3TIME($H,CITY)
+ .;;I HRN*3600+($P(HRN,":",2)*60)+300<$P(TM,",",2) S RES=-1
+ Q 1
+ ;
+DIAP(MSD,DAT) ;
+ N DTN,DIAP
+ S DTN=$$^%L1DC(DAT,8),DIAP=""
+ I DTN=1 S DIAP=$P($$1^W3MSDG(MSD),"~",4)
+ I DTN=2 S DIAP=$P($$1^W3MSDG(MSD),"~",28)
+ I DTN=3 S DIAP=$P($$1^W3MSDG(MSD),"~",29)
+ I DTN=4 S DIAP=$P($$1^W3MSDG(MSD),"~",30)
+ I DTN=5 S DIAP=$P($$1^W3MSDG(MSD),"~",5)
+ I DTN=6 S DIAP=$P($$1^W3MSDG(MSD),"~",6)
+ I DTN=7 S DIAP=$P($$1^W3MSDG(MSD),"~",7)
+ S DIAP=$TR(DIAP," ","")
+ Q DIAP
+ ;
+DP1(MSD,DAT)
+ N DP1
+ S DP1=$P($$DIAP(MSD,DAT),"-",1)
+ I +DP1=24 S DP1="00:00"
+ Q DP1
+ ;
+DP2(MSD,DAT)
+ N DP2
+ S DP2=$P($$DIAP(MSD,DAT),"-",2)
+ I +$$DIAP(MSD,DAT)=24 Q "24:00"
+ I +DP2=24 Q "24:00"
+ ;
+ I '$D(@$$^W3ORD(JB)@(JB)),$D(@$$^W3TMPORD@(JB)),$$GET^%W1PRM("MSD")=1,$$DLVWEB^W4DLVCSR!$$ONLINE^W4DLVCSR D
+ .N OKHRZ S OKHRZ=0
+ .N GLORD S GLORD=$$^W3TMPORD
+ .;;D BDKSTR^W3AN2ASK(JB)
+ .I $TR($$CITY^W3HZMST(JB),"-"," ")'="aia` lz"!$G(OKHRZ) Q
+ .S DP2=DP2*60+$P(DP2,":",2) ;;-120
+ .S DP2=$$MIN2HR^%L1FRM(DP2)
+ Q DP2
+ ;
+MIN(TIME) ;
+ Q TIME*60+$P(TIME,":",2)
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

@@ -1,0 +1,13 @@
+WMSV2ANS(SCRN,PRM) ; [ 06.09.15 07:42 ] [ 23.06.15 17:57 ] [ 22.06.15 05:38 ] [
+ N I,COUPL,RKV,VL
+ I $G(SCRN)="" Q "ERRCD\NOSCRN"
+ ;
+ D CLEAR^WMANS(SCRN)
+ ;
+ F I=1:1:$L(PRM,";") D
+ .S COUPL=$P(PRM,";",I)
+ .S RKV=$P(COUPL,"=")
+ .S VL=$P(COUPL,"=",2)
+ .Q:RKV=""
+ .D SET^WMANS(SCRN,RKV,VL)
+ Q 1

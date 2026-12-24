@@ -1,0 +1,102 @@
+W4TMPOP(PRCOPY) ; [15.06] [ 17.11.26 17:13 ] [ 10.03.26 01:56 ] [ 04.03.25 18:25 ] 
+ N (JB,%ARG,PRCOPY)
+ D TMPCOPY
+ K @TMPCOPY
+ S TMPORD=$$^W4TMPORD
+ S TMPORDB="^[$$^W3MAIN]TMPORDB(JB)"
+ N HD0 S HD0=$G(@TMPORDB)
+ N COPY2NMB S COPY2NMB=$P(HD0,"~")
+ ;
+ S I=0
+ I $O(@TMPORDB@(99999),-1)=1 D
+ .S A=$G(@TMPORDB@(1))
+ .S B=$G(@TMPORD@(1))
+ .I $P(A,"~")=0,$P(A,"~",2)=$$HZMH^W3PRM,$P(B,"~",2)'=$$HZMH^W3PRM D
+ ..S I=I+1
+ ..S @TMPCOPY@(I)=$G(@TMPORDB@(1))
+ ;
+ D TMP2COPY
+ ;
+ N HD S HD=$G(@TMPORD)
+ ;
+ I $$GETP^%W1PRM("COPYORD")<0 D  Q
+ .N J F J=5,6,8:1:12,17,18,21,23,26,39:1:46,51:1:55,60:1:63 D
+ ..S $P(HD,"~",J)=$P(HD0,"~",J) ; -- TAAR,SHAA,ASM
+ .S @TMPCOPY=HD
+ .D SETDAT(TMPCOPY)
+ ;
+ K @TMPORD
+ M @TMPORD=@TMPCOPY
+ ;
+ I $G(PRCOPY)="REST",'$$DELIS^W4PRM G MET
+ ;
+ N I S I="" F  S I=$O(@TMPORD@(I)) Q:I=""  I I D
+ .D UPDMH^W4MENU(I)
+ ;
+MET ;
+ K @TMPCOPY
+ S @TMPORD=$S(PRCOPY="HIST"&$L(HD0):HD0,1:HD)
+ D SETDAT(TMPORD)
+ ;
+ N HZM S HZM=$$GETP^%W1PRM("COPYTO")
+ D KILL^%W1PRM("COPYTO")
+ ;
+ N DM S DM=$P($G(@TMPORD),"~",9)
+ I 'DM,'$$POLYGON^W4PRM D
+ .N CODE,CITY,STREET,HOME,SUM
+ .S CODE=$$NMB^W3HZMST(JB)
+ .S CITY=$$CITY^W3HZMST(JB)
+ .S STREET=$$STREET^W3HZMST(JB)
+ .S HOME=$$HOME^W3HZMST(JB)
+ .S SUM=$$TSHL^W3HZMST(JB)
+ .N PRM S PRM=CODE_"^"_CITY_"^"_STREET_"^"_HOME_"^"_SUM_"^1"
+ .S DM=+$$^W4COMPDM(JB,"",HZM,PRM)
+ .S $P(@TMPORD,"~",9)=DM
+ ;
+ S $P(@TMPORD,"~",4)=$ZD($H,"DD.MM.YY  24:60")
+ ;
+ I HZM>0 D
+ .S HZM=$$^W4NEWHZ(JB,HZM,1)
+ .D PUT^%W1PRM("HZM",HZM)
+ Q
+ ; 
+SETDAT(GL) ;
+ N DAT S DAT=$P($G(@GL),"~",5)
+ I $$^%L1DC(DAT,3)<$H D
+ .S $P(@GL,"~",5)=$ZD($H,"DD.MM.YY") 
+ Q 
+ ;
+TMP2COPY ;
+ D TMPCOPY
+ N QNM S QNM=""
+ N N S N="" F  S N=$O(@TMPORD@(N)) Q:N=""  I N D
+ .N A S A=$G(^(N)) I $P(A,"~",5)<0 Q
+ .N LV,CD S LV=$P(A,"~"),CD=$P(A,"~",2)
+ .I CD,$G(@$$^W4PRM@("NOCPNOUS")),$$NOPAR^W4PRTVW(CD)!'$D(@$$^W4GL("PAR")@(CD)) Q
+ .I CD=0,NM["zxye`n dpnfd" Q
+ .S I=I+1
+ .M @TMPCOPY@(I)=@TMPORD@(N)
+ .S @TMPCOPY@(I)=$P($G(@TMPORD@(N)),"~",1,8)
+ .
+ .I $P(@TMPCOPY@(I),"~")=0 D  Q
+ ..N QNM0 S QNM0=$P($G(@TMPORD@(N)),"~",5)
+ ..S QNM=$$ITRAST^W3HZMST(JB,N)
+ ..N QNPIZZA S QNPIZZA=$P(QNM0,"|",2)
+ ..I QNPIZZA'="",QNM'["|",QNM'["+" S QNM=QNM_"|"_QNPIZZA
+ ..S $P(@TMPCOPY@(I),"~",5)=QNM
+ .; -------------- LV>0 -------------
+ .N QN S QN=$P(@TMPCOPY@(I),"~",5)
+ .N QNPIZZA S QNPIZZA=$P(QN,"|",2)
+ .I QN["*",$P(@TMPCOPY@(I),"~") S QN=QNM_"*"_$P(QN,"*",2)
+ .I QNPIZZA'="",QN'["|",QN'["+" S QN=QN_"|"_QNPIZZA
+ .S $P(@TMPCOPY@(I),"~",5)=QN
+ Q
+ ;
+TMPCOPY ;
+ S TMPCOPY="^[$$^W3MAIN]TMPCOPY(JB)"
+ Q
+ 
+ 
+ 
+ 
+

@@ -1,0 +1,116 @@
+W4OVSHAA(MEDT,ADDT) ; [ 28.03.22 16:33 ] [ 09.08.21 10:30 ] [ 08.08.21 14:37 ] 
+ N (JB,%ARG,%REM,MEDT,ADDT,OVTIME)
+ K OVTIME
+ S TM1=0,TM2=24*3600-1
+ S FILE=$$^W4GL("FILE")
+ S OV="" F  S OV=$O(@FILE@(OV)) Q:OV=""  D
+ .S DAT0=$ZD(MEDT-1,"YYMMDD")
+ .S DAT=DAT0 F  S DAT=$O(@FILE@(OV,DAT)) Q:DAT=""  S DT1=$$^%L1DC(DAT,4) Q:DT1-ADDT>1  D
+ ..I '$$GET1^W4LEVPR(OV,"PAIL") Q
+ ..;;I '$$GET1^W4LEVPR(OV,"MTIP"),'$$OV2SL^W4CLKVW(OV) Q
+ ..S TM="",TM2="" 
+CYC ..S TM=$O(@FILE@(OV,DAT,TM)) I TM D
+ ...N A S A=$G(^(TM))
+ ...I A="I" S TM2="" S TM1=TM G CYC
+ ...
+ ...I A="O" S TM2=TM D  G CYC
+ ....I TM2'<($$ETMOL*3600),DT1>ADDT Q
+ ....I TM2<($$ETMOL*3600),DT1=(ADDT+1) S TM2=(24*3600),DT1=DT1-1
+ ....I $G(TM1)="" S TM1=0
+ ....D SET(DT1,TM1,TM2)
+ Q
+ ;
+ ;
+SET(DT1,TM1,TM2) ;
+ S SHAA1=TM1\3600
+ S SHAA2=TM2\3600
+ ;
+ I SHAA2'<SHAA1 D
+ .F SHAA=SHAA1:1:SHAA2 D
+ ..S IND=DT1_"-"_$TR($J(SHAA,2)," ",0)
+ ..D SETTIME(OV,IND,TM1,TM2)
+ I SHAA2<SHAA1 D
+ .F SHAA=SHAA1:1:24 D
+ ..S IND=(DT1-1)_"-"_$TR($J(SHAA,2)," ",0)
+ ..D SETTIME(OV,IND,TM1,(24*3600))
+ .F SHAA=0:1:SHAA2 D
+ ..S IND=DT1_"-"_$TR($J(SHAA,2)," ",0)
+ ..D SETTIME(OV,IND,0,TM2)
+ Q
+ ;
+ ; 
+SETTIME(OV,IND,TM1,TM2) 
+ N DR,SHAA1,SHAA2,SHAA
+ S SHAA=+$P(IND,"-",2)
+ S SHAA1=TM1\3600
+ S SHAA2=TM2\3600
+ I SHAA>SHAA1,SHAA<SHAA2 S OVTIME(IND,OV)=1 Q
+ ;
+ I +SHAA=+SHAA1,SHAA1=SHAA2 D  Q
+ .N TM2MN S TM2MN=$P($$T^%L1TIME(TM2),":",2)
+ .N TM1MN S TM1MN=$P($$T^%L1TIME(TM1),":",2)
+ .S DR=$J((TM2MN-TM1MN)/60,2,2)
+ .S OVTIME(IND,OV)=DR
+ ;
+ I +SHAA=+SHAA1 D  Q
+ .S DR=1-$J($P($$T^%L1TIME(TM1),":",2)/60,2,2)
+ .S OVTIME(IND,OV)=DR
+ ;
+ I +SHAA=+SHAA2 D
+ .S DR=$J($P($$T^%L1TIME(TM2),":",2)/60,2,2)
+ .S OVTIME(IND,OV)=DR
+ Q 
+ ;
+ ; 
+ETMOL(STAM) ; 
+ Q 6 
+ ;
+OST ; 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

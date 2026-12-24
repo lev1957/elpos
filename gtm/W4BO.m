@@ -1,0 +1,101 @@
+W4BO ; [ 17.08.26 07:09 ] [ 05.08.26 14:10 ] [ 02.09.25 08:32 ] 
+ Q
+ ;
+LVL()
+ Q $G(@$$^W4GL("W4OPT")@("BO",0,"PSWLVL"))
+ ;
+INIT ;
+ N MYDVN S MYDVN=$$^W4MYDVN
+ S ^DV(MYDVN,+$H)=$G(^DV(MYDVN,+$H))+1
+ ;
+ D KILL^%W1PRM("ABCTOPDN"),KILL^%W1PRM("ABCTOPDNVIS")
+ I $G(%ARG("PRSNLSET")) D
+ .D PUT^%W1PRM("PRSNLSET",%ARG("PRSNLSET"))
+ .I $$GETP^%W1PRM("MNL") D PUT^%W1PRM("CURMENU",$$GETP^%W1PRM("MNL"))
+ ;
+ K @$$^W4MAIN("TMP")
+ K @$$^W4MAIN("TMPREP")
+ K @$$^W4MAIN("TMPCSV")
+ K @$$^W4MAIN("TMPG")
+ K @$$^W4MAIN("VRM")
+ K @$$^W4MAIN("VRMG")
+ K @$$^W4MAIN("VRMDEP")
+ K @$$^W4MAIN("VRMKVZ")
+ D KILL^%W1PRM("NMB")
+ N A S A=$$GETP^%W1PRM("SISALL")
+ D ^W4CLEAR
+ I A D PUT^%W1PRM("SISALL",A)
+ D PUT^%W1PRM("W4BO",1)
+ ;
+ I $G(%ARG("TABLET")) D PUT^%W1PRM("TABLET",%ARG("TABLET"))
+ D PUT^%W1PRM("MLZR",$G(@$$^W4PRM@("PSW")))
+ D KILL^%W1PRM("IFRURSH")
+ D KILL^%W1PRM("SUPPL")
+ D PUT^%W1PRM("PRKUP",1)
+ ;
+ N MSD S MSD=$G(%ARG("MSD")) I MSD D PUT^%W1PRM("MSD",MSD)
+ I 'MSD S MSD=$$GETP^%W1PRM("MSD")
+ I 'MSD S MSD=1 D PUT^%W1PRM("MSD",MSD)
+ ;
+ I $G(%ARG("TABLET")) D PUT^%W1PRM("TABLET",%ARG("TABLET"))
+ I $G(%ARG("BO1"))?1N.N D PUT^%W1PRM("BO1",$G(%ARG("BO1")))
+ I $G(%ARG("LNG"))'="" D PUT^%W1PRM("LNG",%ARG("LNG"))
+ ;
+ D ^W3CSS
+ Q
+ ;
+ ;
+USPRSNL() ; 
+ N MNL
+ S MNL=$$GETP^%W1PRM("MNL") 
+ I 'MNL Q 0 
+ I $D(@$$^W4GL("W4PRSMNU")@(MNL))<9 Q 0
+ N DRG S DRG=$$DARGA(MNL)
+ I DRG>2 Q 0
+ Q 1 
+ ;
+DARGA(MNL) ;
+ S MNL=$$DOP^W4NAME(MNL)
+ N DRG S DRG=$P($G(@$$^W4GL("W4PSWDRG")@(MNL)),"\")
+ Q DRG
+ ;
+ ;
+CLEARMENU(UR) ; 
+ I UR=1 D  Q 1
+ .D KILL^%W1PRM("BOTO2") 
+ .D KILL^%W1PRM("BOTO3") 
+ .D KILL^%W1PRM("BOTO4") 
+ ;
+ I UR=2 D  Q 1
+ .D KILL^%W1PRM("BOTO3") 
+ .D KILL^%W1PRM("BOTO4") 
+ ;
+ D KILL^%W1PRM("BOTO4") 
+ Q 1
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

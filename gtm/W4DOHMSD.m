@@ -1,0 +1,94 @@
+W4DOHMSD ; [ 20.02.22 10:24 ] [ 31.05.17 09:44 ] [ 23.12.14 08:13 ] 
+DT ;
+ ;W "METRH="_METRH,!
+ ;W "ADTRH="_ADTRH,!
+ I DT<METRH S OK=0 Q
+ I DT>ADTRH S OK=2 Q
+ N REPDAYS S REPDAYS=$$GETP^%W1PRM("REPDAYS")
+ I REPDAYS,'$E(REPDAYS,$$^%L1DC(DT,8)) S OK=0 Q
+ ;W DT_" "_$ZD(DT,"DD.MM.YY")
+ S TRH=$ZD(DT,"DD.MM.YY")
+ S OK=1 Q
+ ;
+HZ ;
+ ;W HZ,!
+ S NMB=$$NMB^W4HZMST(HZ)
+ I NMB<MENMB!(NMB>ADNMB) S OK=0 Q
+ S x1=$$FULLDEL(HZ)
+ S x2=$$SHNH^W4HZMST(HZ)
+ S x3=$$HNHAH^W4HZMST(HZ)
+ S x4=$$HNHA^W4HZMST(HZ)
+ S x5=$$DELNOTEX(HZ)
+ S x6=$$DELEX(HZ)
+ S x7=$$AHP(HZ)
+ S x8=$$TSHL^W4HZMST(HZ)
+ S x9=$$SHUL^W4HZMST(HZ)-$$STIP^W4HZMST(HZ)
+ S x10=$$STIP^W4HZMST(HZ)
+ S x11=$$SHUL^W4HZMST(HZ)
+ S x12=$$ZICCA(HZ)
+ S x13=$$ZICMZM(HZ)
+ Q
+ ;
+SUM(HZ,I) ;
+ Q $$SUM^W4HZMST(HZ,I)
+ ;
+FULLDEL(HZ) ;
+ N SBIT,SUM S SBIT=0
+ I '$$^W4DEL(HZ) Q 0
+ N I S I="" F  S I=$O(@$$^W4ORD@(HZ,I)) Q:I=""  D
+ .S SUM=$$SUM(HZ,I) Q:SUM'<0
+ .I $$AVAR^W4HZMST(HZ,I) Q
+ .S SBIT=SBIT+SUM
+ ;
+ Q SBIT
+ ;
+ ;
+DELNOTEX(HZ) ;
+ N DNE,ST S DNE=0
+ N N S N="" F  S N=$O(@$$^W4ORD@(HZ,"BIT",N)) Q:N=""  D
+ .I $$AVAR^W4HZMST(HZ,I) Q
+ .I $$EX2KITCH^W4HZMST(HZ,N) Q
+ .S DNE=DNE+$$SUM(HZ,N)
+ ;
+ Q DNE
+ ;
+ ;
+DELEX(HZ) ;
+ N DE,ST S DE=0
+ N N S N="" F  S N=$O(@$$^W4ORD@(HZ,"BIT",N)) Q:N=""  D
+ .I $$AVAR^W4HZMST(HZ,I) Q
+ .I '$$EX2KITCH^W4HZMST(HZ,N) Q
+ .S DE=DE+$$SUM(HZ,N)
+ ;
+ Q DE
+ ;
+ ;
+AHP(HZ) ;
+ N AHP,SUM S AHP=0
+ N I S I="" F  S I=$O(@$$^W4ORD@(HZ,I)) Q:I=""  D
+ .I $E($G(^(I)),"\")'="-",$P($G(^(I)),"\")'["%" Q
+ .S SUM=$$SUM(HZ,I) Q:SUM'<0
+ .S AHP=AHP+SUM
+ ;
+ Q AHP
+ ;
+ ;
+ZICCA(HZ) ;
+ N ZICCA,SUM S ZICCA=0
+ N N S N="" F  S N=$O(@$$^W4ORD@(HZ,"CB","V",N)) Q:N=""  I N D
+ .S SUM=$P($G(^(N)),"*",7) Q:SUM'<0
+ .S ZICCA=ZICCA+SUM
+ ;
+ Q ZICCA
+ ;
+ ;
+ZICMZM(HZ) ;
+ N ZICMZM,SUM S ZICMZM=0
+ N N S N="" F  S N=$O(@$$^W4ORD@(HZ,"CB","MZ",N)) Q:N=""  I N D
+ .N A S A=$G(^(N))
+ .S SUM=$P(A,"*") Q:SUM'<0
+ .S ZICMZM=ZICMZM+SUM-$P(A,"*",5)-$P(A,"*",6)
+ ;
+ Q ZICMZM
+ 
+ 

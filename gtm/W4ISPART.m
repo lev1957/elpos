@@ -1,0 +1,13 @@
+W4ISPART(HZ) ; [ 21.04.16 18:19 ] [ 
+ I $G(HZ)="" S HZ=$$GETP^%W1PRM("HZM")
+ N HZMAIN S HZMAIN=$$GETP^%W1PRM("HZMMAIN")
+ I HZ<-20&(HZMAIN>0)&(HZMAIN["-") Q 1
+ Q 0
+ ;
+ORDNOM(HZ) ;
+ I $G(HZ)="" S HZ=$$GETP^%W1PRM("HZM")
+ Q $G(@$$^W4ORD@(HZ,"ORDNOM"))
+ 
+ 
+ 
+ 

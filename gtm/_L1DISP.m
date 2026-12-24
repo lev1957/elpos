@@ -1,0 +1,3 @@
+%L1DISP(USTR) ; [ 13.01.06 11:05 ] [
+ I USTR=0!(USTR=$P) Q 1
+ Q 0

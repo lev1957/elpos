@@ -1,0 +1,29 @@
+W4CSRPRM ; [ 29.12.21 07:20 ] [ 27.03.13 11:41 ] [ 21.04.12 10:08 ] 
+GET ;
+ D SC("W4CSRPRM")
+ Q
+ ;
+SC(%SCRN) ;
+ N PRM,A,I
+ F I="DOCCSR","LKHDFLT" D
+ .S @I=$G(@$$GLPRM@(I))
+ ;;I +LKHDFLT=0 S LKHDFLT=9999
+ Q
+ ;
+SAVE(PARAM) ;
+ N (JB,%ARG,%REM,PARAM)
+ D PUT^%W3DEB("W4CSRPRM-SAVE","PARAM=PARAM")
+ F II=1:1:$L(PARAM,";") D
+ .N COUP S COUP=$P(PARAM,";",II)
+ .N A,B S A=$P(COUP,"="),B=$P(COUP,"=",2)
+ .Q:$E(A)'?1A  S @A=B
+ ;
+ F I="DOCCSR","LKHDFLT" D
+ .S @$$GLPRM@(I)=$G(@I)
+ ;
+ Q 1
+ ;
+ ;
+GLPRM(STAM) ;
+ Q $$^W4GL("W3PRM")_"(""LKHCSR"")"
+ 

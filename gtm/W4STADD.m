@@ -1,0 +1,236 @@
+W4STADD(TXT) ; [ 17.06.26 11:00 ] [ 19.04.26 14:41 ] [ 23.09.24 20:22 ] 
+ N (JB,%ARG,TXT)
+ N $ZT S $ZT="S zr=$R X ^ZT  ZG "_$ZL_":SVER^%L1X"
+ S TXT=$$CNWEB^%L1FRM(TXT)
+ D PUT^%W1PRM("STPAR",TXT)
+ N A S A="-"
+ ;
+ S CD=$P(TXT,"~",2)
+ ;
+ I CD=$$DESERTCD^W4PRM Q "DESERT"
+ ;
+ I '$$^W4AIN,$$^W4ASKPRC!$$PRCVAR^W4P(CD) Q A
+ ;
+ S A=$$STADD(TXT)
+ ;
+ I A["ITEMREMAINDER" Q A
+ I A["QNTOOMUCH" Q A
+ I A["ERR" Q A
+ ;
+ ;;I '$$^W4AIN D SETTMPQN(TXT)
+ D SETTMPQN(TXT)
+ ;
+ Q A
+ ;
+ ;
+STADD(TXT) ;
+ N GORD,MSG,ER,NM S MSG=""
+ D TMPORD
+ ;;K @TMPORD@("SCRY")
+ D PUT^%W3DEB("W4STADD-STADD","TXT=TXT")
+ N CD S CD=$P(TXT,"~",2) I CD="" Q "0:NOTITEMCODE"
+ ;
+ S NM=$$CNWEB^%L1FRM($P(TXT,"~",3))
+ S $P(TXT,"~",3)=NM
+ ;
+ IF $$ISFIRENM^W4FIRE(NM),'$$AIN D SET^W4FIRE
+ ;
+ N QN S QN=$S($$TYP(CD)="C":"",$P(TXT,"~",5):$P(TXT,"~",5),1:1)
+ I QN=1,$$MSK^W4P(CD),'$$MSK^W4POSPRM S ER="0:WEIGHTERROR" Q ER; *** 19.04.26
+ I $$MSK^W4P(CD),$$MSK^W4POSPRM,'QN!(QN=1) D  I QN'>0 S ER="0:WEIGHTERROR" S:QN<0 ER=ER_";"_$P(QN,";",2) Q ER
+ .S QN=$$QNMSK
+ ;
+ N QNMIN S QNMIN=$G(@$$^W4GL("W4QNMIN")@(CD))
+ I QN>0,QN<QNMIN Q "0:QNMIN:"_QNMIN
+ ;
+ S MSG=$$MSG^W4ITEND("CD="_CD,QN) I MSG'="" Q "0:"_MSG
+ ;
+ D NEWST^W4HZTSF(TXT,QN)
+ ;
+ I $$MUST^W4EZH(CD),'$$SCANER^W4HZTFR Q 2  ; -- WAS $$MUST^W4EZH
+ ;
+ I $$HRA^W4P(CD)'="" S $P(TXT,"~",7)=$$HRA^W4P(CD) ; -- 24/09/18
+ ;
+ I $$AIN D  ; *** 01/07/24
+ .D SBR^W4HZTSF(TXT,QN) ; -- TMPA --> TMPORD
+ ;
+ Q 1
+ ;
+ ;
+TMPORD S TMPORD="^[$$^W3MAIN]TMPORD(JB)"
+ Q
+ ;
+AIN(STAM) ;
+ Q $$^W4AIN
+ ;
+QNMSK(STAM) ;
+ N A,B,ADDR,PORT,PORTN,ERCON,MSK,MSKDEV,SHMSK
+ S SHMSK=0
+ N DV S DV=$$^W4MYDVN
+ S MSKDEV=$G(@$$^W4GL("PLUK")@(DV,"MSKPORT"))
+ ;;I $G(^DB) S MSKDEV=$G(@$$^W4GL("PLUK")@(DV,"MSKPORT"))
+ D DBMSK("MSKDEV",MSKDEV)
+ I 'MSKDEV Q "-1;NOWEIGHTPORT"
+ S ADDR=$G(@$$^W4DEV@(MSKDEV))
+ D DBMSK("ADDR",ADDR)
+ I 'ADDR Q "-2;NOWEIGHTADDR"
+ S PORT=9300
+ S PORTN="SCK$"_$J
+ C PORTN
+ ;
+ S ERCON=$$^%L2NALAN(ADDR,PORT)
+ ;
+ D DBMSK("ERCON",ERCON)
+ ;
+ I $G(ERCON) C PORTN Q "-3;CONNECTERROR;"_ERCON
+ S MSK=0
+ ;
+ N SHMSK,LOOP S SHMSK=0,SH=0
+ I '$$MSKCOMP,$$NEWLIN F  R *A:0 Q:A<0  ; -- 26/02/24
+QNMSK1 I '$$MSKCOMP W "W",! D DBMSK("W","W")
+ S A=""
+ I '$$MSKCOMP D
+ .I '$$NEWLIN F J=1:1:2000 D DLY R *B:0 Q:B=-1  Q:B=4  S A=A_$C(B) ; -- .02 --> .05 10/11/19 ;;15/09/19 LEV
+ .;;I $$NEWLIN F  R *B:.4 Q:B=-1  Q:B=4  S A=A_$C(B)
+ .N DV S DV=$$^W4MYDVN
+ .N DLY S DLY=.4 I DV,$G(@$$^W4PRM@("DLYMSK",DV)) S DLY=^(DV)
+ .I $$NEWLIN D
+ ..R A:DLY Q
+ ..;;F  R *B:DLY Q:B=-1  Q:B=4  Q:B=10  S A=A_$C(B)
+ ;
+ I $$MSKCOMP D
+ .R A:5
+ ;
+ D DBMSK("A00",A)
+ ;
+ S LOOP=0
+ ;
+ I $$MSKCOMP D  I LOOP S SHMSK=SHMSK+1 I SHMSK<8 H .5 G QNMSK1
+ .I A'["WGT:" S LOOP=1 Q
+ .S A=$P(A,"WGT:",2)
+ .D DBMSK("A1",$E(A))
+ .I '($E(A)#2) S LOOP=2 Q
+ ;
+ C PORTN
+ D DBMSK("A",A)
+ I LOOP Q "-5;NOWEIGHT"
+ I A="",SHMSK<2 S SHMSK=SHMSK+1 G QNMSK1
+ I A="" Q "-4;NOANSWER"
+ ;
+ I '$$MSKCOMP S MSK=$P($P(A,$C(13),2),$C(10))
+ D DBMSK("MSK",MSK)
+ ;
+ I $$MSKCOMP D
+ .S MSK=$E(A,2,200)
+ .S MSK=$$SPA^%L1FRM(MSK)
+ .I MSK,MSK["P" S MSK=MSK-$$SPA^%L1FRM($P(MSK,"P",2))
+ .D DBMSK("MSK",MSK)
+ ;
+ I MSK'>0 Q "-5;NOWEIGHT"
+ Q $P(MSK,".")_"."_$E($P(MSK,".",2),1,3)
+ ;
+ ;
+TYP(T)
+ N CT
+ S CT=$P(T,"~")
+ I CT'["-",$E(CT)="A" Q "A"
+ I CT["-" S CT=$P(CT,"-",2) I $E(CT)="C" Q "C"
+ Q ""
+ ;
+SETTMPQN(TXT) ;
+ N CD,LAST,QN
+ S CD=$P(TXT,"~",2)
+ S QN=$P(TXT,"~",5) I 'QN S QN=1
+ S LAST=$$LASTI0^W3HZMST(JB)
+ I CD,LAST D
+ .S @$$^W4MAIN("TMPQN")@(CD,LAST)=QN
+ Q
+ ;
+DLY ; 
+ N DLYMSK
+ S DLYMSK=$$DLYMSK^W4PRM
+ I DLYMSK="" S DLYMSK=.05
+ I DLYMSK H DLYMSK
+ Q
+ ;
+NEWLIN(STAM) ;
+ I $P($ZV," V",2)>6.99 Q 1
+ Q $G(@$$^W4PRM@("NEWLIN"))
+ ;
+MSKCOMP() ; 
+ N DV S DV=$$^W4MYDVN
+ I DV,$G(@$$^W4PRM@("MSKCOMP",DV)) Q ^(DV)
+ Q $G(@$$^W4PRM@("MSKCOMP")) 
+ ;
+DBMSK(RKV,VL) ; 
+ Q:'$G(^DB)
+ N DV S DV=$$^W4MYDVN
+ ;;S ^AA("W4STADD-QNMSK",DV,+$H,$P($H,",",2))=$ZD($H,"DD.MM.YY 24:60")
+ ;;S ^AA("W4STADD-QNMSK",DV,+$H,$P($H,",",2),RKV)=VL
+ Q 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

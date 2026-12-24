@@ -1,0 +1,25 @@
+W4IT4WEB ; [ 11.10.26 02:34 ] [ 05.03.21 12:38 ] [ 19.10.20 12:22 ] 
+ Q
+SAVE(PRM) ;
+ D ^%W1GETPR(PRM)
+ ;
+ S RES=1
+ K @$$^W4PRM@("IT4WEB")
+ I MSD D
+ .I SRVADR="" S SRVADR=$$SITE^W3MAIN
+ .S @$$^W4PRM@("IT4WEB","MSDR")=MSDR
+ .S @$$^W4PRM@("IT4WEB","MSD")=MSD
+ .S @$$^W4PRM@("IT4WEB","SRVADR")=SRVADR
+ .S @$$^W4PRM@("IT4WEB","PSW")=PSW
+ .S @$$^W4PRM@("IT4WEB","Z")=Z
+ S @$$^W4PRM@("IT4WEB")=1
+ Q RES
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

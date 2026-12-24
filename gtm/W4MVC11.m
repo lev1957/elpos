@@ -1,0 +1,64 @@
+W4MVC11 ; [ 20.07.23 14:00 ] [ 30.06.21 10:42 ] [ 05.03.14 10:13 ] 
+GET ;
+ N GL,TMP D GL,TMP K @TMP
+ N N,A S N="",I=0
+ M @TMP=@GL
+ Q
+ ;
+SAVEND ;
+ N GL,TMP D GL,TMP K @GL
+ M @GL=@TMP
+ K @TMP
+ Q
+ ;
+GL S GL=$$^W4GL("W4MVC11")
+ Q
+TMP S TMP=$$^W4MAIN("TMPMVC")
+ Q
+ ;
+VLD(PRM) ;
+ D PRS^%L1FRM(PRM,"MVC;MVCN;SET;GR;DAY1;DAY2;TIM1;TIM2",";")
+ I 'SET&'GR Q "SETORGROUPMUSTBEFILLED;name"_MVC
+ I SET,GR Q "ORSETORGROUP;name"_MVC
+ I DAY1>DAY2 Q "RANGENOTVALID;name"_MVC_"dop3"
+ Q 1
+ ;
+SET(PRM) ;
+ N CD11 S CD11=$P(PRM,";")
+ S @$$^W4PRM@("CD11")=CD11
+ N NOASK11 S NOASK11='$P(PRM,";",2)
+ S @$$^W4PRM@("NOASK11")=NOASK11
+ Q
+ ;
+VLDTIME() ;
+ N (JB)
+ N GL D GL
+ N D S D=$$^%L1DC($$^W4DZ,8)
+ N MIN S MIN=$P($H,",",2)\60
+ I MIN<($$SHAAZ^W4PRM*60) S MIN=(24*60)+MIN
+ ;
+ S OK=0
+ N N S N="" F  S N=$O(@GL@(N)) Q:N=""  D  Q:OK
+ .N A S A=$G(^(N,1))
+ .S D1=$P(A,"\",3)
+ .S D2=$P(A,"\",4)
+ .S MIN1=$P(A,"\",5) S MIN1=MIN1*60+$P(MIN1,":",2)
+ .;;S MIN1=$$MIN24(MIN1)
+ .S MIN2=$P(A,"\",6) S MIN2=MIN2*60+$P(MIN2,":",2)
+ .S MIN2=$$MIN24(MIN2) 
+ .;
+ .I D'<D1,D'>D2,MIN'<MIN1,MIN'>MIN2 S OK=N
+ Q OK
+ ;
+ ;
+MIN24(MIN) ;
+ I MIN,MIN<($$SHAAZ^W4PRM*60) S MIN=(24*60)+MIN
+ Q MIN
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

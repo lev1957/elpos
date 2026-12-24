@@ -1,0 +1,190 @@
+W4REST ; [ 08.05.18 12:30 ] [ 14.06.17 13:09 ] [ 28.02.17 10:09 ] 
+ Q
+FREEDOC ;
+ D FREEDOC^W4MLREST
+ Q
+ ;
+DIR ;
+ D DIR^W4MLREST
+ Q
+ ;
+DIROU ;
+ D DIROU^W4MLREST
+ Q
+ ;
+MLY ;
+ D MLY^W4MLREST
+ Q
+ ;
+ML D ML^W4MLREST
+ Q
+ ;
+ITRAALL ;
+ N GLINP S GLINP=$$^W4GL("W4INP")
+ N GLIPY S GLIPY=$$^W4GL("W4IPY")
+ N N,VD,SPK,ITRA
+ ;
+ N VRM S VRM=$$^W4MAIN("VRM") K @VRM
+ S SPK=""  F  S SPK=$O(@GLINP@(SPK)) Q:SPK=""  D
+ .S VD="" F  S VD=$O(@GLINP@(SPK,VD)) Q:VD=""  D
+ ..I VD'="IHB",VD'="IHBZ" Q
+ ..S N="" F  S N=$O(@GLINP@(SPK,VD,N)) Q:N=""  D
+ ...S SUM=$P($G(^(N)),"\",6)
+ ...I VD="IHBZ" S SUM=-SUM
+ ...S @VRM@(SPK,"ITRA")=$G(@VRM@(SPK,"ITRA"))+SUM
+ ;
+ S NOM="" F  S NOM=$O(@GLIPY@(NOM)) Q:NOM=""  D
+ .S SPK=$$SPK^W4PY(NOM) Q:SPK=""
+ .S SUM=$$TOTPAID^W4PY(NOM)
+ .S @VRM@(SPK,"ITRA")=$G(@VRM@(SPK,"ITRA"))-SUM
+ ;
+ S SPK="" F  S SPK=$O(@VRM@(SPK)) Q:SPK=""  D
+ .S $P(@$$^W4GL("W4SPK")@(SPK,2),"*",4)=$G(@VRM@(SPK,"ITRA"))
+ ;
+ K @VRM
+ Q
+ ;
+ ;
+ITRASPK(SPK)
+ N GLINP S GLINP=$$^W4GL("W4INP")
+ N GLIPY S GLIPY=$$^W4GL("W4IPY")
+ N N,VD,SPK,ITRA,SUM
+ ;
+ S ITRA=0
+ S VD="" F  S VD=$O(@GLINP@(SPK,VD)) Q:VD=""  I VD="IHB"!(VD="IHBZ") D
+ .S N="" F  S N=$O(@GLINP@(SPK,VD,N)) Q:N=""  D
+ ..S SUM=$P($G(^(N)),"\",6)
+ ..S ITRA=ITRA+SUM
+ ;
+ S NOM="" F  S NOM=$O(@GLIPY@(NOM)) Q:NOM=""  D
+ .I $$SPK^W4PY(NOM)'=SPK Q
+ .S SUM=$$TOTPAID^W4PY(NOM)
+ .S ITRA=ITRA-SUM
+ ;
+ Q ITRA
+ ;
+ ;
+NEWST ;
+ N VD,SPK
+ N GLINP S GLINP=$$^W4GL("W4INP")
+ ;
+ S VD="" F  S VD=$O(@GLINP@(VD)) Q:VD=""  I VD?1U.U D
+ .S SPK="" F  S SPK=$O(@GLINP@(VD,SPK)) Q:SPK=""  D
+ ..M @GLINP@(SPK,VD)=@GLINP@(VD,SPK)
+ ..K @GLINP@(VD,SPK)
+ ;
+ D NEWDIR
+ Q
+ ;
+ ;
+NEWDIR ;
+ N DT,VD,SPK
+ N GLDIR S GLDIR=$$^W4GL("W4INPDIR")
+ S DT="" F  S DT=$O(@GLDIR@(DT)) Q:DT=""  D
+ .S VD="" F  S VD=$O(@GLDIR@(DT,VD)) Q:VD=""  I VD?1U.U D
+ ..S SPK="" F  S SPK=$O(@GLDIR@(DT,VD,SPK)) Q:SPK=""  D
+ ...M @GLDIR@(DT,SPK,VD)=@GLDIR@(DT,VD,SPK)
+ ...K @GLDIR@(DT,VD,SPK)
+ Q
+ ;
+RESTHB2 ;--- REST ^P1HB2,^P1HB2I LEFI ^P1HZ(*,"ETHB2")
+ K ^P1HB2,^P1HB2I
+ S HZM="" F  S HZM=$O(^P1HZ(HZM)) Q:HZM=""  D HB2(HZM)
+ Q
+ ;
+HB2(HZM) ;
+ I $G(^P1HZ(HZM,"ETHB2")) D
+ .N HB2,DT1,DT2 S HB2=^("ETHB2") D
+ .D ZMANK
+ .S DT1=$$^%L1DC($P(^P1HZ(HZM),"\",29),3),DT2=D_","_T
+ .I 'DT1,D S DT1=D
+ .I $D(^P1HZ(HZM,"CB","ASR"))=10 D
+ ..N I F I=1:1:$L(HB2,",") S HB2I=$P(HB2,",",I) I HB2I D
+ ...S A=$G(^P1HZ(HZM,"CB","ASR",I))
+ ...D GETAS
+ ...S ^P1HB2(HB2I)=HZM_"\"_DT1_"\"_DT2_"\"_LKHN_"\"_SUM_"\"_LKHR_"\"_TLUSH_"\"_KMTL
+ ...S ^P1HB2I(DT1,HB2I)=DT2
+  Q
+ ;
+ZMANK N DATE,TIME S ZMANK=$P(^P1HZ(HZM),"\",4)
+ S DATE=$P(ZMANK,"  ")
+ S TIME=$P(ZMANK,"  ",2)
+ S D=$$^%L1DC(DATE,3),T=$P(TIME,":")*3600+($P(TIME,":",2)*60)
+ I 'D S D=$$^%L1DC($P(^P1HZ(HZM),"\",5),3)
+ Q
+ ;
+GETAS ;
+ S LKHN=$P(A,"*"),SUM=$P(A,"*",4),LKHR=$P(A,"*",6),TLUSH=$P(A,"*",7),KMTL=$P(A,"*",8)
+ Q
+ ;
+ETHB2 ;--- RESTORE ^P1HZ(HZM,"ETHB2")
+ S J=0 N H,N,I
+ S H="" F  S H=$O(^P1H(H)) Q:H=""  D
+ .S N="" F  S N=$O(^P1H(H,N)) Q:N=""  D
+ ..K ^P1HZ(N,"ETHB2")
+ ..I $D(^P1HZ(N,"CB","ASR")) D
+ ...F I=1:1 Q:'$D(^P1HZ(N,"CB","ASR",I))  D
+ ....S J=J+1,^P1HZ(N,"ETHB2")=$G(^P1HZ(N,"ETHB2"))_J_","
+ Q
+ ;
+LKH ;
+ N (JB,%ARG)
+ I '$G(JB) S JB=$O(^TMPORD(999999999),-1)
+ S N="" F  S N=$O(@$$^W4ORD@(N)) Q:N=""  D HZ2LKH(N)
+ Q
+ ;
+HZ2LKH(N)
+ N (JB,%ARG,N)
+ S GLKH=$$^W4GL("LKH")
+ S A=$G(@$$^W4ORD@(N)) 
+ S NMB=$P(A,"\") Q:'$$^W4MSL(NMB)
+ S NMB1=$$PROCNMB^W3SETHD(NMB)
+ I NMB1="" S NMB1=$TR(NMB,"-","") 
+ Q:'$$^W4MSL(NMB1)
+ I $D(@GLKH@(NMB1))=11 Q 
+ ;I '$D(@GLKH@(NMB1)) W NMB1,! 
+ S NM=$$NAME^W4HZMST(N) 
+ S STREET=$$KTV^W4HZMST(N) 
+ S TELB="" I $L(NMB)>6 S TELB=NMB 
+ S FLAT=$$DIRA^W4HZMST(N) 
+ S FLOOR=$$KOMA^W4HZMST(N) 
+ S HOME=$$BAIT^W4HZMST(N) 
+ S ENTRANCE=$$CNISA^W4HZMST(N) 
+ S COMMENT=$$CMNT^W4HZMST(N) 
+ S CITY=$$IR^W4HZMST(N)
+ S PELE=$$PELE^W4HZMST(N)
+ S COMP=$$COMP^W4HZMST(N)
+ I $$COMP^W3PRM,COMP="" S COMP=NM
+ S FAX=$$FAX^W4HZMST(N)
+ S EMAIL=$$EMAIL^W4HZMST(N)
+ S MIKUD=$$MIKUD^W4HZMST(N)
+ 
+ N PRM S PRM="LKH="_NM_"<>KTV="_$G(STREET)_"<>"
+ S PRM=PRM_"TELB="_TELB_"<>DIRA="_$G(FLAT)_"<>KOMA="_$G(FLOOR)_"<>"
+ S PRM=PRM_"BAIT="_$G(HOME)_"<>CNISA="_$G(ENTRANCE)_"<>"
+ S PRM=PRM_"CMNT="_$G(COMMENT)_"<>IR="_$G(CITY)_"<>"
+ S PRM=PRM_"PELE="_$G(PELE)_"<>COMP="_$G(COMP)_"<>"
+ S PRM=PRM_"FAX="_$G(FAX)_"<>EMAIL="_$G(EMAIL)_"<>MIKUD="_$G(MIKUD)
+ 
+ D PUT2^W4L(NMB1,PRM)
+ Q
+ ;
+INVH(RKV) ;
+ Q $$INVH^%L1FRM(RKV)
+ ;
+IDKLKT ;
+ K @$$^W4GL("KLLKTH")
+ N TELA,TELB,FAX,PELE,PELE1
+ N N,GLLK S GLLK=$$^W4GL("LKH")
+ S N=999 F  S N=$O(@GLLK@(N)) Q:N=""  D
+ .S TELA=$$TELA^W4L(N) I TELA D LKHT^W4L(TELA,N) 
+ .S TELB=$$TELB^W4L(N) I TELB D LKHT^W4L(TELB,N) 
+ .S FAX=$$FAX^W4L(N) I FAX D LKHT^W4L(FAX,N) 
+ .S PELE=$$PELE^W4L(N) I PELE D LKHT^W4L(PELE,N) 
+ .S PELE1=$$PELE1^W4L(N) I PELE1 D LKHT^W4L(PELE1,N) 
+ Q
+ 
+ 
+ 
+ 
+ 

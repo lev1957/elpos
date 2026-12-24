@@ -1,0 +1,3 @@
+W3KKIND ; [ 28.04.08 09:30 ] [
+ D ^W3TBL("H","W3KKIND")
+ Q

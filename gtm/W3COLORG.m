@@ -1,0 +1,87 @@
+W3COLORG(SCR,KEY,ID,VL) ; [ 25.09.18 07:19 ] [ 24.09.18 12:42 ] [ 25.04.12 18:44 ] 
+ N VL S VL="<NOGET>"
+ I $G(SCR)=""!($G(KEY)="")!($G(ID)="") Q VL
+ ;
+ I SCR["W3COLOR",ID="CL1" Q $G(^[$$^W3MAIN]W3COLOR(KEY))
+ ;
+ I SCR="W3COLOR" D  ;------ HEADER PARTITION ---------------
+ .I ID="FONTFM" S VL=$$FUNC^%LCASE($P($$FONTFM^W3CSS,":",2))
+ .I ID="BORD" D
+ ..S VL='$$NOBORD^W3CSS(KEY)
+ .
+ .I ID="BGHDORD" D
+ ..S VL=$$BGHDORD^W3CSS(KEY)
+ ..D GETBG
+ .
+ .F I="PSWCOLOR","FORGPSW","FGSC","FGPHONE","BGINP","FRINP","PHONEIMG" I ID=I D
+ ..S VL=$$GETVL(I)
+ .
+ .I ID="WELCOME" S VL=$$WELCOMECOLOR^W3CSS(KEY)
+ .I ID="MEMBHERE" S VL=$$CONTRAST^W3CSS(KEY)
+ .I ID="PHONEIMG" S VL=$$PHONEIMG^W3CSS(KEY)
+ .I ID="BTNWH" S VL=$G(^[$$^W3MAIN]W3COLOR(KEY,"BTNWH"))
+ .
+ .F I="USRCOLOR","RMBME","SUBMBTN","SIGNBTN","SRCHBTN","LOGO" I ID=I D
+ ..S VL=$$GETVL(I)
+ ;
+ ;
+ I SCR="W3COLORG" D  ;-----------------  GROUPS  ----------------------------
+ .N I F I="BGGROUP","BGTRGR","FGGROUP","FGPRINT","FGMENU","BCURGR","FGCURGR","HGTRGR","BGSUBHD","FGSUBHD" D
+ ..I ID=I S VL=$$GETVL(I)
+ ;
+ ;
+ I SCR="W3COLORI" D  ;---------------  ITEMS  -------------------------------
+ .N I F I="BGITEMS","BGGRIT","FGITEMS","FGCD","FGMH","FGDET","BGCHOOS","FGLINE","FGLEV","FONTIT","FONTDET","FONTCD","FONTMH","BCGRIT","FGGRIT","FGPRESS","BGITSHOW","FGHDITS","FONTHITS" D
+ ..I ID=I S VL=$$GETVL(I)
+ .I ID="CODE" S (VL,CODE)=+$$CODE^W3PRM
+ .I ID="ITORDBRD" S VL=$$PRM^W3IMG("ITORDBRD")
+ .I ID="FGDETITS" S VL=$$PRM^W3IMG("FGDETITS")
+ .I ID="PICTURE" S (VL,PICTURE)=+$$PICTURE^W3PRM
+ ;
+ ;
+ I SCR="W3COLORA" D  ;--------------- ADDITIONS ------------------------------
+ .N I F I="BGADD","FGADD","BGADDIT","FGADDIT","ADDBOLD","FGADDTO","FGHDADD","FGMHADD","FGMAXADD","FGTOTADD","FGADDCHS","FGPLUS","FGMIN" D
+ ..I ID=I S VL=$$GETVL(I)
+ .I ID="CLKAVADD" S VL=$$PRM^W3IMG("CLKAVADD")
+ ;
+ ;
+ I SCR="W3COLORO" D  ;---------------  ORDER  -------------------------------
+ .N I F I="BGBDORD","BGTBLORD","BGORDHD","FGORDHD","BGTDORD","FGORDCD","FGORDIT","FGORDMH","FGORDADD","FGORDCMN" D
+ ..I ID=I S VL=$$GETVL(I)
+ ;
+ I SCR="W3COLORB" D  ;--------------  BOTTOM  ------------------------------
+ .N I F I="BGORDB","FGBOT","FG2PAY" D
+ ..I ID=I S VL=$$GETVL(I)
+ .F I="BACK2ENT","FGDLVPAY","FGDISC","TERMORD" D
+ ..I ID=I S VL=$$PRM^W3IMG(I)
+ ;
+ I SCR="W3COLORV" D  ;--------------  NEXT  ------------------------------
+ .N I F I="BGNEXT","BGHD","BGBODY","FGBODY","FGHD","FRHD","FGHDUS","FGHDMSD","FRHDFLD","WGHDFLD","FGFLD","WGFLD","BGTB","FRTB","MENUBO" D
+ ..I ID=I S VL=$$GETVL(I) I $E(I,1,2)="BG"
+ .;
+ .N I F I="FGODHD1","FGODHD2","FGITVW","FGADDVW","FGCMNTVW","FGENCR","FGSUGT","FGDLVPAY","FGTOT" D
+ ..I ID=I S VL=$$GETVL(I)
+ ;
+ Q VL
+ ;
+ ;
+GETBG ;
+ I VL?1"background-color:".e S VL=$P(VL,":",2,50)
+ I VL?1"background-image:".e S VL=$P(VL,":",2,50)
+ I VL["url('" S VL=$P($P(VL,"url('",2),"'")
+ I VL["url(""" S VL=$P($P(VL,"url(""",2),"""")
+ Q
+ ;
+GETVL(I) ;
+ N VL
+ S VL=$G(^[$$^W3MAIN]W3COLOR(KEY,I))
+ I $E(I,1,2)="BG"!(I="BCURGR") D GETBG
+ Q VL
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

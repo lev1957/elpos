@@ -1,0 +1,5 @@
+WVCBONUS(HZM) ; [ 23.08.11 17:43 ] [ 22.08.11 19:30 ] [ 14.08.11 09:49 ]
+ N (JB,%ARG,%REM,HZM)
+ S RES=$$^WVVOID(HZM)
+ I $P(RES,";")["ER" Q RES
+ Q "OK"

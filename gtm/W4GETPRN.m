@@ -1,0 +1,34 @@
+W4GETPRN ; [ 30.04.23 10:06 ] [ 01.01.17 00:19 ] [ 26.10.16 13:37 ] 
+ K MPRN
+ N PLUK,N,PORT S PLUK=$$^W4GL("PLUK")
+ ;
+ S N="" F  S N=$O(@PLUK@(N)) Q:N=""  D
+ .I $G(@PLUK@(N,"LP")) D
+ ..S PORT=^("LP")
+ ..S MPRN(PORT)=$$TV^%W1DICT($$^%W1LNG,"POSPRN",N)
+ ..S MPRN(PORT,"SUG")=$G(@PLUK@(N,"LP","SUG"))
+ ;
+ I $$MDPMSL^W4PRM>2 D
+ .N MDPMSL S MDPMSL=$$MDPMSL^W4PRM
+ .N I F I=1:1:$L(MDPMSL,",") D
+ ..S PORT=$P(MDPMSL,",",I)
+ ..S:PORT<-1 PORT=-PORT
+ ..S MPRN(PORT)=$$TV^%W1DICT($$^%W1LNG,"DSPHPRN")
+ ..S MPRN(PORT,"SUG")=$$MDPS^W4MDP(PORT)
+ ;
+ S N="" F  S N=$O(@$$^W4PRM@("MDP",N)) Q:N=""  D
+ .N A S A=$G(^(N))
+ .S PORT=$P(A,"\",3) Q:PORT=""
+ .S PRNAME=$P(A,"\",4)
+ .S MPRN(PORT)=PRNAME
+ .S MPRN(PORT,"SUG")=$P(A,"\")
+ ;
+ I $G(@$$^W4GL("LEV")@("LP")) D
+ .S PORT=$G(^("LP"))
+ .S MPRN(PORT)=$$TV^%W1DICT($$^%W1LNG,"PRESENTWATCH")
+ .S MPRN(PORT,"SUG")=$$MDPS^W4MDP(PORT)
+ Q
+ 
+ 
+ 
+ 

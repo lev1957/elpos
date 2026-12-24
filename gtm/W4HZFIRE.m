@@ -1,0 +1,14 @@
+W4HZFIRE(HZM) ; [ 12.11.24 18:43 ] [ 05.09.13 13:20 ] [
+ N I,LAST,FIRE
+ S LAST=$O(@$$^W4ORD@(HZM,9999),-1)
+ F I=LAST:-1:1 Q:'$D(@$$^W4ORD@(HZM,I))  D  Q:FIRE
+ .S ST=$G(^(I))
+ .S FIRE=$$FIRE(ST)
+ Q
+ ;
+FIRE(ST) ;
+ N PAR S PAR=$P(ST,"\") I '$$ISNUM^%L1FRM(PAR) Q 0
+ I $$SHEM^W4P(PAR)["UP!" Q 1
+ I $$SHEM^W4P(PAR)["CLOSED!" Q 1
+ Q 0
+ 

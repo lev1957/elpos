@@ -1,0 +1,5 @@
+W4TBLET1(STAM) ; [ 12.06.18 21:17 ] [ 
+ Q $$^W4TABLET=1
+ ;
+NO(STAM) ;
+ Q '$$W4TBLET1

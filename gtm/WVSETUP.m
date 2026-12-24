@@ -1,0 +1,37 @@
+WVSETUP ; [ 11.08.20 06:06 ] [ 16.04.14 18:57 ] [ 06.09.11 10:13 ] 
+GET ;
+ S WVG=$$^WVG
+ S WVGP=$$^W4GL("WGP")
+ K @WVGP
+ S TOUT=$G(@WVG@("TOUT"))
+ S RSID=$G(@WVG@("POSID"))
+ S PSW=$G(@WVG@("POSPW"))
+ S CPW=$G(@WVG@("CPW"))
+ S LKH=$G(@WVG@("LKH"))
+ S LKH1=""
+ I LKH S LKH1=$$LKH^W4L(LKH)
+ S ADRREG=$G(@WVG@("ADRREG"))
+ Q
+ ;
+PUT(PRM) ;
+ D PUT^%W3DEB("WVSETUP","PRM=PRM")
+ D ^%W1GETPR(PRM)
+ ;
+ S WVG=$$^WVG
+ K @WVG
+ S @WVG@("TOUT")=TOUT
+ S @WVG@("POSID")=RSID
+ S @WVG@("POSPW")=PSW
+ S @WVG@("CPW")=CPW
+ S @WVG@("LKH")=LKH
+ S @WVG@("ADRREG")=ADRREG
+ ;
+ N OK S OK=1
+ F I="POSID","POSPW","CPW","LKH" D
+ .I '$L($G(@WVG@(I))) S OK=0
+ ;
+ S @$$^W4PRM@("VCARD")=OK
+END Q
+ ;
+ 
+ 

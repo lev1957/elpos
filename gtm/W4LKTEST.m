@@ -1,0 +1,29 @@
+W4LKTEST(LKH) ; [ 15.03.22 03:36 ] [ 18.12.18 06:20 ] [ 16.05.18 15:28 ] 
+ N ID S ID=""
+ I $G(LKH)="" Q "FIND"
+ I LKH[";" S ID=$P(LKH,";",2),LKH=$P(LKH,";") I $G(LKH)="" Q "FIND"
+ S ID=$$FUNC^%UCASE(ID)
+ I $E(ID)="S" Q $$TEST^W4SPDOC(LKH)
+ I $$ISCODE(LKH),$L(LKH)<4 Q "SHORT"
+ I LKH?1"0"."0".P,'$$DC^W4L(LKH) Q "ZERO"
+ ;;I $$^W4DLVCSR,$D(@$$^W4GL("P1EZLI")@(LKH))>9 Q "FIND"
+ I $$^W4DLVCSR!$$CCWEBR^W4PRM,'$D(@$$^W4GL("LKH")@(LKH))!$$CLOSED^W4L(LKH),$D(@$$^W4GL("KLLKTH")@(LKH))>9 Q "FIND"
+ I $$DC^W4L(LKH) Q 1
+ I $$ISCODE(LKH),'$$DC^W4L(LKH) Q 0
+ Q "FIND"
+ ;
+ISCODE(LKH) ;
+ Q $$^W4ISCDLK(LKH)
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

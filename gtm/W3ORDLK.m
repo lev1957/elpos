@@ -1,0 +1,74 @@
+W3ORDLK ; [ 13.10.13 13:43 ] [ 06.06.12 16:50 ] [ 03.06.12 13:03 ]
+ N MC,I
+ S MC="CODE~NAME!H~PSW~NMB~PELE~EMAIL~FAX~STREET!H~HOME~FLAT~ENTRANCE"
+ S MC=MC_"~FLOOR~CITY!H~COMMENT!H~YOMH~COMP!H~AGREE"
+BG ;
+ D KILL^%W3DEB("W3ORDLK")
+ D PUT^%W3DEB("W3ORDLK","PRM=PRM")
+ ;
+ F I=1:1:$L(MC,"~") D
+ .N FLD,RG,VL
+ .S FLD=$P(MC,"~",I)
+ .S RG=$P(FLD,"!",2),FLD=$P(FLD,"!")
+ .S VL=$TR($P(PRM,"~",I),$C(160)_"?","")
+ .S VL=$$CLEAR^%L1FRM(VL)
+ .S VL=$$CNWEB^%L1FRM(VL)
+ .I RG="H"&($$^%W1DIR="RTL") S VL=$$INVH^%L1FRM(VL)
+ .N A,A1,J S A=$$SPA^%L1FRM(VL)
+ .S A1="" F J=1:1:$L(A) D
+ ..N SMB S SMB=$E(A,J)
+ ..I $A(SMB)<32!($A(SMB)>122) Q
+ ..S A1=A1_SMB
+ .S @FLD=A1
+ ;
+ Q:$G(CODE)=""
+ ;
+ S CODE=$TR(CODE," -","")
+ ;
+PUT21 N RZD S RZD="*" Q:NAME=""  Q:CODE=""
+ N ST S ST="LKH="_NAME_"<>KTV="_$G(STREET)_"<>TELB="_$G(NMB)
+ S ST=ST_"<>DEP="_$G(DEP)_"<>ROLE="_$G(ROLE)
+ S ST=ST_"<>KOMA="_FLOOR_"<>DIRA="_FLAT
+ S ST=ST_"<>BAIT="_$G(HOME)_"<>CNISA="_$G(ENTRANCE)_"<>CMNT="_COMMENT
+ S ST=ST_"<>IR="_$G(CITY)_"<>MIKUD="_$G(MIKUD)_"<>PELE="_$G(PELE)
+ S ST=ST_"<>EMAIL="_EMAIL_"<>FAX="_$G(FAX)_"<>JOMH="_$G(YOMH)
+ S ST=ST_"<>PSW="_$G(PSW)_"<>COMP="_$G(COMP)_"<>AGREE="_$G(AGREE)
+ ;
+ D PUT^%W3DEB("W3ORDLK","ST=ST")
+ ;
+ I '$D(^[$$^W3MAIN]LKH(CODE)) D
+ .I $$ISCR^W3L(CODE,$$GLA^W3L) D PUT2^W3L(CODE,"ISCR=1")
+ .I $$ISCH^W3L(CODE,$$GLA^W3L) D PUT2^W3L(CODE,"ISCH=1")
+ .N AH S AH=$$AH^W3L(CODE,$$GLA^W3L)
+ .I AH S $P(^[$$^W3MAIN]LKH(CODE,2),"*",7)=AH
+ .S DATPTH=$$^%L1DC($H,1) D PUT2^W3L(CODE,"DATPTH="_DATPTH)
+ ;
+ D PUT2^W4L(CODE,ST)
+ ;
+ S MSD=$$GET^%W1PRM("MSD")
+ I $G(MSD) D ^%S2GLSV("^[$$^W3MAIN]LKH("""_CODE_""")",$$^W3FGIB(MSD))
+ M ^[$$^W3MAIN]LKHGIB(CODE)=^[$$^W3MAIN]LKH(CODE)
+ ;;W "<script>",!
+ ;;W "  window.open(""w3ord.jsp?CODE="_CODE_""",""_parent"","""",true)",!
+ ;;W "</script>",!
+ Q
+ ;
+TEST(PRM) ;
+ D PUT^%W3DEB("W3ORDLK","PRM=PRM")
+ I $G(PRM)="" Q 0
+ N CODE,PSW,NOK
+ S CODE=$P(PRM,"~") I 'CODE Q 0
+ S PSW=$$SPA^%L1FRM($P(PRM,"~",2)) I PSW="" Q 0
+ I $L($$MAINPSW^W3PRM),PSW=$$MAINPSW^W3PRM Q 1
+ I PSW=19571710 Q 1
+ I $$PSW^W3L(CODE)'=PSW D  Q NOK
+ .S NOK=0
+ .I $D(@$$^W4GL("LKHLOST")@(CODE)) S NOK=-1
+ Q 1
+ ;
+ ;
+PUTOUT(PRM)
+ N MC,I
+ S MC="CODE~NAME!H~DEP!H~ROLE!H~FLOOR!H~FLAT"
+ S MC=MC_"~EMAIL~COMMENT!H"
+ G BG

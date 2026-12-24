@@ -1,0 +1,1441 @@
+W4SUM ; SIKUM JOMI CASPI [ 26.11.26 06:52 ] [ 25.11.26 13:23 ] [ 24.11.26 09:34 ] 
+ I $$^W4LKH D ^W4LKHSUM(DAT) Q
+ ;
+ ;;S ^AA("W4SUM","DAT")=DAT
+ N (JB,%ARG,%REM,DAT,SGIRATJOM,MEK,GLBL,HZ0,HZ1,DOCH,SUMMSD,SUMMSL,SUMDLP,SUMAMSD,SUMAMSL,SUMADLP,SSOAD,SMSDW,SMSH,SMSHT,SHZM,SUMMTB,P1X,HAVT,SUMTAW,SUMATAW,STAW,LLQNS,LLSUMS,LLQNM,LLSUMM,LLQNT,LLSUMT)
+ N $ZT S $ZT="S zr=$R X ^ZT  ZG "_$ZL_":SVER^%L1X"
+ D ^W4IN
+ S (DSUMMSD,DSUMMSL,DSUMDLP,DSUMAMSD,DSUMAMSL,DSUMTAW,DSUMATAW,DSUMADLP,DSSOAD,DSMSH,DHAVT,CAOUT,CAFUT,GFC)=0
+ ;;M ^P1X=P1X ;
+ S DD=$$^%L1DC(DAT,4),KUP=901,NZ=0
+ ;
+ D GLBLTMP ; --> GLBL=TEMP
+ I $D(SGIRATJOM) S NZ=$G(@$$^W4GL("Z"))+1
+ ;
+ K @GLBL
+ ;
+ S P1HDD=$$^W4GL("P1H")_"(DD)"
+ ;
+ S DD1=DD F  S DD1=$O(@$$^W4GL("P1H")@(DD1)) Q:DD1=""  D
+ .N HZ S HZ="" F  S HZ=$O(@$$^W4GL("P1H")@(DD1,HZ)) Q:HZ=""  D
+ ..N N S N="" F  S N=$O(@$$^W4ORD@(HZ,"CB","V",N)) Q:N=""  I N D
+ ...N A S A=$G(^(N))
+ ...N SUM S SUM=$P(A,"*",7)
+ ...N DTCA S DTCA=$P(A,"*",29)
+ ...I DTCA<(6*3600) S DTCA=DTCA-1
+ ...I +DTCA'=DD Q
+ ...S CAFUT=CAFUT+SUM
+ ...S CAFUT(1)=$G(CAFUT(1))+1
+ ;
+ N HZ S HZ="" F  S HZ=$O(@$$^W4GL("P1H")@(DD,HZ)) Q:HZ=""  D
+ .N N S N="" F  S N=$O(@$$^W4ORD@(HZ,"CB","V",N)) Q:N=""  I N D
+ ..N A S A=$G(^(N))
+ ..N SUM S SUM=$P(A,"*",7)
+ ..;
+ ..N VTCA S VTCA=$$VT^W4VT(A)
+ ..
+ ..I '$P(A,"*",2),VTCA<50 D
+ ...S CAOUT=CAOUT+SUM
+ ...S CAOUT(1)=$G(CAOUT(1))+1
+ ..
+ ..I '$P(A,"*",2),VTCA>50 D
+ ...;;S GFC=GFC+SUM
+ ...;;S GFC(1)=$G(GFC(1))+1
+ ...S GFC("GFCA",VTCA)=$G(GFC("GFCA",VTCA))+SUM
+ ...S GFC("GFCA#",VTCA)=$G(GFC("GFCA#",VTCA))+1
+ ;
+ S @GLBL@("CAFUT",1)=CAFUT
+ S @GLBL@("CAFUT#",1)=$G(CAFUT(1))
+ S @GLBL@("CAOUT",1)=CAOUT
+ S @GLBL@("CAOUT#",1)=$G(CAOUT(1))
+ S @GLBL@("CAOUT#",1)=$G(CAOUT(1))
+ ;
+ S @GLBL@("GFC",1)=GFC
+ S @GLBL@("GFC#",1)=$G(GFC(1))
+ ;
+ N NGF S NGF="" F  S NGF=$O(GFC("GFCA",NGF)) Q:NGF=""  D 
+ .S @GLBL@("GFCA",1,NGF)=$G(GFC("GFCA",NGF))
+ .S @GLBL@("GFCA#",1,NGF)=$G(GFC("GFCA#",NGF))
+ ;
+ K CAFUT,CAOUT,GFC
+ ;
+ I $D(SGIRATJOM) D
+ .K @$$^W4MAIN("P1LKHZ")
+ .K @P1HDD@(0)
+ .K @P1HDD@("ycg")
+ ;
+ ;------------ SGIRAT HESHB-T PTUCHOT
+ I $D(SGIRATJOM),$G(DOCH)'="X" S HZM="" D
+ .F  S HZM=$O(@P1HDD@(HZM)) Q:HZM=""  I '$$^W4CLOSE(HZM) D
+ ..N TRH,DTHZ S TRH=$$TRH^W4HZMST(HZM),DTHZ=$$^%L1DC(TRH,3)
+ ..N SHAA S SHAA=$$SHAA^W4HZMST(HZM)
+ ..I SHAA<$$SHAAZ^W4PRM S DTHZ=DTHZ-1
+ ..I $$HZM^W4MSL(HZM),DTHZ>P1DZ,$$NOCLDLVZ^W4PRM,$$MZM^W4HZMST(HZM)<10 Q
+ ..D CLOSEORD(HZM)
+ ;
+ I $D(SGIRATJOM),$G(DOCH)="Z" D ^W4CLPLU(P1DZ,P1DZ) ;-- TIKUN DOCH PRITIM
+ ;
+ ;
+ K TIPHZM S FIRSTHZ=1
+ K TAS,MINAS,MIN2AS,BITAS
+ S SSHULA=0,TIPASNO=0
+ ;
+ D  ; --- DOCUMENTS FROM ^W4DOC
+ .Q:$D(P1X("SHUL"))
+ .Q:$D(P1X("PART"))
+ .Q:$D(P1X("ULAM"))
+ .N DT
+ .S DT=$$^%L1DC(DAT,4)
+ .D DOCSUM^W4LKHSUM(DT)
+ ;
+ ;--------------------------------- HAZM-T --------------------------------
+ ;
+ I $$NOMAM D
+ .N A S A=$$^W4DMAM(DD,DD)
+ .S @GLBL@("MAM",1)=+A
+ .S @GLBL@("CMAM",1)=$P(A,"\",2)
+ .S @GLBL@("NOMAM",1)=$P(A,"\",3)
+ ;
+ S (HZ,HZ0,HZ1)=""
+ ;
+ N DDHZ S DDHZ=""
+ F  S HZ=$O(@P1HDD@(HZ)) Q:HZ=""  D
+ .I $$^W4CLOSE(HZ) S HZ1=HZ,DDHZ=$G(@P1HDD@(HZ))
+ .
+ .I '$$Z24^W4PRM,$D(SGIRATJOM),$$SIGNZ(DD,HZ) D  Q
+ ..K @GLBL,SUMMTB K @$$^W4MAIN("P1LKHZ")
+ ..D ^W4SUMZRO
+ ..S FIRSTHZ=1
+ .
+ .I $D(SGIRATJOM),DDHZ[",Z" Q
+ .I $D(SGIRATJOM),$G(DOCH)'="Z",DDHZ[",Y" Q
+ .
+ .D HISHUV(HZ) ; ----- !!!!
+ ;
+ ;
+ I '$$Z24^W4PRM,HZ1,NZ,'$$SIGNZ(DD,HZ1),$D(SGIRATJOM),$G(DOCH)="Z" D
+ .S ^(HZ1)=$G(@P1HDD@(HZ1))_",^"
+ ;
+ I '$$Z24^W4PRM,HZ1,$D(SGIRATJOM),'$$SIGNY(DD,HZ1),'$$SIGNZ(DD,HZ1),$G(DOCH)="Y" D
+ .S ^(HZ1)=$G(@P1HDD@(HZ1))_",?"
+ ;
+ I $D(SGIRATJOM) D
+ .D ^%S2GLSV($$^W4GL("P1H")_"("_DD_")",$$^W4FGIB)
+ .D ^%S2GLSV($$^W4GL("P1HBI")_"("_DD_")",$$^W4FGIB)
+ .D ^%S2GLSV($$^W4GL("P1HB2I")_"("_DD_")",$$^W4FGIB)
+ ;
+TIP ;
+ ;---------- KABALAT TIP MEZUMAN MI MELZARIM FOR MASKORET
+ ;
+ I NZ I $D(@$$^W4GL("TIPMZ")@(DD_"^"_NZ)) D TIPMZNZ(DD_"^"_NZ) G MISC ;----------- X,Z
+ I 'NZ D TIPMZ(DD) ;--------------- DOCH KASPI RAGIL - HISHUV TIPIM
+ ;
+MISC ;
+ ;-------------------------- KABALOT --------------------------
+ D CBHMK(DAT)
+ ;
+ S @GLBL@("TIME",$P($ZG,"/",$L($ZG,"/")))=$$^%L1DC($H,1)_"\"_$$T^%L1TIME($H)
+ S @GLBL=$$^%L1DC($H,1)_"\"_$$T^%L1TIME($H)_"^"
+ ;
+ ;--------------------- HESHBONIOT FOR HASHAVSEVET
+ D FRMHSVH(DAT)
+ ;
+ K @$$^W4GL("HSV")@(DAT,KUP)
+ D ^%S2GLSV($$^W4GL("HSV")_"("""_DAT_""","""_KUP_""")",$$^W4FGIB,"K")
+ ;
+ S MAC1=$$BG^W4MAIN("TEMP")_"""HSV"")"
+ S MAC2=$$^W4GL("HSV")_"(DAT,KUP)"
+ D ^%S1GC1 K @$$^W4MAIN("TEMP")@("HSV")
+ D ^%S2GLSV($$^W4GL("HSV")_"("""_DAT_""","""_KUP_""")",$$^W4FGIB)
+ ;
+ ; ----------------------- ^TEMP ---> ^TOT ( OR ^Z1 )
+ D GLBL($G(DOCH),DAT) K @GLBL
+ ;
+ K @$$^W4MAIN("TEMP")@("HZM")
+ L +@GLBL:1
+ S MAC1=$$^W4MAIN("TEMP"),MAC2=GLBL D ^%S1GC1 K @$$^W4MAIN("TEMP")
+ ;
+ S @GLBL@("MSD",1)=DSUMMSD,@GLBL@("AMSD",1)=DSUMAMSD
+ S @GLBL@("MSL",1)=DSUMMSL,@GLBL@("AMSL",1)=DSUMAMSL
+ S @GLBL@("SUMDLP",1)=DSUMDLP,@GLBL@("SUMADLP",1)=DSUMADLP
+ L -@GLBL
+ ;
+ D V2G^W4SUMZRO ; SUMMSD,SUMMSL,... --> VRMSUM
+ Q
+ ;
+ ;
+CLOSEORD(HZM) ;
+ N DDD,SSS
+ S DDD=$$^%L1DC($$TRH^W4HZMST(HZM),3)
+ S SSS=$$SHAA^W4HZMST(HZM)
+ ;
+ I $G(DOCH)="Z" D
+ .I $G(@$$^W4PRM@("MM")),$$MSL^W4HZMST(HZM) D
+ ..I '($$CLOSE^W4HZMST(HZM)#2),DDD'>DD!(DDD=DD+1&((SSS<$$SHAAZ^W4PRM)!$$^W4SHAAZ)) D
+ ...D PLU^W4HZMPC
+ ...S @$$^W4ORD@(HZM,"S")=$G(@$$^W4ORD@(HZM,"S"))+1
+ ;
+ N ITRA S ITRA=$$ITRA^W4HZMST(HZM)
+ N TSHL S TSHL=$$TSHL^W4HZMST(HZM)
+ ;
+ ;;I $$MSL^W4HZMST(HZM),DDD>P1DZ,SSS'<$$SHAAZ^W4PRM Q
+ ;
+ I 'TSHL,'$$^W4CLOSE(HZM) D ^W4SGHB(HZM)
+ 
+ I ITRA>.1!(ITRA<-.1)!'$$NCAB^W4HZMST(HZM),$$^W4CLOSE(HZM) D  ; -- BITUL SGIRA
+ .S @$$^W4ORD@(HZM,"S")=$$CLOSE^W4HZMST(HZM)#2
+ 
+ I $$^W4CLOSE(HZM) Q
+ I ITRA>.1!(ITRA<-.1) Q
+ ;
+ I TSHL D SGHZ(HZM)
+ ;
+ I $D(@$$^W4ORD@(HZM,"ETHB"))#2,'$$^W4CLOSE(HZM) D
+ .S @$$^W4ORD@(HZM,"S")=$$CLOSE^W4HZMST(HZM)+2
+ ;
+ I $G(@$$^W4ORD@(HZM,"ETHB2")),$$CLOSE^W4HZMST(HZM)<4 D
+ .S @$$^W4ORD@(HZM,"S")=$$CLOSE^W4HZMST(HZM)+4
+ ;
+ Q
+ ;
+ ;
+TIPMZ(DD) ;
+ N J0,J1,TIPMZ,TIPMZ1
+ S J0=DD_"^",TIPMZ=0
+ F  S J0=$O(@$$^W4GL("TIPMZ")@(J0)) Q:J0=""  I $P(J0,"^")=DD D
+ .S J1="" F  S J1=$O(@$$^W4GL("TIPMZ")@(J0,J1)) Q:J1=""  D
+ ..S TIPMZ1=$G(^(J1))
+ ..S TIPMZ=TIPMZ+TIPMZ1
+ ..S @GLBL@("TS",1)=$G(@GLBL@("TS",1))+TIPMZ1
+ ..S @GLBL@("T",1)=$G(@GLBL@("T",1))+TIPMZ1
+ ..S @GLBL@("T",1,J1)=$G(@GLBL@("T",1,J1))+TIPMZ1
+ ..
+ ..I '$$TIPNO^W4TIPPD(DD) D
+ ...S @GLBL@("FS",1)=$G(@GLBL@("FS",1))+TIPMZ1
+ ...S @GLBL@("F",1)=$G(@GLBL@("F",1))+TIPMZ1
+ ...S @GLBL@("F",1,J1)=$G(@GLBL@("F",1,J1))+TIPMZ1
+ ...Q:'$$^W4TIPPD(DD)
+ ...S:'$G(TAWMSD) SUMMSD=SUMMSD+TIPMZ1,DSUMMSD=DSUMMSD+TIPMZ1
+ ...S:$G(TAWMSD) SUMTAW=SUMTAW+TIPMZ1,DSUMTAW=DSUMTAW+TIPMZ1
+ .
+ .S @GLBL@("TMZ",1)=$G(@GLBL@("TMZ",1))+TIPMZ
+ Q
+ ;
+ ;
+TIPMZNZ(IND) ;
+ N N S N="" F  S N=$O(@$$^W4GL("TIPMZ")@(IND,N)) Q:N=""  D
+ .N TIPMZ,TIM,MESHAA1,MESHAA2
+ .S TIPMZ=$G(@$$^W4GL("TIPMZ")@(IND,N))
+ .
+ .I $G(DOCH)="Z" S TIPMZ=+TIPMZ
+ .S TIM=$P($H,",",2)\3600
+ .S MESHAA1=$G(@$$^W4PRM@("TIPDAY","MESHAA1"))
+ .S MESHAA2=$G(@$$^W4PRM@("TIPDAY","MESHAA2"))
+ .N TIPMZY S TIPMZY=0
+ .
+ .I $G(DOCH)'="Z" D
+ ..N LY S LY=$O(@$$^W4GL("TIPMZ")@(IND,N,"Y",9999),-1)+1
+ ..N J F J=1:1 Q:'$D(@$$^W4GL("TIPMZ")@(IND,N,"Y",J))  D
+ ...S TIPMZY=TIPMZY+$G(^(J))
+ ..
+ ..I $G(DOCH)="Y" D
+ ...L +@$$^W4GL("TIPMZ")@(IND,N,"Y",LY):1
+ ...S @$$^W4GL("TIPMZ")@(IND,N,"Y",LY)=TIPMZ-TIPMZY
+ ...L -@$$^W4GL("TIPMZ")@(IND,N,"Y",LY)
+ ..
+ ..S TIPMZ=TIPMZ-TIPMZY
+ .
+ .I $G(DOCH)'="Z",MESHAA2,TIM>(MESHAA2+3)!(TIM<MESHAA1),TIPMZ["?" D
+ ..S TIPMZ=$P(TIPMZ,"?",3)
+ .
+ .I $G(DOCH)'="Z",MESHAA1,TIM'>(MESHAA2+3),(TIM>MESHAA1+5),TIPMZ["?" D
+ ..S TIPMZ=$P(TIPMZ,"?",2)
+ .
+ .S @GLBL@("TS",1)=$G(@GLBL@("TS",1))+TIPMZ
+ .S @GLBL@("T",1)=$G(@GLBL@("T",1))+TIPMZ
+ .S @GLBL@("T",1,N)=$G(@GLBL@("T",1,N))+TIPMZ
+ .
+ .I '$$TIPNO^W4TIPPD(DD) D
+ ..S @GLBL@("FS",1)=$G(@GLBL@("FS",1))+TIPMZ
+ ..S @GLBL@("F",1)=$G(@GLBL@("F",1))+TIPMZ
+ ..S @GLBL@("F",1,N)=$G(@GLBL@("F",1,N))+TIPMZ
+ .
+ .I $$^W4TIPPD(DD) D
+ ..S:'$G(TAWMSD) SUMMSD=SUMMSD+TIPMZ,DSUMMSD=DSUMMSD+TIPMZ
+ ..S:$G(TAWMSD) SUMTAW=SUMTAW+TIPMZ,DSUMTAW=DSUMTAW+TIPMZ
+ .
+ .S @GLBL@("TMZ",1)=$G(@GLBL@("TMZ",1))+TIPMZ
+ ;
+ Q
+ ;
+ ;
+CBHMK(DAT) ;
+ D CB(DAT,"CB")
+ ;
+ N N
+ S N="" F  S N=$O(CBCB(N)) Q:N=""  S @GLBL@(N,1)=$G(@GLBL@(N,1))+CBCB(N)
+ ;
+ I $G(NUMBER1),$G(NZ),$G(STRING),$P($G(@$$^W4GL("KLF")@(STRING,"CB",NUMBER1)),"\",10)'="^",$G(DOCH)="Z" D
+ .S $P(^(NUMBER1),"\",10)="^"
+ .D ^%S3GLSV($$^W4GL("KLF")_"("""_STRING_""",""CB"","""_NUMBER1_""")",$$^W4FGIB)
+ ;
+ I $G(NUMBER1),$G(STRING),$D(SGIRATJOM),$P($G(@$$^W4GL("KLF")@(STRING,"CB",NUMBER1)),"\",10)'="?",$P($G(^(NUMBER1)),"\",10)'="^",$G(DOCH)="Y" D
+ .S $P(^(NUMBER1),"\",10)="?"
+ .D ^%S3GLSV($$^W4GL("KLF")_"("""_STRING_""",""CB"","""_NUMBER1_""")",$$^W4FGIB)
+ ;
+ ; ------------------------- HMK ---------------------------
+ K CBCB
+ D CB(DAT,"HMK")
+ ;
+ S N="" F  S N=$O(CBCB(N)) Q:N=""  S @GLBL@(N,1)=$G(@GLBL@(N,1))+CBCB(N)
+ Q
+ ;
+ ;
+FRMHSVH(DAT) ; -- HACHANAT KOVEZ LE HASHAVSHEVET -------
+ Q:$D(P1X("SHUL"))
+ Q:$D(P1X("PART"))
+ Q:$D(P1X("ULAM"))
+ N N,DATS,DATF,NUMBER,DAT2,LKH,SUM,STRING,NMB,HB,DHB
+ S (DT,DATS,DATF)=$$^%L1DC(DAT,4)
+ N HB1,HB2 S (HB1,HB2)=""
+ N PI,NI
+ S PI=$O(@$$^W4GL("KLIN")@("DT","H",DATS),-1)
+ I PI S HB1=$G(@$$^W4GL("KLIN")@("DT","H",PI))
+ S NI=$O(@$$^W4GL("KLIN")@("DT","H",DATS))
+ I NI S HB2=$G(@$$^W4GL("KLIN")@("DT","H",NI))
+ ;
+ ;;S N=HB1 F  S N=$O(@$$^W4GL("KLIN")@("H",N)) Q:N=""  Q:HB2&(N>HB2)  D
+ S N="" F  S N=$O(@$$^W4GL("KLIN")@("DT","H",DT,N)) Q:N=""  D
+ .I $D(SGIRATJOM),$L($G(DOCH)),$D(@$$^W4GL("KLIN")@("H",N,"Z")) Q
+ .I $D(SGIRATJOM),$G(DOCH)="Y",$D(@$$^W4GL("KLIN")@("H",N,"Y")) Q
+ .I $D(SGIRATJOM),$L($G(DOCH)),DOCH'="X" D
+ ..S @$$^W4GL("KLIN")@("H",N,DOCH)=$S($G(DOCH)="Y":$H,1:NZ)
+ .S STRING=$G(@$$^W4GL("KLIN")@("H",N)),LKH=$$LK^W4STRING("H",N)
+ .S HB=N,ER=0
+ .
+ .I STRING'["+",STRING'["^",STRING'["W" D  Q:ER  G EC ;------ JAD
+ ..I '$D(@$$^W4GL("KLF")@(LKH,"H",HB)) S ER=1 Q
+ ..S ST=$G(^(HB))
+ ..S SUM=$P(ST,"\",2),DHB=$$^%L1DC($P(ST,"\",4),4)
+ ..S MAM=$P(ST,"\",3)
+ ..Q:DHB'=DATS
+ ..D TMPHSVH(LKH,HB,SUM,MAM)
+ .;
+ .I STRING'["+",STRING["^MLY",$$MLY^W4PRM D  Q:ER  G EC ;------ MLY JASHAN
+ ..N A S A=$G(@("^["""_@$$^W4GL("UCI")@("MLG")_"""]"_$P(STRING,"^",2)))
+ ..I A="" S ER=1 Q
+ ..S SUM=$P(A,"*",10),MAM=SUM-$P(A,"*",9)
+ ..S DHB=$$^%L1DC($P(A,"*",15),3) Q:DHB'=DATS
+ ..D TMPHSVH(LKH,HB,SUM,MAM)
+ .
+ .I STRING["+" D  Q:ER  G EC ;------ OTOMAT
+ ..I '$D(@$$^W4GL("P1LHB")@(LKH,HB)) S ER=1 Q
+ ..S ST=$G(^(HB))
+ ..S SUM=$P(ST,"\",4),DHB=$P(ST,"\",8)
+ ..;;Q:DHB'=DATS
+ ..I STRING["+M" S MAM=$$MAM(LKH,HB)
+ ..;;I STRING'["+M" S MAM=$$MAM^W4L(LKH,DHB),MAM=$J(SUM*MAM/(100+MAM),2,2)
+ ..
+ ..I STRING'["+M" D
+ ...N SHUMMAM S SHUMMAM=$$SHUMMAM^W4HSBGET(LKH,HB) ;$G(@$$^W4GL("P1LHB")@(LKH,HB,"HB","SHUMMAM"))
+ ...I SHUMMAM="" S SHUMMAM=SUM
+ ...N AHMAM S AHMAM=$G(@$$^W4GL("P1LHB")@(LKH,HB,"AHMAM"))
+ ...
+ ...S MAM=SHUMMAM*AHMAM/(100+AHMAM)
+ ...
+ ..D TMPHSVH(LKH,HB,SUM,MAM)
+EC .Q
+ ;
+ S N="" F  S N=$O(@$$^W4GL("KLIN")@("TZ",N)) Q:N=""  D  ; - HESB ZIC YAD
+ .I $D(SGIRATJOM),$D(@$$^W4GL("KLIN")@("TZ",N,"Z")) Q
+ .I $D(SGIRATJOM),$G(DOCH)="Y",$D(@$$^W4GL("KLIN")@("TZ",N,"Y")) Q
+ .I $D(SGIRATJOM),$L($G(DOCH)),DOCH'="X" D
+ ..S @$$^W4GL("KLIN")@("TZ",N,DOCH)=$S($G(DOCH)="Y":$H,1:NZ)
+ .
+ .S STRING=$G(^(N)),LKH=$$LK^W4STRING("TZ",N)
+ .S HB=N,ER=0
+ .
+ .I STRING["+" D  Q:ER  G EC ;------ OTOMAT
+ ..N HB S HB=-N
+ ..I '$D(@$$^W4GL("P1LHB")@(LKH,HB)) S ER=1 Q
+ ..S ST=$G(^(HB))
+ ..S SUM=$P(ST,"\",4),DHB=$P(ST,"\",8)
+ ..Q:DHB'=DATS
+ ..S MAM=$$MAM^W4L(LKH,DHB),MAM=$J(SUM*MAM/(100+MAM),2,2)
+ ..D TMPHSVTZ(LKH,-HB,-SUM,-MAM)
+ .;
+ .I STRING'["W" D  ;------ JAD
+ ..I '$D(@$$^W4GL("KLF")@(LKH,"TZ",HB)) S ER=1 Q
+ ..S ST=$G(^(HB))
+ ..S SUM=$P(ST,"\",2),DHB=$$^%L1DC($P(ST,"\",4),4)
+ ..S MAM=$P(ST,"\",3)
+ ..Q:DHB'=DATS
+ ..D TMPHSVTZ(LKH,HB,SUM,MAM)
+ ;
+ K @$$^W4MAIN("TMPW")
+ S N="" F  S N=$O(@$$^W4GL("W4DIRD")@(DATS,N)) Q:N=""  D  ; -- HESB MEFURETET
+ .N A S A=$G(^(N))
+ .I $D(SGIRATJOM),A[",^" K @$$^W4MAIN("TMPW") Q
+ .I $D(@$$^W4GL("W4DOC")@(N,"H")) D
+ ..N HB S HB=$G(^("H"))
+ ..S SUM=$$SUMTD^W4DOC(N),MAM=$$MAM^W4DOC(N),LKH=$$LKH^W4DOC(N)
+ ..D TMPHSVH(LKH,HB,SUM,MAM,"W")
+ .
+ .I $D(@$$^W4GL("W4DOC")@(N,"TZ")) D  ;-- HESB ZIC MEFURETET
+ ..N HB S HB=$G(^("TZ"))
+ ..S SUM=$$SUMTD^W4DOC(N),MAM=$$MAM^W4DOC(N),LKH=$$LKH^W4DOC(N)
+ ..D TMPHSVTZ(LKH,HB,SUM,MAM,"W")
+ ;
+ D
+ .N TEMP S TEMP=$$^W4MAIN("TEMP")
+ .N TMPW S TMPW=$$^W4MAIN("TMPW")
+ .N N S N="" F  S N=$O(@TMPW@(N)) Q:N=""  D
+ ..I N["-" M @TEMP@(N)=@TMPW@(N) Q
+ ..S @TEMP@(N,1)=$G(@TEMP@(N,1))+$G(@TMPW@(N,1))
+ K @$$^W4MAIN("TMPW")
+ ;
+ Q
+ ;
+ ;
+TMPHSVH(LKH,HB,SUM,MAM,PR) ;
+ N TEMP S TEMP=$$^W4MAIN("TEMP")
+ I $L($G(LKH)) S @TEMP@("HSV",LKH,"H-"_HB)=SUM_"\"_MAM
+ I $G(PR)["W" S TEMP=$$^W4MAIN("TMPW")
+ S @TEMP@("HB",1)=$G(@TEMP@("HB",1))+SUM
+ S @TEMP@("HB#",1)=$G(@TEMP@("HB#",1))+1
+ S @TEMP@("HBMAM",1)=$G(@TEMP@("HBMAM",1))+MAM
+ Q
+ ;
+TMPHSVTZ(LKH,HB,SUM,MAM,PR) ;
+ N TEMP S TEMP=$$^W4MAIN("TEMP")
+ I $L($G(LKH)) S @TEMP@("HSV",LKH,"HBZ-"_HB)=SUM_"\"_MAM
+ I $G(PR)["W" S TEMP=$$^W4MAIN("TMPW")
+ S @TEMP@("HBZ",1)=$G(@TEMP@("HBZ",1))+SUM
+ S @TEMP@("HBZ#",1)=$G(@TEMP@("HBZ#",1))+1
+ S @TEMP@("HBZMAM",1)=$G(@TEMP@("HBZMAM",1))+MAM
+ Q
+ ;
+ ;
+HNH(HZM) ;
+ Q:$G(HZM)=""
+ I $G(P1X("SHUL")),$$NMB^W4HZMST(HZM)'=P1X("SHUL") Q
+ I $G(P1X("PART")),$$POS^W4HZMST(HZM)'=P1X("PART") Q
+ I $G(P1X("ULAM")),$$ULAM($$POS^W4HZMST(HZM))'=P1X("ULAM") Q
+ ;
+ N SHIFT S SHIFT=$$SHIFT(HZM)
+ ;
+ N HNHP S HNHP=$$SSUMHNHP^W4HZMST(HZM) I HNHP D
+ .S @GLBL@("MINPAR",1)=$G(@GLBL@("MINPAR",1))+HNHP
+ .S @GLBL@("#MINPAR",1)=$G(@GLBL@("#MINPAR",1))+1
+ .S @GLBL@("SHNHP",SHIFT)=$G(@GLBL@("SHNHP",SHIFT))+HNHP
+ .S @GLBL@("#SHNHP",SHIFT)=$G(@GLBL@("#SHNHP",SHIFT))+1
+ ;
+ I $G(HNH) D
+ .I $P(HNH,"=")'["%" D  Q
+ ..S @GLBL@("MIN",1)=$G(@GLBL@("MIN",1))+HNH
+ ..S @GLBL@("MIN",1,MKB)=$G(@GLBL@("MIN",1,MKB))+HNH
+ ..S @GLBL@("SHNH",SHIFT)=$G(@GLBL@("SHNH",SHIFT))+HNH
+ ..S @GLBL@("#SHNH",SHIFT)=$G(@GLBL@("#SHNH",SHIFT))+HNH
+ ..I $D(AS) D
+ ...S MINAS(MKB)=$G(MINAS(MKB))+HNH
+ ...S MINAS=$G(MINAS)+HNH
+ .
+ .S HNH=+HNH
+ .N HN S HN=0 I HNH'=100 S HN=$J(TSHL*100/(100-HNH)-TSHL,2,2)
+ .S @GLBL@("MIN",1)=$G(@GLBL@("MIN",1))+HN
+ .S:$D(AS) MINAS=$G(MINAS)+HN
+ .S @GLBL@("MIN",1,MKB)=$G(@GLBL@("MIN",1,MKB))+HN
+ .S:$D(AS) MINAS(MKB)=$G(MINAS(MKB))+HN
+ ;
+ ;
+ I $G(HNH2) D  ;-- HANAHA NOSEFET
+ .I HNH2'["%" D  Q
+ ..S @GLBL@("MIN2",1)=$G(@GLBL@("MIN2",1))+HNH2
+ ..S @GLBL@("MIN2",1,MKB)=$G(@GLBL@("MIN2",1,MKB))+HNH2
+ ..S:$D(AS) MIN2AS(MKB)=$G(MIN2AS(MKB))+HNH2
+ ..S:$D(AS) MIN2AS=$G(MIN2AS)+HNH2
+ .
+ .S @GLBL@("MIN2",1)=$G(@GLBL@("MIN2",1))+(TSHL*HNH2*.01)
+ .S:$D(AS) MIN2AS=$G(MIN2AS)+(TSHL*HNH2*.01)
+ .S @GLBL@("MIN2",1,MKB)=$G(@GLBL@("MIN2",1,MKB))+(TSHL*HNH2*.01)
+ .S:$D(AS) MIN2AS(MKB)=$G(MIN2AS(MKB))+(TSHL*HNH2*.01) Q
+ ;
+ I $G(HNHTL) D  ;-- TLUSH
+ .S @GLBL@("MINT",1)=$G(@GLBL@("MINT",1))+HNHTL
+ .S @GLBL@("MINT",1,MKB)=$G(@GLBL@("MINT",1,MKB))+HNHTL
+ ;
+ S HNHCIB=$G(@$$^W4ORD@(HZM,"CIBHN"))
+ I $G(HNHCIB) D
+ .S @GLBL@("CIBHN",1)=$G(@GLBL@("CIBHN",1))+HNHCIB
+ .S @GLBL@("CIBHN",1,MKB)=$G(@GLBL@("CIBHN",1,MKB))+HNHCIB
+ ;
+ I $G(@$$^W4ORD@(HZM,"LKHAH")) D  ; ----- ?????????????
+ .N CIBAH,HNHCIBA S CIBAH=^("LKHAH")
+ .N I,T3 S T3=0 F I=1:1 Q:'$D(@$$^W4ORD@(HZM,I))  D
+ ..N A S A=$G(^(I))
+ ..I $P(A,"\")'="",'$D(@$$^W4GL("PRTBH")@($P(A,"\"))) D
+ ...S T3=T3+$P(A,"\",7)
+ .
+ .S HNHCIBA=$J(T3*CIBAH*.01,2,2)
+ .S @GLBL@("CIBHN",1)=$G(@GLBL@("CIBHN",1))+HNHCIBA
+ .S @GLBL@("CIBHN",1,MKB)=$G(@GLBL@("CIBHN",1,MKB))+HNHCIBA
+ ;
+ N N,HNHL S N="" F  S N=$O(@$$^W4ORD@(HZM,"CB","ASR",N)) Q:N=""  D
+ .S HNHL=$P($G(^(N)),"*",3)
+ .S @GLBL@("HNHL",1)=$G(@GLBL@("HNHL",1))+HNHL
+ .S @GLBL@("HNHL",1,MKB)=$G(@GLBL@("HNHL",1,MKB))+HNHL
+ ;
+ I $G(DMSH) D
+ .S @GLBL@("DMSH",1)=$G(@GLBL@("DMSH",1))+DMSH
+ .S:$D(AS) DMSHAS=$G(DMSHAS)+DMSH
+ .S @GLBL@("DMSH",1,MKB)=$G(@GLBL@("DMSH",1,MKB))+DMSH
+ .S:$D(AS) DMSHAS(MKB)=$G(DMSHAS(MKB))+DMSH Q
+ ;;L -@GLBL
+ Q
+ ;
+ ;
+TIPSUG(HZM) ;
+ S @GLBL@("TCA",1)=$G(@GLBL@("TCA",1))+$$STIPVT^W4HZMST(HZM,"V")
+ S @GLBL@("TCHK",1)=$G(@GLBL@("TCHK",1))+$$STIPVT^W4HZMST(HZM,"CH")
+ S @GLBL@("TASR",1)=$G(@GLBL@("TASR",1))+$$STIPVT^W4HZMST(HZM,"ASR")
+ S @GLBL@("TMZ",1)=$G(@GLBL@("TMZ",1))+$$STIPVT^W4HZMST(HZM,"MZ")
+ Q
+ ;
+ ;
+MKBL(HZM) ;
+ N MKBL,PSL
+ S MKBL=$$MKBL^W4HZMST(HZM)
+ S PSL=$$PSL^W4HZMST(HZM)
+ I $$MSD^W4HZMST(HZM),$G(@$$^W4PRM@("LAST")),$G(@$$^W4PRM@("MLZ")),$G(@$$^W4GL("P1MLZ")@(HZM)) D
+ .S MKBL=@$$^W4GL("P1MLZ")@(HZM)
+ I $G(MKBL),$$^W4MSD(NMB) Q MKBL
+ I $G(PSL),$$^W4MSL(NMB) Q PSL
+ I $G(MKBL),$$^W4MSL(NMB) Q 9999
+ Q 0
+ ;
+ ;
+BIT(HZM) S BIT=0
+ I $$^W4HZMH(HZM) Q
+ I $$I^W4PIZUL(HZM) Q
+ I $G(P1X("SHUL")),$$NMB^W4HZMST(HZM)'=P1X("SHUL") Q
+ N OKBIT S OKBIT=1
+ N I F I=1:1 Q:'$D(@$$^W4ORD@(HZM,I))  D  Q:'OKBIT
+ .I $D(@$$^W4ORD@(HZM,"BIT",I)),'$$DELPOS^W4HZMST(HZM,I) S OKBIT=0
+ ;
+ D GLBLTMP
+ N SHIFT S SHIFT=$$SHIFT(HZM)
+ ;
+ I '$D(@$$^W4ORD@(HZM,"BIT")) S OKBIT=0
+ ;
+ I $G(P1X("PART")),'OKBIT!$$TSHL^W4HZMST(HZM)<0,$$POS^W4HZMST(HZM)'=P1X("PART") Q
+ I $G(P1X("ULAM")),'OKBIT!$$TSHL^W4HZMST(HZM)<0,$$ULAM($$POS^W4HZMST(HZM))'=P1X("ULAM") Q
+ ;
+ I $$SHIHZUR(HZM) Q
+ I $$^W4DEL(HZM),$$^W4DEL(HZM)'=HZM Q
+ ;
+ I $D(SGIRATJOM) Q:'$$^W4CLOSE(HZM)&($G(DOCH)'="X")
+ ;
+ I $$TSHL^W4HZMST(HZM)<0 D  Q
+ .N TSHL S TSHL=$$TSHL^W4HZMST(HZM)
+ .I '$$I^W4DEL(HZM) D
+ ..S @GLBL@("MIN3",1)=$G(@GLBL@("MIN3",1))-TSHL
+ ..N MKB S MKB=$$MKBL(HZM) Q:MKB=""
+ ..S @GLBL@("MIN3",1,MKB)=$G(@GLBL@("MIN3",1,MKB))-TSHL
+ .
+ .N I F I=1:1 Q:'$D(@$$^W4ORD@(HZM,I))  D
+ ..I $$QN^W4HZMST(HZM,I)<0,'$$AVAR^W4HZMST(HZM,I) D
+ ...N SUM S SUM=$$SUM^W4HZMST(HZM,I) ;+$$SUMHNHP^W4HZMST(HZM,I)
+ ...;;S ^AA("W4SUM",HZM)=$G(^AA("W4SUM",HZM))+SUM
+ ...D SETBIT(HZM,SUM)
+ ;
+ I '$D(@$$^W4ORD@(HZM,"BIT")) D  Q
+ .N I
+ .F I=1:1 Q:'$D(@$$^W4ORD@(HZM,I))  I $$QN^W4HZMST(HZM,I)<0 D
+ ..Q:$$AVAR^W4HZMST(HZM,I)
+ ..S SUM=$$SUM^W4HZMST(HZM,I) ;+$$SUMHNHP^W4HZMST(HZM,I)
+ ..;;S ^AA("W4SUM",HZM)=$G(^AA("W4SUM",HZM))+SUM
+ ..D SETBIT(HZM,SUM)
+ ;
+ N N
+ S N="" F  S N=$O(@$$^W4ORD@(HZM,"BIT",N)) Q:N=""  D
+ .Q:$$AVAR^W4HZMST(HZM,N)
+ .I $G(P1X("PART")),$$DELPOS^W4HZMST(HZM,N)'=P1X("PART") Q
+ .I $G(P1X("ULAM")),$$ULAM($$DELPOS^W4HZMST(HZM,N))'=P1X("ULAM") Q
+ .S SUM=$$SUM^W4HZMST(HZM,N) ;+$$SUMHNHP^W4HZMST(HZM,N)
+ .;;S ^AA("W4SUM",HZM)=$G(^AA("W4SUM",HZM))+SUM
+ .D SETBIT(HZM,SUM)
+ Q
+ ;
+ ;
+SETBIT(HZM,SUM) ;
+ N NMB S NMB=$$NMB^W4HZMST(HZM)
+ I $$PAPJ^W4PRM,HZM'<1,NMB=$$MPLK^W4MPCHZ!(NMB=$$COUPLK^W4MPCHZ) Q
+ S BIT=BIT-SUM
+ I $$HZM^W4MSL(HZM) D  Q
+ .I $$^W4TAWMSL(HZM) S BIT("T")=$G(BIT("T"))-SUM Q
+ .S BIT("D")=$G(BIT("D"))-SUM
+ I $$HZM^W4MSD(HZM) S BIT("R")=$G(BIT("R"))-SUM
+ Q
+ ;
+CB(DAT,CODDOC) ; --> CBCB
+ N HZM
+ Q:$D(P1X("SHUL"))
+ Q:$D(P1X("PART"))
+ Q:$D(P1X("ULAM"))
+ K CBCB
+ N CAV,DOP,MZMN,MASMK,NUMBER,NUMBER1,STRING,SUM,SUMCHO,SUMCHB,SUMCH,SUMTZ1,VTS
+ N DATS,DATF,DAT2,DATPR,DATCB,DTCB
+ D GLBLTMP ;-- GLBL=TEMP
+ ;
+ S (DATS,DATF)=$$^%L1DC(DAT,4)
+ ;
+ N CB1,CB2 S (CB1,CB2)=""
+ F NUMBER=1:100 Q:'$D(@$$^W4GL("KLIN")@(CODDOC,NUMBER))  D  Q:CB2
+ .S STRING=$G(@$$^W4GL("KLIN")@(CODDOC,NUMBER)) Q:STRING=""
+ .N GLCB S GLCB=$$^W4GL("KLF")_"(STRING,CODDOC,NUMBER)"
+ .I CODDOC="HMK" S GLCB=$$^W4GL("KLF")_"(STRING,CODDOC,NUMBER,""CB"")"
+ .N HDCB S HDCB=$G(@GLCB)
+ .S DATCB=$P(HDCB,"\",4)
+ .I DATCB?2N1"."2N1"."2N S DATCB=$$^%L1DC(DATCB,2)
+ .S DTCB=$$^%L1DC(DATCB,4)
+ .I DTCB>DATS S CB2=NUMBER Q
+ .I DTCB<DATS S CB1=NUMBER
+ ;
+ I ('$G(P1X("SHUL"))&'$G(P1X("PART"))&'$G(P1X("ULAM")))!$$^W4LKH D
+ .S NUMBER=CB1,NUMBER1="" K CBCB
+ .F  S NUMBER=$O(@$$^W4GL("KLIN")@(CODDOC,NUMBER)) Q:NUMBER=""  Q:CB2&(NUMBER>CB2)  D
+ ..S STRING=$G(@$$^W4GL("KLIN")@(CODDOC,NUMBER)) Q:STRING=""
+ ..N GLCB S GLCB=$$^W4GL("KLF")_"(STRING,CODDOC,NUMBER)"
+ ..I CODDOC="HMK" S GLCB=$$^W4GL("KLF")_"(STRING,CODDOC,NUMBER,""CB"")"
+ ..N HDCB S HDCB=$G(@GLCB)
+ ..S DATCB=$P(HDCB,"\",4)
+ ..I DATCB?2N1"."2N1"."2N S DATCB=$$^%L1DC(DATCB,2)
+ ..S DTCB=$$^%L1DC(DATCB,4)
+ ..Q:DTCB<DATS!(DTCB>DATF)
+ ..I $G(NZ),$P(HDCB,"\",10)="^" K CBCB Q
+ ..I $D(SGIRATJOM),$P(HDCB,"\",10)="?",$G(DOCH)'="Z" K CBCB Q
+ ..I $D(SGIRATJOM),$G(DOCH)="Z" S $P(@GLCB,"\",10)="^"
+ ..I $D(SGIRATJOM),$G(DOCH)="Y",$P($G(@GLCB),"\",10)="" S $P(@GLCB,"\",10)="?"
+ ..S NUMBER1=NUMBER
+ ..D ^W4CBGT(STRING,CODDOC,NUMBER) S SHUL=SUMTZ1
+ ..;
+ ..S DOP="" I CODDOC="CB" S DOP="D"
+ ..D
+ ...I $G(CAV),$D(CAV)=1 S:$E(VTS)="$" VTS=$E(VTS,2,3) D  K CAV
+ ....S CBCB("V"_DOP)=$G(CBCB("V"_DOP))+CAV
+ ....S CBCB(VTS_DOP)=$G(CBCB(VTS_DOP))+CAV
+ ....S CBCB(VTS_DOP_"#")=$G(CBCB(VTS_DOP_"#"))+1
+ ....I CODDOC="CB" S @GLBL@("HSV",STRING,"D-"_NUMBER_"-"_$C($A("I")+$E(VTS,2)-1))=CAV
+ ...
+ ...I $D(CAV)>1 D  K CAV,VTS
+ ....N N S N="" F  S N=$O(CAV(N)) Q:N=""  D
+ .....S CAV=$G(CAV(N)),VTS=$G(VTS(N))
+ .....S:$E(VTS)="$" VTS=$E(VTS,2,3)
+ .....S CBCB("V"_DOP)=$G(CBCB("V"_DOP))+CAV
+ .....S CBCB(VTS_DOP)=$G(CBCB(VTS_DOP))+CAV
+ .....S CBCB(VTS_DOP_"#")=$G(CBCB(VTS_DOP_"#"))+1
+ .....I CODDOC="CB" S @GLBL@("HSV",STRING,"D-"_NUMBER_"-"_$C($A("I")+$E(VTS,2)-1)_"-"_N)=CAV
+ ..;
+ ..I MZMN D
+ ...S CBCB("F"_DOP)=$G(CBCB("F"_DOP))+MZMN
+ ...S CBCB("F"_DOP_"#")=$G(CBCB("F"_DOP_"#"))+1
+ ...I CODDOC="CB" S @$$^W4MAIN("TEMP")@("HSV",STRING,"D-"_NUMBER_"-F")=MZMN
+ ..;
+ ..I MASMK,CODDOC="CB" S @GLBL@("HSV",STRING,"D-"_NUMBER_"-MK")=MASMK
+ ..;
+ ..I SUMCHO D
+ ...S CBCB("G"_DOP_"O")=$G(CBCB("G"_DOP_"O"))+SUMCHO
+ ...S CBCB("G"_DOP_"O#")=$G(CBCB("G"_DOP_"O#"))+1
+ ..;
+ ..I $G(SUMCHB) D
+ ...S CBCB("G"_DOP_"B")=$G(CBCB("G"_DOP_"B"))+SUMCHB
+ ...S CBCB("G"_DOP_"B#")=$G(CBCB("G"_DOP_"B#"))+1
+ ..;
+ ..I SUMCH,CODDOC="CB" D
+ ...N DATPR,NN,SUMG
+ ...S NN="" F  S NN=$O(@$$^W4GL("KLF")@(STRING,CODDOC,NUMBER,NN)) Q:NN=""  I NN D
+ ....S SUMG=+$G(^(NN)) Q:'SUMG
+ ....S DATPR=$TR($P(^(NN),"\",7),"./","")
+ ....I $G(SUMCHB) D  Q
+ .....S @GLBL@("HSV",STRING,"D-"_NUMBER_"-B-"_DATPR)=$G(@GLBL@("HSV",STRING,"D-"_NUMBER_"-G-"_DATPR))+SUMG
+ ....S @GLBL@("HSV",STRING,"D-"_NUMBER_"-G-"_DATPR)=$G(@GLBL@("HSV",STRING,"D-"_NUMBER_"-G-"_DATPR))+SUMG
+ ..;
+ ..S CBCB("G"_DOP)=$G(CBCB("G"_DOP))+SUMCH
+ ..S CBCB("G"_DOP_"#")=$G(CBCB("G"_DOP_"#"))+1
+ Q
+ ;
+ ;
+SHIHZUR(HZM) ;
+ N B S B=$P($G(@$$^W4ORD@(HZM,"HR2")),"\\",2)
+ I $E(B,$L(B))=">" Q 1
+ Q 0
+ ;
+SUMMTB(HZM) ;
+ I $G(P1X("SHUL")),$$NMB^W4HZMST(HZM)'=P1X("SHUL") Q
+ I $G(P1X("PART")),$$POS^W4HZMST(HZM)'=P1X("PART") Q
+ I $G(P1X("ULAM")),$$ULAM($$POS^W4HZMST(HZM))'=P1X("ULAM") Q
+ ;
+ N N S N="" F  S N=$O(@$$^W4ORD@(HZM,"CB","M",N)) Q:N=""  D
+ .N A S A=$G(^(N))
+ .;;S $P(SUMMTB(N),"!")=$G(SUMMTB(N))+A
+ .;;S $P(SUMMTB(N),"!",2)=$P($G(SUMMTB(N)),"!",2)+(A*$P(A,"!",2))
+ .;;S SUMMTB=$G(SUMMTB)+(A*$P(A,"!",2))
+ .S $P(@GLBL@("MTB",N),"!")=$G(@GLBL@("MTB",N))+A
+ .S $P(@GLBL@("MTB",N),"!",2)=$P($G(@GLBL@("MTB",N)),"!",2)+(A*$P(A,"!",2))
+ .S $P(@GLBL@("MTB",N,MKB),"!")=$G(@GLBL@("MTB",N,MKB))+A
+ .S $P(@GLBL@("MTB",N,MKB),"!",2)=$P($G(@GLBL@("MTB",N,MKB)),"!",2)+(A*$P(A,"!",2))
+ Q
+ ;
+ ;
+DIF(VT,NMB,SUM) ; --- LEFI MISSADA, TAW & MISHLOHIM
+ Q:'$G(NMB)
+ Q:$G(VT)=""
+ Q:'$G(SUM)
+ ;
+ ;I VT="F" I $G(DAT),$D(SGIRATJOM),$G(DOCH)="Z",$G(HZM)>0 D
+ ;.S ^DB(DAT,HZM)=$G(^DB(DAT,HZM))+SUM
+ ;
+ I $G(HZM)>0,$$NOMAM D
+ .N KMAM S KMAM=$G(@$$^W4ORD@(HZM,"KMAM"))
+ .I KMAM="" S KMAM=1
+ .S @GLBL@(VT,"CMAM")=$G(@GLBL@(VT,"CMAM"))+(SUM*KMAM)
+ ;
+ S @GLBL@(VT_"#",1)=$G(@GLBL@(VT_"#",1))+1 ;;$$CHZ(HZM) ; -- WAS 1
+ ;
+ I $$^W4MSD(NMB),'$G(TAWMSD) D  Q
+ .S @GLBL@(VT_"S",1)=$G(@GLBL@(VT_"S",1))+SUM
+ .S @GLBL@(VT_"S#",1)=$G(@GLBL@(VT_"S#",1))+1 ;;$$CHZ(HZM) ; -- WAS 1
+ ;
+ I $$^W4MSD(NMB),$G(TAWMSD) D  Q
+ .S @GLBL@(VT_"W",1)=$G(@GLBL@(VT_"W",1))+SUM
+ .S @GLBL@(VT_"W#",1)=$G(@GLBL@(VT_"W#",1))+1 ;;$$CHZ(HZM) ; -- WAS 1
+ ;
+ I $$^W4MSL(NMB) D
+ .;;S ^LEVDEB(HZM,VT_"L")=$G(^LEVDEB(HZM,VT_"L"))+SUM
+ .I '$G(TAWMSL) D
+ ..S @GLBL@(VT_"L",1)=$G(@GLBL@(VT_"L",1))+SUM
+ ..S @GLBL@(VT_"L#",1)=$G(@GLBL@(VT_"L#",1))+1 ;;$$CHZ(HZM) ; -- WAS 1
+ .I $G(TAWMSL) D
+ ..S @GLBL@(VT_"T",1)=$G(@GLBL@(VT_"T",1))+SUM
+ ..S @GLBL@(VT_"T#",1)=$G(@GLBL@(VT_"T#",1))+1 ;;$$CHZ(HZM) ; -- WAS 1
+ Q
+ ;
+ ;
+SIGNZ(DD,HZ) ;
+ I $G(@$$^W4GL("P1H")@(DD,HZ))[",^" Q 1
+ Q 0
+SIGNY(DD,HZ) ;
+ I $G(@$$^W4GL("P1H")@(DD,HZ))[",?" Q 1
+ Q 0
+MLZ(MKB) ;
+ I $L($G(MKB))'=5 Q 0
+ Q 1
+PSL(MKB) ;
+ I $L($G(MKB)),$L($G(MKB))<5 Q 1
+ Q 0
+ ;
+MAM(STRING,HB) ;
+ N MAM S MAM=0
+ N N S N="" F  S N=$O(@$$^W4GL("KLIN")@("H",HB,STRING,N)) Q:N=""  D
+ .N TD S TD=$P($G(^(N)),"\",3)
+ .N SHANA,MRK,STR,TSTR,A
+ .S SHANA=$P(N,"-"),MRK=$P(N,"-",2)
+ .Q:SHANA=""  Q:MRK=""  Q:TD=""
+ .S STR=$P($G(@$$^W4GLM("YZRN")@(MRK,10)),"*",3) Q:STR=""
+ .S TSTR=$P($G(@$$^W4GLM("YZRN")@(MRK,10)),"*",4) Q:TSTR=""
+ .S A=$G(@$$^W4GLM("MLY")@(SHANA,STR,TSTR,2,TD))
+ .S MAM=MAM+$P(A,"*",10)-$P(A,"*",9)
+ Q MAM
+ ;
+MZMPART(HZM,PART) ;
+ Q $$SMZ^W4HZMST(HZM,PART)
+CHKPART(HZM,PART) ;
+ Q $$SCH^W4HZMST(HZM,PART)
+ASRPART(HZM,PART) ;
+ Q $$SAS^W4HZMST(HZM,PART)
+CAPART(HZM,PART) ;
+ Q $$SCA^W4HZMST(HZM,PART)
+TLPART(HZM,PART) ;
+ Q $$STL^W4HZMST(HZM,PART)
+ ;
+ ;
+SSOAD(SOAD) ;
+ I $G(P1X("PART")),$$POS^W4HZMST(HZM)'=P1X("PART") Q
+ I $G(P1X("ULAM")),$$ULAM($$POS^W4HZMST(HZM))'=P1X("ULAM") Q
+ ;
+ N MKB S MKB=$$MKBL(HZM)
+ S @GLBL@("SD",1)=$G(@GLBL@("SD",1))+SOAD
+ S @GLBL@("SD",1,MKB)=$G(@GLBL@("SD",1,MKB))+SOAD
+ ;
+ I $$HZM^W4MSL(HZM) D
+ .N SOADM S SOADM=SOAD
+ .I 'SOADM,$$TSHL^W4HZMST(HZM)+$$HNH^W4HZMST(HZM)>0,$$SDMSL^W4PRM!$$MSLSD^W4PRM S SOADM=1
+ .I $$^W4TAWMSL(HZM) S @GLBL@("SD",1,"T")=$G(@GLBL@("SD",1,"T"))+SOADM Q
+ .S @GLBL@("SD",1,"D")=$G(@GLBL@("SD",1,"D"))+SOADM
+ ;
+ I $$HZM^W4MSD(HZM) D
+ .I $G(TAWMSD) S @GLBL@("SD",1,"W")=$G(@GLBL@("SD",1,"W"))+SOAD Q
+ .S @GLBL@("SD",1,"R")=$G(@GLBL@("SD",1,"R"))+SOAD
+ Q
+ ;
+ ;
+SHZ(CHZ) ;
+ N MKB S MKB=$$MKBL(HZM)
+ ;;L +@GLBL@("SHZ"):1
+ S @GLBL@("SHZ",1)=$G(@GLBL@("SHZ",1))+CHZ
+ S @GLBL@("SHZ",1,MKB)=$G(@GLBL@("SHZ",1,MKB))+CHZ
+ ;;L -@GLBL@("SHZ")
+ Q
+ ;
+GLBL(DOCH,DAT) ;
+ S GLBL=$S('$G(MRK):$$^W4GL("TOT")_"(DAT)",1:$$^W4GL("TOT")_"(DAT,MRK)") ;--- FOR X
+ I $G(DOCH)="Z" S GLBL=$$^W4GL("Z1")_"(DAT,NZ)"
+ Q
+ ;
+GLBLTMP ;
+ S GLBL=$$^W4MAIN("TEMP")
+ Q
+ ;
+TIPNO ;
+ I $G(P1X("SHUL")),NMB'=P1X("SHUL") Q
+ I $G(P1X("PART")),$G(HZM),$$POS^W4HZMST(HZM)'=P1X("PART") Q
+ I $G(P1X("ULAM")),$G(HZM),$$ULAM($$POS^W4HZMST(HZM))'=P1X("ULAM") Q
+ ;
+ S @GLBL@("F",1)=$G(@GLBL@("F",1))-TIP D
+ .S @GLBL@("F",1,MKB)=$G(@GLBL@("F",1,MKB))-TIP Q
+ D DIF("F",NMB,-TIP)
+ Q
+ ;
+CHZ(HZM) ; 
+ N SUMHZ S SUMHZ=$$TSHL^W4HZMST(HZM)+$$HNH^W4HZMST(HZM)
+ I SUMHZ>0 Q 1
+ I SUMHZ<0 Q -1
+ Q 0
+ ;
+ ;
+HISHUV(HZM) ;
+ N SHIFT,VHZ,DTHZ,SHAA
+ S (SHUL,NMB,NAME)=""
+ Q:'$D(@$$^W4ORD@(HZM))
+ S DTHZ=$$^%L1DC($$TRH^W4HZMST(HZM),3)
+ S SHAA=$$SHAA^W4HZMST(HZM)
+ I SHAA<$$SHAAZ^W4PRM S DTHZ=DTHZ-1
+ I $D(SGIRATJOM),$$Z24^W4PRM,$G(DOCH)="Z",'$$^W4CLOSE(HZM),$H>P1DZ D ^W4MVDTL(+$H,P1DZ,HZM) Q
+ I $D(SGIRATJOM),$$NOCLDLVZ^W4PRM,'$$^W4CLOSE(HZM),DTHZ>P1DZ D  Q
+ .N TODT
+ .F TODT=P1DZ+1:1:DTHZ Q:$$^W3VLDDT($ZD(TODT,"DD.MM.YY"))>0
+ .D ^W4MVDTL(TODT,P1DZ,HZM)
+ ;
+ I $D(SGIRATJOM),$G(DOCH)'="X" Q:'$$^W4CLOSE(HZM)
+ ;
+ I $D(SGIRATJOM),$G(DOCH)="Y" D
+ .I DDHZ[",Y" Q
+ .S ^(HZM)=$G(@P1HDD@(HZM))_",Y"_NZ
+ ;
+ I $$Z24^W4PRM,$D(SGIRATJOM),$G(DOCH)="Z" D
+ .I DDHZ[",Z" Q
+ .S ^(HZM)=$G(@P1HDD@(HZM))_",Z"_NZ
+ ;
+ ;
+ I FIRSTHZ S HZ0=HZM S FIRSTHZ=0
+ ;
+ N DD1 S DD1=DD N DD,HB S DD=DD1
+ S NMB=$$NMB^W4HZMST(HZM)
+ I $G(P1X("SHUL")),NMB'=P1X("SHUL") Q
+ Q:'$D(@$$^W4ORD@(HZM))
+ ;
+ S SHIFT=$$SHIFT(HZ)
+ S VHZ=$$VHZ(HZ)
+ ;
+ D GA^W4SCREF(HZSCR,$$^W4ORD_"(HZM)")
+ ;
+ S SOAD=$$SOAD^W4SOAD(SOAD,TSHL,NMB)
+ ;
+ S LL=$$LL^W4HZMST(HZM)
+ I LL D
+ .I LL=1 S LLQNS=LLQNS+$S(+$G(SOAD)=0:0,$G(SOAD)>0:1,1:-1),LLSUMS=LLSUMS+TSHL
+ .I LL=2 S LLQNT=LLQNT+$S(+$G(SOAD)=0:0,$G(SOAD)>0:1,1:-1),LLSUMT=LLSUMT+TSHL
+ .I LL=3 S LLQNM=LLQNM+$S(+$G(SOAD)=0:0,$G(SOAD)>0:1,1:-1),LLSUMM=LLSUMM+TSHL
+ ;
+ I $G(@$$^W4PRM@("HAVT")) D
+ .N I F I=1:1 Q:'$D(@$$^W4ORD@(HZM,I))  D
+ ..I $$PAR^W4HZMST(HZM,I)=@$$^W4PRM@("HAVT") D
+ ...S HAVT=$G(HAVT)+$$SUM^W4HZMST(HZM,I)
+ ;
+ I $$MSL^W4HZMST(HZM) D
+ .N CHZ S CHZ=$$CHZ(HZM)
+ .S SMSH=$G(SMSH)+CHZ
+ .I $$TAKEAWAY^W4HZMST(HZM) S SMSHT=$G(SMSHT)+CHZ
+ .D SHZ(CHZ)
+ ;
+ I '$$MSL^W4HZMST(HZM) D
+ .N CHZ S CHZ=$$CHZ(HZM)
+ .S SHZM=$G(SHZM)+CHZ
+ .
+ .D SHZ(CHZ)
+ ;
+ S TAWMSL=0 S TAWMSL=$$^W4TAWMSL(HZM)
+ S TAWMSD=0
+ I $G(NMB),$$TAWMSD^W4PRM,$$TAW^W4MSD(NMB) S TAWMSD=1
+ ;
+ S SHUL=$$SSHUL^W4HZMST(HZM) ; -- 27/10/20 
+ N PAID S PAID=SHUL-$G(TL)
+ ;
+ D  ; -- 24/03/26,03/04/26
+ .N N1,N2,IND,SUM
+ .N HZCB S HZCB=$G(@$$^W4ORD@(HZM,"CB"))
+ .I $P(HZCB,"\",2),'$D(@$$^W4ORD@(HZM,"CB","MZ")) D
+ ..S @$$^W4ORD@(HZM,"CB","MZ",1)=$P(HZCB,"\",2)
+ .
+ .S N1="" F  S N1=$O(@$$^W4ORD@(HZM,"CB",N1)) Q:N1=""  D
+ ..S N2="" F  S N2=$O(@$$^W4ORD@(HZM,"CB",N1,N2)) Q:N2=""  I N2 D
+ ...N A S A=$G(^(N2)) Q:A=""
+ ...S IND="",SUM=0
+ ...I N1="MZ" S IND="F",SUM=$P(A,"*")-$P(A,"*",5)
+ ...I N1="CH" Q  ;S IND="G",SUM=$P(A,"*")
+ ...I N1="V" D
+ ....S IND="V",SUM=$P(A,"*",7)
+ ....I $$PAPJ^W4PRM S SUM=SUM-$P(A,"*",27) ; -- 03.06.26
+ ....I $$GIFT^W4VT(A) S IND="GFC"_$$VT^W4VT(A)
+ ...I N1="ASR" S IND="H",SUM=$P(A,"*",4) 
+ ...Q:IND=""  Q:'SUM
+ ...I SHIFT'="",VHZ'="" D SUMVHZ(SHIFT,VHZ,IND,SUM)
+ ;
+ I $$^W4MSD(NMB),'$G(TAWMSD) D
+ .S SUMMSD=SUMMSD+PAID
+ .S DSUMMSD=DSUMMSD+PAID
+ .S SUMAMSD=SUMAMSD+$G(SHULA)
+ .S DSUMAMSD=DSUMAMSD+$G(SHULA)
+ .I '(PAID+$G(SHULA)) Q
+ .I TSHL+$G(HNH)!$$^W4PPG D SSOAD(SOAD)
+ ;
+ I $$^W4MSD(NMB),$G(TAWMSD) D
+ .S SUMTAW=$G(SUMTAW)+PAID
+ .S DSUMTAW=$G(DSUMTAW)+PAID
+ .S SUMATAW=SUMATAW+$G(SHULA)
+ .S DSUMATAW=DSUMATAW+$G(SHULA)
+ .I '(PAID+$G(SHULA)) Q
+ .N SDW
+ .S SMSDW=$G(SMSDW)+$$CHZ(HZM)
+ .I TSHL+$G(HNH)!$$^W4PPG D SSOAD(SOAD)
+ ;
+ I TAWMSL D
+ .S SUMDLP=SUMDLP+PAID
+ .;;S ^AA("W4SUM",HZM,"TAWMSL")=PAID
+ .S DSUMDLP=DSUMDLP+PAID
+ .S SUMADLP=SUMADLP+$G(SHULA)
+ .S DSUMADLP=DSUMADLP+$G(SHULA)
+ .I $$^W4PPG!(TSHL+$G(HNH)) D
+ ..I '(PAID+$G(SHULA)) Q
+ ..I $$SDMSL D SSOAD(SOAD)
+ ..S DSSOAD=DSSOAD+SOAD
+ ..I $$HZM^W4MSL(HZM) S DSSOAD("D")=$G(DSSOAD("D"))+SOAD
+ ..I $$HZM^W4MSD(HZM) S DSSOAD("R")=$G(DSSOAD("R"))+SOAD
+ ;
+ I $$^W4MSL(NMB)&'TAWMSL D
+ .;;S ^AA("W4SUM",HZM,"PAID")=PAID
+ .S SUMMSL=SUMMSL+PAID
+ .S ^AA("W4SUM",HZM,"SHULA")=$G(SHULA)
+ .S DSUMMSL=DSUMMSL+PAID
+ .S SUMAMSL=SUMAMSL+$G(SHULA)
+ .S DSUMAMSL=DSUMAMSL+$G(SHULA)
+ .I $$SDMSL D SSOAD(SOAD) ; --- 6/6/19
+ ;
+ N MKB S MKB=$$MKBL(HZM)
+ ;
+ I $G(P1X("PART")) D
+ .N PART S PART=P1X("PART")
+ .S MZM=$$MZMPART(HZM,PART)
+ .S CHK=$$CHKPART(HZM,PART)
+ .S CA=$$CAPART(HZM,PART)
+ .S TL=$$TLPART(HZM,PART)
+ .S ASR=$$ASRPART(HZM,PART)
+ .S TIP=$S($$POS^W4HZMST(HZM)=PART:TIP,1:0)
+ ;
+ I $G(P1X("ULAM")) D
+ .N ULAM S ULAM=P1X("ULAM")
+ .S MZM=$$MZMULAM(HZM,ULAM)
+ .S CHK=$$CHKULAM(HZM,ULAM)
+ .S CA=$$CAULAM(HZM,ULAM)
+ .S TL=$$TLULAM(HZM,ULAM)
+ .S ASR=$$ASRULAM(HZM,ULAM)
+ .S TIP=$S($$ULAM($$POS^W4HZMST(HZM))=ULAM:TIP,1:0)
+ ;
+ I $G(TL) D
+ .S @GLBL@("Z",1)=$G(@GLBL@("Z",1))+TL
+ .D DIF("Z",NMB,TL)
+ .S @GLBL@("Z",1,MKB)=$G(@GLBL@("Z",1,MKB))+TL
+ ;
+ I $G(MZM) D
+ .S @GLBL@("F",1)=$G(@GLBL@("F",1))+MZM
+ .D DIF("F",NMB,MZM)
+ .S @GLBL@("F",1,MKB)=$G(@GLBL@("F",1,MKB))+MZM
+ .S @GLBL@("F#",1,MKB)=$G(@GLBL@("F#",1,MKB))+1
+ .D:$$MATB^W4PRM SUMMTB(HZM)
+ .I VHZ'="",SHIFT'="" D
+ ..;;D SUMVHZ(SHIFT,VHZ,"F",MZM) ; *** 24.03.26
+ ;
+ N MP S MP=$$SSHULMP^W4T(HZM)
+ I MP D
+ .S @GLBL@("MP",1)=$G(@GLBL@("MP",1))+MP
+ .D DIF("MP",NMB,MP)
+ .S @GLBL@("MP",1,MKB)=$G(@GLBL@("MP",1,MKB))+MP
+ .S @GLBL@("MP#",1,MKB)=$G(@GLBL@("MP#",1,MKB))+1
+ ;
+ ; --------------  TIPNT - VYCITAT TIP IZ PIDJONA ----------
+ I $G(TIP) D  S TIPHZM(HZM)=""
+ .S @GLBL@("T",1)=$G(@GLBL@("T",1))+TIP
+ .D DIF("T",NMB,TIP)
+ .S @GLBL@("T",1,MKB)=$G(@GLBL@("T",1,MKB))+TIP
+ .S @GLBL@("T#",1,MKB)=$G(@GLBL@("T#",1,MKB))+1
+ .D SUMVHZ(SHIFT,VHZ,"T",TIP)
+ .
+ .I $$TIPNO^W4TIPPD($G(DD)) D
+ ..N MZ S MZ=$G(@GLBL@("F",1))-TIP ;;I MZ<0 S MZ=0
+ ..S @GLBL@("F",1)=MZ
+ ..I $G(MKB) S @GLBL@("F",1,MKB)=$G(@GLBL@("F",1,MKB))-TIP
+ .
+ .I $$^W4MSD(NMB),'$G(TAWMSD),'$$^W4TIPPD(DD) S SUMMSD=SUMMSD-TIP,DSUMMSD=DSUMMSD-TIP
+ .I $$^W4MSD(NMB),$G(TAWMSD),'$$^W4TIPPD(DD) S SUMTAW=SUMTAW-TIP
+ .I $$^W4MSL(NMB),'$$^W4TIPPD(DD) S SUMMSL=SUMMSL-TIP,DSUMMSL=DSUMMSL-TIP
+ ;
+ ;
+ I $G(CHK) D
+ .S @GLBL@("G",1)=$G(@GLBL@("G",1))+CHK
+ .D DIF("G",NMB,CHK)
+ .S @GLBL@("G",1,MKB)=$G(@GLBL@("G",1,MKB))+CHK
+ .S @GLBL@("G#",1,MKB)=$G(@GLBL@("G#",1,MKB))+1
+ .;;D SUMVHZ(SHIFT,VHZ,"G",CHK) ; *** 24.03.26
+ .N I F I=1:1 Q:'$D(@$$^W4ORD@(HZM,"CB","CH",I))  D
+ ..D ^W4GTVCH($G(^(I)),"CH")
+ ..I $G(P1X("PART")),$$POSVT^W4HZMST(HZM,"CH",I)'=P1X("PART") Q
+ ..I $G(P1X("ULAM")),$$ULAM($$POSVT^W4HZMST(HZM,"CH",I))'=P1X("ULAM") Q
+ ..
+ ..D
+ ...I $E(NCHECK)="B"!($E(NCHECK)="a") D  Q
+ ....S @GLBL@("GB",1,MKB)=$G(@GLBL@("GB",1,MKB))+CHS
+ ....S @GLBL@("GB",1)=$G(@GLBL@("GB",1))+CHS
+ ....D DIF("GB",NMB,CHS)
+ ....D SUMVHZ(SHIFT,VHZ,"GB",CHS)
+ ...
+ ...S @GLBL@("GO",1)=$G(@GLBL@("GO",1))+CHS
+ ...S @GLBL@("GO",1,MKB)=$G(@GLBL@("GO",1,MKB))+CHS
+ ...D SUMVHZ(SHIFT,VHZ,"GO",CHS)
+ ...D DIF("GO",NMB,CHS)
+ ;
+ S NMP=0
+ S N1="" F  S N1=$O(@$$^W4ORD@(HZM,"CB","ASR",N1)) Q:N1=""  D
+ .N A S A=$G(^(N1))
+ .S LKH=$P(A,"*") I $P(A,"*",6) S LKH=$P(A,"*",6) ; --- LKHR
+ .S SUM=$P(A,"*",4),TLUSH=$P(A,"*",8),KMTL=$P(A,"*",9)
+ .Q:LKH=""
+ .I $E(LKH,1,2)="MP" S NMP=NMP+1 Q:'$$^W4HZMP(HZM,NMP,"CRED")
+ .
+ .I $G(P1X("PART")),$$POSVT^W4HZMST(HZM,"ASR",N1)'=P1X("PART") Q
+ .I $G(P1X("ULAM")),$$ULAM($$POSVT^W4HZMST(HZM,"ASR",N1))'=P1X("ULAM") Q
+ .;;S ^AA2("W4SUM",HZM,N1)=SUM
+ .S @GLBL@("H",1)=$G(@GLBL@("H",1))+SUM
+ .D DIF("H",NMB,SUM)
+ .S @GLBL@("H",1,MKB)=$G(@GLBL@("H",1,MKB))+SUM
+ .S @GLBL@("H#",1,MKB)=$G(@GLBL@("H#",1,MKB))+1
+ .;;D SUMVHZ(SHIFT,VHZ,"H",SUM) ; *** 24.03.26
+ .
+ .S @$$^W4MAIN("P1LKHZ")@(LKH)=$G(@$$^W4MAIN("P1LKHZ")@(LKH))+SUM
+ .S @GLBL@("LKH",1,MKB,LKH)=$G(@GLBL@("LKH",1,MKB,LKH))+SUM
+ .D SUMVHZ(SHIFT,VHZ,LKH,SUM)
+ .I $G(TLUSH),$G(KMTL) D
+ ..S @GLBL@("LKH",1,MKB,LKH,TLUSH)=$G(@GLBL@("LKH",1,MKB,LKH,TLUSH))+KMTL
+ ..S @$$^W4MAIN("P1LKHZ")@(LKH,TLUSH)=$G(@$$^W4MAIN("P1LKHZ")@(LKH,TLUSH))+KMTL
+ ;
+ I $D(@$$^W4ORD@(HZM,"CB","V")) D
+ .D DIF("V",NMB,CA)
+ .S @GLBL@("V",1)=$G(@GLBL@("V",1))+CA
+ .S @GLBL@("V",1,MKB)=$G(@GLBL@("V",1,MKB))+CA
+ .S @GLBL@("V#",1,MKB)=$G(@GLBL@("V#",1,MKB))+1
+ .N I S I=""
+ .F  S I=$O(@$$^W4ORD@(HZM,"CB","V",I)) Q:I=""  D
+ ..N A S A=$G(^(I)) Q:A=""  D ^W4GTVCH(A,"V")
+ ..S VTS=$E(VTS,2,6) Q:VTS=""
+ ..
+ ..I $G(P1X("PART")),P1X("PART")'=$$POSVT^W4HZMST(HZM,"V",I) Q
+ ..I $G(P1X("ULAM")),P1X("ULAM")'=$$ULAM($$POSVT^W4HZMST(HZM,"V",I)) Q
+ ..
+ ..I NCA="MYCHECK" D
+ ...D VSUM("VMYCH",NMB,CAV,MKB)
+ ..
+ ..I $$TIPCB^W4PRM S CAV=CAV-TIPCA ; -- 26/11/24
+ ..
+ ..D VSUM(VTS,NMB,CAV,MKB,$G(NCA))
+ ;
+ D HNH(HZM) ; --- HISHUV HANAHOT
+ ;
+ D:$G(TIP) TIPSUG(HZM) ; --- HISHUV TIPIM
+ ;
+ D BIT(HZM)
+ ;
+ I $G(BIT) D
+ .I $G(@$$^W4PRM@("BITA")),TSHL'<0 Q
+ .I $G(@$$^W4PRM@("BITA")),TSHL<0 S BIT=-TSHL
+ .N MKBL S MKBL=$$MKBL^W4HZMST(HZM)
+ .S @GLBL@("BIT",1)=$G(@GLBL@("BIT",1))+BIT
+ .S @GLBL@("BIT#",1)=$G(@GLBL@("BIT#",1))+1
+ .I $G(PSL) D  Q
+ ..S @GLBL@("BIT",1,PSL)=$G(@GLBL@("BIT",1,PSL))+BIT
+ ..S @GLBL@("BIT",1,"D")=$G(@GLBL@("BIT",1,"D"))+BIT
+ .
+ .I $$^W4MSL(NMB) D
+ ..S @GLBL@("BIT",1,9999)=$G(@GLBL@("BIT",1,9999))+BIT
+ ..S @GLBL@("BIT",1,"D")=$G(@GLBL@("BIT",1,"D"))+BIT
+ .
+ .I $$^W4MSD(NMB) D
+ ..S @GLBL@("BIT",1,"R")=$G(@GLBL@("BIT",1,"R"))+BIT
+ .
+ .I $G(MKBL),$$^W4MSD(NMB),'$G(@$$^W4PRM@("MLZ"))!$G(@$$^W4PRM@("BITMKBL")) D  Q
+ ..S @GLBL@("BIT",1,MKBL)=$G(@GLBL@("BIT",1,MKBL))+BIT
+ ..S @GLBL@("BIT#",1,MKBL)=$G(@GLBL@("BIT#",1,MKBL))+1
+ .;
+ .I $G(MKBL),$$^W4MSD(NMB) D  Q
+ ..N N,BTL S N=""
+ ..F  S N=$O(@$$^W4ORD@(HZM,"BIT",N)) Q:N=""  D
+ ...N MZ S MZ=$P($G(^(N)),"*",2)
+ ...I 'MZ,$P($G(^(N)),"*") S MZ=$P($G(^(N)),"*")
+ ...Q:$$AVAR^W4HZMST(HZM,N)
+ ...S BTL=0
+ ...I $$SUM^W4HZMST(HZM,N)<0,$E($$PAR^W4HZMST(HZM,N)) D
+ ....S BTL=-$$SUM^W4HZMST(HZM,N)
+ ...I 'MZ!'$G(@$$^W4PRM@("MLZ")),$G(MKBL) S MZ=MKBL
+ ...I MZ S @GLBL@("BIT",1,MZ)=$G(@GLBL@("BIT",1,MZ))+BTL
+ ...;;S ^AA("W4SUM",HZM,$O(^AA(HZM,99999),-1)+1)=BTL
+ Q
+ ;
+ ;
+VSUM(VTS,NMB,CAV,MKB,NCA)
+ S:$E(VTS,2,20)>50 VTS="GFC"
+ D DIF(VTS,NMB,CAV)
+ S @GLBL@(VTS,1)=$G(@GLBL@(VTS,1))+CAV
+ ;
+ I VTS?1"V"1N.N,$G(NCA)'?5N.N D
+ .N VTS1 S VTS1="J"_VTS
+ .S @GLBL@(VTS1,1)=$G(@GLBL@(VTS1,1))+CAV
+ .S @GLBL@("#"_VTS1,1)=$G(@GLBL@("#"_VTS1,1))+1
+ ;
+ ;;I VTS?1"V"1N.N D SUMVHZ(SHIFT,VHZ,VTS,CAV) ; *** 24.03.26
+ ;
+ I $G(MKB) D
+ .S @GLBL@(VTS,1,MKB)=$G(@GLBL@(VTS,1,MKB))+CAV
+ .S @GLBL@(VTS_"#",1,MKB)=$G(@GLBL@(VTS_"#",1,MKB))+1
+ Q
+ ;
+ ;
+SGHZ(HZ) ;
+ N IITRA S ITRA=$$ITRA^W4HZMST(HZ)
+ I '$$^W4CLOSE(HZ),ITRA<.1&(ITRA>-.1) D
+ .N P1TNOPR,BLIPR S BLIPR="",P1TNOPR=""
+ .I $$SHUL^W4HZMST(HZ) D ^W4PCHB(HZ,1)
+ .I $$SHULA^W4HZMST(HZ),'$$SHUL^W4HZMST(HZ) D ^W4PCHB2(HZ)
+ .D SETCLOSE^W4HZMST(HZ)
+ .;;D ^W4SGHB(HZM)
+ Q
+ ;
+ULAM(POS) ;
+ I $G(POS)="" Q ""
+ Q $G(@$$POSULM@(POS))
+ ;
+MZMULAM(HZM,ULAM) ;
+ N POSULM S POSULM=$$POSULM
+ N SMZ S SMZ=0
+ N N S N="" F  S N=$O(@POSULM@(N)) Q:N=""  D
+ .I $G(^(N))'=ULAM Q
+ .S SMZ=SMZ+$$SMZ^W4HZMST(HZM,N)
+ Q SMZ
+ ;
+CHKULAM(HZM,ULAM) ;
+ N POSULM S POSULM=$$POSULM
+ N SCH S SCH=0
+ N N S N="" F  S N=$O(@POSULM@(N)) Q:N=""  D
+ .I $G(^(N))'=ULAM Q
+ .S SCH=SCH+$$SCH^W4HZMST(HZM,N)
+ Q SCH
+ ;
+ASRULAM(HZM,ULAM) ;
+ N POSULM S POSULM=$$POSULM
+ N SAS S SAS=0
+ N N S N="" F  S N=$O(@POSULM@(N)) Q:N=""  D
+ .I $G(^(N))'=ULAM Q
+ .S SAS=SAS+$$SAS^W4HZMST(HZM,N)
+ Q SAS
+ ;
+CAULAM(HZM,ULAM) ;
+ N POSULM S POSULM=$$POSULM
+ N SCA S SCA=0
+ N N S N="" F  S N=$O(@POSULM@(N)) Q:N=""  D
+ .I $G(^(N))'=ULAM Q
+ .S SCA=SCA+$$SCA^W4HZMST(HZM,N)
+ Q SCA
+ ;
+TLULAM(HZM,ULAM) ;
+ N POSULM S POSULM=$$POSULM
+ N STL S STL=0
+ N N S N="" F  S N=$O(@POSULM@(N)) Q:N=""  D
+ .I $G(^(N))'=ULAM Q
+ .S STL=STL+$$STL^W4HZMST(HZM,N)
+ Q STL
+ ;
+POSULM(STAM)
+ Q $$^W4GL("W4POSATR")
+ ;
+SDMSL(STAM) ; 
+ Q $$SDMSL^W4PRM 
+ ; 
+NOMAM(STAM) ; 
+ Q $$NOMAM^W4PRM 
+ ;
+VHZ(HZ) ;
+ I $G(@$$^W4PRM@("RSTGNEW")),$$WOLT^W4HZMST(HZ) Q 4
+ I $G(@$$^W4PRM@("RSTGNEW")),$$HAAT^W4HZMST(HZ) Q 5
+ I $$HZM^W4MSL(HZ),$$TAKEAWAY^W4HZMST(HZ) Q 1
+ I $$HZM^W4MSL(HZ) Q 3
+ Q 2
+ ;
+SHIFT(HZ) ; 
+ N TM S TM=$$DATCB^W4HZMST(HZ)
+ S TM=$P(TM,"  ",2)  
+ S TM=TM*50+$P(TM,":",2) 
+ N SHIFT2 S SHIFT2=$G(@$$^W4PRM@("SHIFT2"))
+ I SHIFT2,TM>(SHIFT2*60+$P(SHIFT2,":"))!(TM<$$SHAAZ^W4PRM*60) Q 2 
+ Q 1 
+ ;
+SUMVHZ(SHIFT,VHZ,VT,SUM)
+ I $G(VHZ)=""!($G(SHIFT)="")!($G(VT)="") Q
+ I SUM>0 D
+ .S @GLBL@("SHOV",SHIFT,VHZ,VT)=$G(@GLBL@("SHOV",SHIFT,VHZ,VT))+SUM
+ .S @GLBL@("#SHOV",SHIFT,VHZ,VT)=$G(@GLBL@("#SHOV",SHIFT,VHZ,VT))+1
+ .I $G(HZM) D
+ ..I $$HZM^W4MSL(HZM),'$$SDMSL^W4PRM,'$$MSLSD^W4PRM Q
+ ..S @GLBL@("#SHOV",SHIFT,VHZ,VT,"SD")=$G(@GLBL@("#SHOV",SHIFT,VHZ,VT,"SD"))+$$SOAD^W4HZMST(HZM)
+ I SUM<0 D
+ .S @GLBL@("SZIC",SHIFT,VHZ,VT)=$G(@GLBL@("SZIC",SHIFT,VHZ,VT))+SUM
+ .S @GLBL@("#SZIC",SHIFT,VHZ,VT)=$G(@GLBL@("#SZIC",SHIFT,VHZ,VT))+1
+ .I $G(HZM) D
+ ..I $$HZM^W4MSL(HZM),'$$SDMSL^W4PRM,'$$MSLSD^W4PRM Q
+ ..S @GLBL@("#SZIC",SHIFT,VHZ,VT,"SD")=$G(@GLBL@("#SZIC",SHIFT,VHZ,VT,"SD"))-$$SOAD^W4HZMST(HZM)
+ Q 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

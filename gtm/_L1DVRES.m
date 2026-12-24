@@ -1,0 +1,5 @@
+%L1DVRES(PORT) ; DEVICE RESET ;  [ 28.10.01  4:41 PM ] [ 13.11.00  9:33 AM ] [ 13.07.00  4:12 PM ]
+ Q
+ I $ZV["4.0" D ^%L1DVR8 Q
+ I $ZV["4.4" D ^%L1DVR16 Q
+ Q

@@ -1,0 +1,2 @@
+WMTMP(STAM) ; [ 10.09.15 13:11 ] [
+ Q $$^W4MAIN("TMPMP")

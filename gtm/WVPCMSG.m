@@ -1,0 +1,29 @@
+WVPCMSG(MES,STR,KOT,GL) ; [ 07.08.16 17:19 ] [ 03.06.15 10:28 ] [ 15.08.11 18:44 ] 
+ N N,A,I,IND,LAB
+ I $G(MES)="" Q
+ Q:$$VCNOPC^W4PRM
+ D ^%L1TS
+ D ^WVHEAD
+ D ^W4MDPPC I $G(PRINT)="" Q "PRINTERNOTDEFINED"
+ I $L($G(STR)) D ^WVPC(STR,1,0) D PC
+ D ^WVPC(MES,1,1)
+ D PC
+ D ^W4CUT(PRINT,%MDP("CUT"))
+ I $$SUPER^W3PRM Q 
+ I $P(KOT,";",2)="xewn" S $P(KOT,";",2)="wzrd"
+ D ^WVHEAD
+ I $L($G(STR)) D ^WVPC(STR,1,0) D PC
+ S LAB="M1PCFT",MAS("EHAD")="NOPROGON" D ^W4CB
+ D ^W4CUT(PRINT,%MDP("CUT"))
+ Q
+ ;
+PC ;
+ D DEFWVPC^WVPC
+ I $G(GL)'="" M @GL=@WVPC
+ N IND,I S N="",I=0 F  S N=$O(@WVPC@(N)) Q:N=""  D
+ .S A=$G(^(N)),I=I+1
+ .S IND=$O(@$$^W4PC@(PRINT,9999999),-1)+1
+ .I I=1 S @$$^W4PC@(PRINT,IND)="" S IND=IND+1
+ .S @$$^W4PC@(PRINT,IND)=A
+ Q
+ 

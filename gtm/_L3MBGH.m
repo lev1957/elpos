@@ -1,0 +1,20 @@
+%L3MBGH ; [ 02/14/99  6:26 AM ] [
+ ;-------------------------------------------------------------------;
+ ;                         <ESC> -  dxfrn z`vl                       ;
+ ;-------------------------------------------------------------------;
+ ;         <CTRL+^> e`  <PGUP> -                `ad sc               ;
+ ;         <CTRL+N> e`  <PGDN> -               mcew sc               ;
+ ;                      <END>  -             dlah seql               ;
+ ;                      <CTRL+HOME>-       dlah zligzl               ;
+ ;                      <HOME> -            jqn zligzl               ;
+ ;                                                                   ;
+ ;                      <F3>   -     dlrnl zvaynn oezip wizrdl       ;
+ ;          <CTRL+F> e` <F8>   -          oein / yetig               ;
+ ;                                                                   ;
+ ;                     <CTRL+E> -           dxey wegnl               ;
+ ;                     <CTRL+G> -           dxey ltkyl               ;
+ ;                     <CTRL+T> -         POP-UP hixtz               ;                       ;
+ ;                     <CTRL+X>  -              oeaygn               ;
+ ;                                                                   ;
+ ;      <ESC> miinrt  e`  <=>   -                 d`ivi              ;
+ ;-------------------------------------------------------------------;

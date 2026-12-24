@@ -1,0 +1,16 @@
+W4SET(PARMAIN,CD) ; [ 23.03.17 09:59 ] [ 20.03.17 11:28 ] [ 
+ N REF S REF=$$REF^W4EZAT(PARMAIN)
+ N SET,NSET,SETOK S SETOK=0
+ I $E(REF)'="^" Q 0
+ ;
+ S SET="" F  S SET=$O(@REF@(SET)) Q:SET=""  D  Q:SETOK
+ .S NSET=$E(SET,2,7) Q:NSET=""
+ .I $D(@$$^W4GL("P1SETA")@(NSET,CD)) S SETOK=NSET
+ ;
+ Q SETOK
+ 
+ 
+ 
+ 
+ 
+ 

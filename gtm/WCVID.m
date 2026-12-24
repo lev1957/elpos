@@ -1,0 +1,3 @@
+WCVID(UID,UCD) ; [ 03.09.10 12:14 ] [
+ I '$$^WCCCD(UID) Q WCC("WUID")
+ Q WCC("OK")

@@ -1,0 +1,80 @@
+W4LKHPRM ; [ 06.07.25 05:14 ] [ 02.07.25 16:33 ] [ 11.07.19 06:19 ] 
+GET ;
+ S MSD=$$GET^%W1PRM("MSD")
+ D PUT^%W3DEB("W4LKHPRM-GET","JB=JB & MSD=MSD")
+ S KTOV=$$H2U^%L1FRM($G(@$$^W4PL@("ESEK",2)))
+ S DOAR=$$H2U^%L1FRM($G(@$$^W4PL@("ESEK",9)))
+ S TEL=$G(@$$^W4PL@("ESEK",3))
+ S ESEK=$G(@$$^W4PL@("ESEK",4))
+ S FAX=$G(@$$^W4PL@("ESEK",5))
+ S EMAIL=$G(@$$^W4PL@("ESEK",6))
+ S PELE=$G(@$$^W4PL@("ESEK",7))
+ S SITE=$G(@$$^W4PL@("ESEK",8))
+ S OPRTRTZ=$G(@$$^W4PL@("OPRTRTZ"))
+ ;;S COORD=$G(@$$^W4PL@("ESEK",10))_"<>READONLY"
+ ;;S LOGO=$G(@$$^W4PL@("LOGO"))
+ ;;S HEIGHT=$G(@$$^W4PL@("LOGO","HEIGHT"))
+ ;;S WIDTH=$G(@$$^W4PL@("LOGO","WIDTH"))
+ ;;S NOHD=$G(@$$^W4PRM@("NOHD"))
+ S MYIP=$G(@$$^W4PRM@("MYIP"))
+ ;;S KOTACNT=$G(@$$^W4PRM@("KOTACNT"))
+ ;;S KOTACNTT=$G(@$$^W4PRM@("KOTACNTT"))
+ ;;S KOTACNTD=$G(@$$^W4PRM@("KOTACNTD"))
+ D PUT^%W3DEB("W4LKHPRM-GET","NOACCSUM=NOACCSUM & WARRPRD=WARRPRD")
+ Q
+ ;
+SAVE(PARAM) ;
+ N (JB,%ARG,%REM,PARAM)
+ S MSD=$$GET^%W1PRM("MSD")
+ D PUT^%W3DEB("W4LKHPRM-SAVE","PARAM=PARAM & JB=JB & MSD=MSD")
+ F II=1:1:$L(PARAM,";") D
+ .N COUP S COUP=$P(PARAM,";",II)
+ .N A,B S A=$P(COUP,"="),B=$P(COUP,"=",2)
+ .Q:$E(A)'?1A  S @A=$$CNWEB^%L1FRM(B)
+ ;
+ S @$$^W4PL@("ESEK",2)=$$INVH^%L1FRM($G(KTOV))
+ S @$$^W4PL@("ESEK",3)=$G(TEL)
+ I '$$^W4LKH S @$$^W4PL@("ESEK",4)=$G(ESEK)
+ S @$$^W4PL@("ESEK",5)=$G(FAX)
+ S @$$^W4PL@("ESEK",6)=$G(EMAIL)
+ S @$$^W4PL@("ESEK",7)=$G(PELE)
+ S @$$^W4PL@("ESEK",8)=$G(SITE)
+ S @$$^W4PL@("ESEK",9)=$$INVH^%L1FRM($G(DOAR))
+ ;;I $G(COORD)["<>" S COORD=$P(COORD,"<>")
+ ;;S @$$^W4PL@("ESEK",10)=$G(COORD)
+ ;;S @$$^W4PL@("LOGO")=$$FUNC^%LCASE(LOGO)
+ ;;S @$$^W4PL@("LOGO","HEIGHT")=HEIGHT
+ ;;S @$$^W4PL@("LOGO","WIDTH")=WIDTH
+ ;;S @$$^W4PRM@("NOHD")=NOHD
+ S @$$^W4PL@("OPRTRTZ")=OPRTRTZ
+ S @$$^W4PL@("TRDDP")=4
+ S @$$^W4PRM@("MYIP")=$$FUNC^%LCASE(MYIP)
+ ;;S @$$^W4PRM@("KOTACNT")=KOTACNT
+ ;;S @$$^W4PRM@("KOTACNTT")=$$INVH^%L1FRM(KOTACNTT)
+ ;;S @$$^W4PRM@("KOTACNTD")=KOTACNTD
+ Q 1
+ ;
+ESEK ;
+ I '$$^W4TZ(ESEK) S %SC("ER")=1
+ Q
+ ;
+SETOPRTRTZ(OPRTRTZ) ; 
+ N OLD S OLD=$G(@$$^W4PL@("OPRTRTZ"))
+ I OLD,$L(OLD)>6,$$^W4TZ(OLD) Q
+ I $L($G(OPRTRTZ))<6 Q
+ S @$$^W4PL@("OPRTRTZ")=OPRTRTZ 
+ Q 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

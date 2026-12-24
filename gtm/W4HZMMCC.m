@@ -1,0 +1,312 @@
+W4HZMMCC ; DOCH HAZMANOT;   [ 13.06.23 16:56 ] [ 10.04.22 15:44 ] [ 21.02.22 06:35 ] 
+ N (JB,%ARG,%REPN)
+ S $ZT="S zr=$R X ^ZT  ZG "_$ZL_":ERWB^%L1X"
+ Q:'$G(JB)
+ K ^D
+ I '$D(@$$^W4GL("P1IR")@(0)),$D(@$$^W4GL("P1IR"))>9 D
+ .S @$$^W4GL("P1IR")@(0)="TAKEAWAY"
+ ;
+ S %REPN=$G(%ARG("REPN")) Q:%REPN=""
+ K @$$^%W1GLPRM
+ S @$$^%W1GLPRM@("BEGIN")=1
+ S @$$^%W1GLPRM@("REPN")=%REPN
+ ;
+ S TMPIR=$$^W4MAIN("TMPIR") K @TMPIR
+ N IRS S IRS="" F  S IRS=$O(@$$^W4GL("P1IR")@(IRS)) Q:IRS=""  D
+ .N IR1 S IR1=$G(^(IRS))
+ .I $L(IR1) D
+ ..S @TMPIR@(IR1)=IRS
+ ..I IR1="dewz gzt" S IR1="deewz gzt" S @TMPIR@(IR1)=IRS
+ Q
+ ;
+ ;
+TRH ;
+ S ^|$$^W3MAIN|DD("METRH")=METRH
+ S ^|$$^W3MAIN|DD("ADTRH")=ADTRH
+ I DATH<METRH S OK=0 Q
+ I DATH>ADTRH S OK=2 Q
+ Q
+ ;
+ ;
+HZM ;
+ S ^|$$^W3MAIN|DD(HZM)=""
+ S TMPIR=$$^W4MAIN("TMPIR")
+ S MSDHZ=$G(@GLOB)
+ ;
+ S MSDR=$$GETP^%W1PRM("MSDR")
+ ;
+ S MKR=$$MKR^W3HZMST(HZM) I MKR'=98 S OK=0 Q
+ ;
+ S ^|$$^W3MAIN|DD(HZM,"MSDHZ")=MSDHZ
+ S ^|$$^W3MAIN|DD(HZM,"MSDR")=MSDR
+ I MSDR,'$$BELONG2MSDR^W3ORDLS(MSDR,MSDHZ) S OK=0 Q
+ ;
+ S BAIT=$$HOME^W3HZMST(HZM),DIRA=$$FLOOR^W3HZMST(HZM)
+ I BAIT,DIRA S BAIT=BAIT_"/"_DIRA
+ S ADR=BAIT_" "_$$KTV^W3HZMST(HZM)
+ ;
+ S IR=$$CITY^W3HZMST(HZM)
+ S IR=$$RPL^%L1FRM(IR,"HD_","")
+ ;
+ S (AZOR,AZOR1)=""
+ ;
+ S NMB=$$NMB^W3HZMST(HZM)
+ S TRH=$$DAT^W3HZMST(HZM)
+ S SHAA=$$SHAA^W3HZMST(HZM)
+ S SHAA=$P($P(SHAA,":",1,2)," ")
+ ;
+ S LKHN=$$LKHN^W3HZMST(HZM)
+ I 'LKHN S LKHN=$$NMB^W3HZMST(HZM)
+ S MKBL=$$MKBL^W3HZMST(HZM)
+ S ZMANK=$$DATCB^W3HZMST(HZM)
+ S SUGT=$$CODTS^W3HZMST(HZM)
+ S DMSH=$$DMSH^W3HZMST(HZM)
+ S TSHL=$$TSHL^W3HZMST(HZM)
+ ;
+ N DTH S DTH=$$^%L1DC(TRH,3)
+ I SHAA<6 S DTH=DTH-1
+ I METRH,DTH<METRH S OK=0 Q
+ I ADTRH,TRH>ADTRH S OK=0 Q
+ ;D D(.1)
+ ;I DTH<METRH S OK=0 Q
+ ;D D(.2)
+ ;I DTH>(ADTRH+1) S OK=0 Q
+ ;D D(.3)
+ ;I DTH=(ADTRH+1),SHAA'<$$SHAAZ^W4PRM!'$$^W4SHAAZ S OK=0 Q
+ ;I DTH=METRH,SHAA<6 S OK=0 Q
+ ;D D(.4)
+ ;
+ N REPDAYS S REPDAYS=$$GETP^%W1PRM("REPDAYS")
+ S ^DD(HZM,"REPDAYS")=REPDAYS
+ I REPDAYS,'$E(REPDAYS,$$^%L1DC(DTH,8)) S OK=0 Q
+ ;
+ I $$^W4ISCDLK(LKHN) S NMB=LKHN
+ N NMB1 S NMB1=$TR(NMB,"-","")
+ D D(.5)
+ I $$TAW^W4DLPK(NMB) S SUGS=$$TAW
+ ;
+ S IR=$$SPA^%L1FRM($G(IR))
+ I IR="" S IR="TAKEAWAY"
+ I IR="eti aia` lz" S IR="aia` lz"
+ I IR["milyexi" S IR="milyexi"
+ ;
+VIBMKBL ;
+ D D(2)
+ I $G(MEMKBL),$G(ADMKBL),MKBL<MEMKBL!(MKBL>ADMKBL) S OK=0 Q
+ S MKBL1=$$^W4GNAME(MKBL)
+ ;
+ I ADSHAA>24,ADSHAA<40,$$^W4SHAAZ,SHAA<$$SHAAZ^W4PRM,$$^%L1DC($P(ZMANK,"  "),3)=METRH S OK=0 Q
+ I MESHAA[":"!(ADSHAA[":"),MESHAA<40,ADSHAA<40 S OK=$$VIBTIME^%W1PCP(MESHAA,ADSHAA,SHAA) Q:'OK
+ I MESHAA'[":",ADSHAA'[":" D
+ .S SHAA1=$S($$^W4SHAAZ&(SHAA<$$SHAAZ^W4PRM)&(ADSHAA>24):SHAA+24,1:SHAA)
+ .I SHAA1<MESHAA!(SHAA1'<ADSHAA) S OK=0 Q
+ D D(3)
+ ;
+ N STS,I D MVT
+ S QUERY=$G(QUERY)
+ ;
+TS ;
+ D D(7)
+ S x1=DMSH,x2=TSHL,x3=1
+ Q
+ ;
+ ;
+TAW(STAM) ;
+ N N,OK S N="",OK=0
+ F  S N=$O(@$$^W4GL("SUGS")@(N)) Q:N=""  D  Q:OK
+ .I $TR(^(N),". ","")="TAW"!($TR(^(N),". ","")="TAKEAWAY") S OK=1
+ Q N
+ ;
+ ;
+MVT ;
+ S MVT(1)="onefn"
+ S MVT(2)="wiy"
+ S MVT(3)="`-k"
+ S MVT(4)="dtwd"
+ S MVT(5)="yelz"
+ Q
+ ;
+ ;
+PRM ;
+ S MENMB=$G(%ARG("MENMB"))
+ S ADNMB=$G(%ARG("ADNMB")) I 'ADNMB S ADNMB=999
+ S MESUGS=$G(%ARG("MESUGS"))
+ S ADSUGS=$G(%ARG("ADSUGS")) I 'ADSUGS S ADSUGS=99999
+ S MEMKBL=$G(%ARG("MEMKBL"))
+ S ADMKBL=$G(%ARG("ADMKBL")) I 'ADMKBL S ADMKBL=99999
+ S MEMKR=$G(%ARG("MEMKR"))
+ S ADMKR=$G(%ARG("ADMKR")) I 'ADMKR S ADMKR=99999
+ S MESHAA=$G(%ARG("MESHAA"))
+ S ADSHAA=$G(%ARG("ADSHAA"))
+ I 'ADSHAA S ADSHAA=99
+ I ADSHAA<MESHAA S ADSHAA=ADSHAA+24
+ S MESUGT=$G(%ARG("MESUGT"))
+ S ADSUGT=$G(%ARG("ADSUGT")) I 'ADSUGT S ADSUGT=99
+ Q
+ ;
+TAKEAWAY(IR) ;
+ I $TR(IR," .","")'="TAKEAWAY",$TR(IR," .","")'="TAW" Q 0
+ Q 1
+ ;
+D(NOM) ; 
+ S ^|$$^W3MAIN|D(HZM)=NOM 
+ Q 
+ ;
+SUGT1(SUGT) 
+ ;;S ^AA("W1PCP","SUGT",SUGT)=""
+ N DLM S DLM=" "
+ N SUGT1
+ N J S SUGT1="" F J=1:1:$L(SUGT,DLM) D
+ .N SUG S SUG=$P(SUGT,DLM,J) Q:'SUG
+ .S SUGT1=$G(@$$^W4GL("W3SUGTS")@(SUG))_" "_SUGT1
+ Q SUGT1
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

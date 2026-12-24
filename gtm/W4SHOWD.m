@@ -1,0 +1,9 @@
+W4SHOWD(PRM) ; [ 01.10.17 12:27 ] [ 09.04.16 13:30 ] [ 06.09.14 16:34 ] [
+ D PUT^%W3DEB("W4SHOWD","PRM=PRM")
+ ;;S ^D("PRM0")=PRM
+ ;;S ^D("PRM")=$$DCR^%W1ENCRL(PRM)
+ Q $$DCR^%W1ENCRL(PRM)
+ 
+ 
+ 
+ 

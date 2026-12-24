@@ -1,0 +1,108 @@
+%W1FREPX(COD,FMT) ; [ 25.12.18 10:08 ] [ 06.10.16 19:34 ] [ 29.09.16 11:07 ] 
+ N (JB,%ARG,%REM,COD,FMT)
+ I $G(@$$^W4PRM@("NOEXCEL")) Q
+ N $ZT S $ZT="S zr=$R X ^ZT  ZG "_$ZL_":SVER^%L1X"
+ D ^%L1TS
+ D ^%W1ARG
+ D TMPREP^%W1FREP
+ D GLHD^%W1FREP(COD)
+ ;
+ I $G(FMT)="" S FMT="txt"
+ S FL=$$FL(COD,FMT)
+ I $G(TOT) S FL=FL_"S"
+ S FLCSV=FL_"."_FMT1
+ D PUT^%W3DEB("W1FREPX","COD=COD & FMT=FMT & FLCSV=FLCSV")
+ N A,B,I,J,RZD
+ S ^LEVDEB("FLCSV")=FLCSV
+ D OPEN(FLCSV)
+ ;;C FLCSV:(DELETE)
+ ;;O FLCSV:(REWIND:NEWVERSION:WRITE)
+ ;
+ D GETMRKV^%W1FREP(COD)
+ ;
+ ;;ZWR MRKV
+ ;
+ S B="",PRKAV=0
+ N ST
+ S ST="" F  S ST=$O(MRKV(ST)) Q:ST=""  Q:BEGG&(ST'<BEGG)  D
+ .I $$KAV^%W1FREP(ST) S PRKAV=1-PRKAV,PRVHD=0 Q
+ .S J=0 S B="",PR=0
+ .S RKV="" F  S RKV=$O(MRKV(ST,RKV)) Q:RKV=""  D
+ ..I PRKAV,'PR,COD="W4TOT" S B=B_$$RKV^%W1PCEX("",FMT)_$$RKV^%W1PCEX("",FMT) S PR=1
+ ..S ZN=$$SPA^%L1FRM($G(MRKV(ST,RKV)))
+ ..I $G(MRKV(ST,RKV,"FLD")) D
+ ...S ZN=$G(@TMPREP@("P",+ZN))
+ ..;;I PRKAV,'$G(MRKV(ST,RKV,"PRVERT")) Q
+ ..S B=B_$$RKV^%W1PCEX(ZN,FMT)
+ .S B=$E(B,1,$L(B)-1) Q:B=""
+ .U FLCSV W B,!
+ ;
+ S BG="",RZD="\"
+ F  S BG=$O(@TMPREP@("G",BG)) Q:BG=""  D
+ .N A S A=$G(^(BG))
+ .S B=$$RKV^%W1PCEX("",FMT)
+ .N J,F S J=0,F=0
+ .S N="" F  S N=$O(MRKV("G",N)) Q:N=""  D
+ ..S J=J+1
+ ..N FLD S FLD=0
+ ..I $G(MRKV("G",N,"FLD")) S FLD=1
+ ..I FLD D
+ ...S F=F+1
+ ...S B=B_$$RKV^%W1PCEX($P(A,RZD,F),FMT)
+ .S B=$E(B,1,$L(B)-1)
+ .;;U 0 W B,! H 1 ;
+ .U FLCSV W B,!
+ ;
+ C FLCSV
+ ;
+ ;;ZSY "unix2dos "_FLCSV
+ ;ZSY "zip -j "_FL_" "_FLCSV
+ Q
+ ;
+DIRL(STAM) ;
+ N WEBL S WEBL=$$WEBL^W3MAIN
+ I $E(WEBL,$L(WEBL))'="/" S WEBL=WEBL_"/"
+ N DIR,MSD
+ S MSD=+$$GETP^%W1PRM("MSD")
+ S DIR=WEBL_MSD_"/"
+ Q DIR
+ ;
+DIRWEB(STAM) ;
+ N WEB S WEB=$$WEB^W3MAIN
+ S:WEB="" WEB="."
+ I $E(WEB,$L(WEB))'="/" S WEB=WEB_"/"
+ N DIR S DIR=WEB_+$$GET^%W1PRM("MSD")_"/"
+ Q DIR
+ ;
+KAVSIK(A)
+ I A?1"=="."="1"*"1"=".E,A?.P Q 1
+ Q 0
+ ;
+FL(COD,FMT)
+ N DIR S DIR=$$DIRL
+ N MRKZ S MRKZ=""
+ I $G(@$$^W4GL("MERKAZ")) S MRKZ="_"_^("MERKAZ")_"_"
+ N IND S IND=COD_MRKZ_$$^W4MYDVN
+ S FMT1=$$FMT^%W1PCEX(FMT)
+ N SHCSV
+ S SHCSV=""
+ I FMT1="csv" D
+ .S SHCSV=$O(@$$^W4MAIN("TMPCSV")@(IND,FMT1,9999999),-1)+1
+ .S @$$^W4MAIN("TMPCSV")@(IND,FMT1,SHCSV)=$H
+ Q DIR_IND_"_"_SHCSV
+ ;
+OPEN(FLCSV) ;
+ N $ZT S $ZT="D SVER^%L1X G EOPEN"
+ O FLCSV:(REWIND:NEWVERSION:WRITE:SYSTEM="rwx":GROUP="rw":WORLD="r")
+EOPEN Q
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

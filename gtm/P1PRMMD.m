@@ -1,0 +1,28 @@
+P1PRMMD ;     [ 08.08.02  8:49 AM ] [ 07.08.02  3:13 PM ] [ 23.12.01  3:38 PM ]
+ ; --- PARAMETRIM LE MODEM
+ N (%UPRCOD,%XMSG,%XMSGV,%XMSGN,%CV,%POSIC,%HBRY) D ^%L1C
+ S BF1=$P($G(^PL("BF")),"<>"),BF2=$P($G(^PL("BF")),"<>",2)
+ S MDPORT=$G(^PL("MDPORT"))
+ S P1PRMT=$G(^PL("PRMT"))
+ S MDXON=$G(^PL("MDXON"))
+ S INMD=$G(^P1PRM("INMD"))
+ S DELAY=+$G(^PL("MDDELAY"))
+ S MDLOW=+$G(^PL("MDLOW"))
+ S MDRING=+$G(^PL("MDRING"),1)
+ S MDPSNS=$G(^PL("MDPSNS"))
+V S %SC("A")="",%SCRN="P1PRMMD" D ^%L1SC
+Z S %GETIN=2,%GET=" 0 - miepiy lhal , 2 - rval , 1 - owzl #1" D N^%L1GET K %GETIN
+ I "012"'[%S!'$L(%S) G Z
+ Q:%S=0
+ I %S=1 G V
+ S ^PL("MDPORT")=MDPORT
+ S ^PL("PRMT")=P1PRMT
+ S ^PL("MDXON")=MDXON
+ S ^P1PRM("INMD")=INMD
+ S ^PL("BF")=BF1_"<>"_BF2
+ S ^PL("MDTONE")="T"
+ S ^PL("MDDELAY")=DELAY
+ S ^PL("MDLOW")=MDLOW
+ S ^PL("MDRING")=$S(MDRING<1:1,1:MDRING)
+ S ^PL("MDPSNS")=MDPSNS
+ Q

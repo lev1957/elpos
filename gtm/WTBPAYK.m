@@ -1,0 +1,27 @@
+WTBPAYK(HZM,SUM,TBCARD) ; [ 27.11.23 13:03 ] [ 26.03.14 12:51 ] [ 13.01.14 13:59 ] 
+ N (JB,%ARG,%REM,HZM,SUM,TBCARD,TBVL)
+ I $G(TBCARD)="" S TBCARD=0
+ S SUM=+$G(SUM)
+ S TBER=0,TBER1="" K TBVL
+ ;;S @$$^W4GL("WTBPROT")@($$^W4DZ,HZM,TBCARD,SUM)=$ZD($H,"DD.MM.YY  24:60")
+ S H=$$^W4DZ
+ S VL=$TR($J("",20)," ","-")_"\"_HZM_"\"_TBCARD_"\"_SUM_"\"_$ZD($H,"DD.MM.YY  24:60")
+ D ^WTBPROT("HZM",VL)
+ ;
+ I SUM<0 Q $$^WTBCANC(HZM,TBCARD,-SUM)
+ ;
+M D ^WTBASKAN(HZM,"DEBCARD",TBCARD,SUM)
+ ;
+ I $G(TBVL("ERR")) Q TBVL("ERR")_"*"_$G(TBVL("ERRDESC"))
+ I '$D(TBVL) Q "-.2* dgcp dzli`y e` dlawzd `l daeyz"
+ ;
+ D ^WTBPC(HZM,.TBVL,0)
+ ;
+ F I=1:1 Q:'$D(TBVL(I))  D
+ .I $G(TBVL(I,"DISCOWNER"))="RESTAURANT",$G(TBVL(I,"SUM")) S TBVL("DISCORD")=TBVL(I,"SUM")
+END Q TBER_"*"_TBER1
+ ;
+ 
+ 
+ 
+ 

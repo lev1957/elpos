@@ -1,0 +1,34 @@
+WCGETANS ; [ 08.03.18 10:17 ] [ 29.08.10 07:30 ] [
+ K WCM N A,COD,LN,ST,NP,I,J,RKV,ER
+ S RES=0
+ ;
+ U $$^WCPORT:(NOWRAP:NOECHO:NOESC:NOCENABLE:PASTHRU:TERM=$C(13,10))
+ S NP=$O(@$$^WCGP@(+$H,JB,9999999),-1)+1
+ S (COD,LN)="",ER=0
+ R *A:@$$^WCG@("TOUT") E  S ER=6 G ER
+ S ST=$C(A)
+ F  R *A:1 Q:'$T  Q:$C(A)="~"  S ST=$E(ST,$L(ST)-6,$L(ST))_$C(A)
+ I $C(A)'="~" S ER=1 G ER
+ F I=$L(ST):-1:1 Q:$E(ST,I)'?1N  S LN=$E(ST,I)_LN
+ I I<3 S ER=2 G ER
+ S COD=$E(ST,I-2,I)
+ I COD'?3U S ER=3 G ER
+ S @$$^WCGP@(+$H,JB,NP,"RCV","H")=$P($H,",",2)
+ S ST="",J=0,J1=0,RKV="",DRKV="",WCM(0)=COD
+ S @$$^WCGP@(+$H,JB,NP,"RCV",J1)=WCM(0)
+ ;
+CYC S J=J+1 I J>LN G EC
+ R *A:1 E  S ER=4 G ER
+ I $C(A)="E" S J1=J1+1 G EC
+ S RKV=RKV_$C(A) G CYC
+EC ;
+ S DRKV=$$^WCDCR(RKV)
+ S @$$^WCGP@(+$H,JB,NP,"RCV",J1)=DRKV
+ S WCM(J1)=DRKV,(RKV,DRKV)=""
+ I J<LN G CYC
+ S RES=WCC("OK")
+ C $$^WCPORT
+ U 0 Q
+ ;
+ER S RES=WCC("NOCON"),@$$^WCGP@(+$H,JB,NP,"ER")=RES_"\"_ER C $$^WCPORT U 0 Q
+ 

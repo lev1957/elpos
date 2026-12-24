@@ -1,0 +1,86 @@
+W4SNDPOS(JB,DT) ; [ 17.12.26 01:31 ] [ 07.07.26 16:34 ] [ 06.07.26 15:57 ] 
+ N (JB,%ARG,%REM,DT)
+ N $ZT S $ZT="S zr=$R X ^ZT  ZG "_$ZL_":SVER^%L1X"
+ ;
+ N TMP S TMP=$$^W4MAIN("TMP") K @TMP
+ ;
+ N LK S FDBPOS=DT_"^"
+ N MSD S MSD=$G(@$$^W4PRM@("WEB","MSD"))
+ ; 
+ S HZ="" F  S HZ=$O(@$$^W4REF@(DT,HZ)) Q:HZ=""  D
+ .N OK S OK=0
+ .N A S A=$G(@$$^W4ORD@(HZ,"CB"))
+ .S NMB=$$NMB^W4HZMST(HZ)
+ .S DATCB=$$DATCB^W4HZMST(HZ)
+ .S SHAA=$P(DATCB,"  ",2)
+ .S DATCB=$P(DATCB,"  ")
+ .N INDJB S INDJB=$O(@$$^W4ORD@(HZ,"JB",""))
+ .S EMDA=""
+ .I INDJB S EMDA=$P($G(@$$^W4ORD@(HZ,"JB",INDJB)),"\",2)
+ .I 'EMDA S EMDA=$$POS^W4HZMST(HZ)
+ .I $$PAPJ^W4PRM,EMDA'=80 Q
+ .S MKBL=$$MKBL^W4HZMST(HZ)
+ .S MKBL1="" I MKBL S MKBL1=$$^W4NAME(MKBL)
+ .S TS=$$TSHL^W4HZMST(HZ)
+ .N MZ,AV,CA,ASR
+ .S MZ=$$MZM^W4HZMST(HZ)
+ .S AV=$$CHK^W4HZMST(HZ)
+ .S CA=$$CA^W4HZMST(HZ)
+ .S ASR=$$ASR^W4HZMST(HZ)
+ .S FDBPOS=FDBPOS_EMDA_"~"_NMB_"~"_HZ_"~"_DATCB_"~"_SHAA_"~"_MKBL1_"~"_TS_"~"_MZ_"~"_AV_"~"_CA_"~"_ASR_"^"
+ .I $L(FDBPOS)>1500 D SNDPOS(MSD,DT,FDBPOS) S FDBPOS=DT_"^" H .5
+ ;
+ I $L(FDBPOS)>6 D SNDPOS(MSD,DT,FDBPOS)
+ K @TMP
+ Q  ;
+ ;
+ ;
+SNDPOS(MSD,DT,FDBPOS) ;
+ S SH=$G(SH)+1
+ N FILEINT S FILEINT="tmppos"_MSD_"_"_DT
+ N URLT S URLT=$$OU^W3ASKURL_"w3anspos.jsp?"
+ S MSDR=$G(@$$^W4PRM@("WEB","MSDR"))
+ I 'MSDR S MSDR=$G(@$$^W4PRM@("IT4WEB","MSDR"))
+ N PRM S PRM="MSDR="_MSDR_"&MSD="_$G(@$$^W4PRM@("WEB","MSD"))_"&PSW="_$G(@$$^W4PRM@("WEB","PSW"))_"&SH="_SH
+ S FDBPOS=$$CLWEB^%L1FRM(FDBPOS)
+ D SEND(FILEINT,URLT,PRM,FDBPOS)
+ Q
+ ;
+ ;
+SEND(FILEIN,URL,PRM,FDB)
+ D SEND^W3ASKFD1(FILEIN,URL,PRM,FDB)
+ Q 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

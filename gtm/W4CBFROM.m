@@ -1,0 +1,3 @@
+W4CBFROM(STAM) ; [ 01.08.09 11:31 ] [
+ I $$GET^%W1PRM("CB") Q 1
+ Q 0

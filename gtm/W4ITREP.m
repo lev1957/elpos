@@ -1,0 +1,132 @@
+W4ITREP ;  [ 29.01.25 06:20 ] [ 26.09.24 18:20 ] [ 16.08.22 12:12 ] 
+ I $G(JB)="" W "JB NOT DEFINED !" Q
+ N MSDR,W3MSDR,TMP,TMPSN
+ S MSDR=$G(%ARG("MSDR"))
+ S W3MSDR="^|$$^W3MAIN|W3MSDR"
+ I MSDR="" W "MSDR NOT DEFINED !" Q
+ S GLMSD=$$^W4GL("TMPMSD") K @GLMSD
+ N N S N="" F  S N=$O(@W3MSDR@(MSDR,N)) Q:N=""  D
+ .S @GLMSD@(N)=$G(^|$$^W3MAIN|W3MSD(N))
+ ;
+ D ^%W1ARG
+ S $ZT="S zr=$R X ^ZT  ZG "_$ZL_":ERWB^%L1X"
+ D ^W4IN K %L1PC S SHL=""
+ ;
+ K %L1PC
+ S %REPN="ITREP"
+ S %REPN("TRH","NM")=$$TV^%W1DICT($$^%W1LNG,"DATE")
+ S %REPN("PRTN")=$$^%W1JB
+ S %REPN("MSDR")=MSDR
+ ;
+ K @$$^%W1GLPRM
+ M @$$^%W1GLPRM@("REPN")=%REPN
+ S @$$^%W1GLPRM@("BEGIN")=1
+ Q
+ ;
+ ;
+DAT ;
+ I DT<METRH S OK=0 Q
+ I DT>ADTRH S OK=2 Q
+ N REPDAYS S REPDAYS=$$GETP^%W1PRM("REPDAYS")
+ I REPDAYS,'$E(REPDAYS,$$^%L1DC(DT,8)) S OK=0 Q
+ S TRH=$ZD(DT,"DD.MM.YY")
+ S YYMM=$ZD(DT,"YYMM")
+ D PUT^%W1PRM("PCPDAT",TRH)
+ Q
+ ;
+MSD ;
+ I '$G(MSD) Q
+ ;;I $D(^|$$^W3MAIN|W4ITREP(MSDR,DT,MSD))<10 D  ; ***
+ .D ^W4NETUPD(MSDR,DT,DT,MSD)
+ S MSD1=$$MSD^W3R(MSD)
+ N GAPNET S GAPNET=$$GAPNET^W4MNYALL(DT,MSD)
+ N MNYALL S MNYALL=$G(^|$$^W3MAIN|W4MNYALL(DT,MSD))
+ N PD1 S PD1=$P(MNYALL,"\")
+ N CR1 S CR1=$P(MNYALL,"\",2)
+ N TOT S TOT=PD1+CR1
+ ;
+ ;;I +GAPNET'=+TOT!'TOT D  ; ***
+ .D ^W4NETUPD(MSDR,DT,DT,MSD)
+ Q
+ ;
+ ;
+PAR ;
+ S OK=1
+ ;;I $G(MEPRT),PAR<MEPRT S OK=0 Q
+ ;;I $G(ADPRT),PAR>ADPRT S OK=2 Q
+ ;
+ S PRT1=$$PRT1(PAR)
+ Q:OK'=1
+ ;
+ N A S A=$G(@GLOB)
+ N J F J=1:1:2 S @("x"_J)=$P(A,"*",J)
+ Q
+ ;
+PRT1(PAR) ;
+ N CD,CD1,CD2,PRT1
+ S CD1=$P(PAR,"-")
+ S CD2=$P(PAR,"-",2)
+ ;
+ I 'CD2 D
+ .S PRT=CD1,PRT1=$$SHEM^W4P(CD1)
+ .S SUG=$$SUG^W4P(PRT)
+ .S SUG1=$$SUG1^W4P(PRT)
+ ;
+ I CD2 D
+ .S PRT=CD2
+ .S PRT1=$$SHEM^W4P(PRT)
+ .S SUG=$$SUG^W4P(PRT)
+ .S SUG1=$$SUG1^W4P(PRT)
+ ;
+ I SUG<MESUG!(SUG>ADSUG) S OK=0 Q ""
+ I PRT<MEPRT!(PRT>ADPRT) S OK=0 Q ""
+ ;
+ S PRT1=$$RPL^%L1FRM(PRT1,"()"," ")
+ S PRT1=$$RPL^%L1FRM(PRT1,"[]"," ")
+ Q PRT1
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

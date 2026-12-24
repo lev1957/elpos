@@ -1,0 +1,47 @@
+W4HZC ; [ 10.07.23 09:23 ] [ 09.07.23 11:00 ] [ 
+ N $ZT S $ZT="S zr=$R X ^ZT  ZG "_$ZL_":SVER^%L1X"
+ Q:'$D(JB)
+ D ^%W1ARG
+ ;
+ K %L1PC
+ S %REPN="W4HZC"
+ S %REPN("DAT","NM")=$$TV^%W1DICT($$^%W1LNG,"DATE")
+ S %REPN("PRTN")=$$^%W1JB
+ ;
+ K @$$^%W1GLPRM
+ M @$$^%W1GLPRM@("REPN")=%REPN
+ S @$$^%W1GLREP@("MIUN","PROG")="GET^W4HZC"
+ S @$$^%W1GLPRM@("BEGIN")=1
+ Q
+ ;
+ ;
+DT ;
+ S DAT=$ZD(DT,"DD.MM.YY")
+ Q
+ ;
+GET ;
+ N DAT1,DAT2
+ S DAT1=$ZD(MEDAT,"DD.MM.YY"),DAT2=$ZD(ADDAT,"DD.MM.YY")
+ S MEHZM=1,ADHZM=99999999
+ S MESUM=MEx1
+ S ADSUM=ADx1 
+ D GET^W4HZCA
+ S %L1PC("CONTINUE")=""
+ Q
+ ;
+IND ;
+ Q
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

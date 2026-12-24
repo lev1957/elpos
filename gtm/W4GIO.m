@@ -1,0 +1,3 @@
+W4GIO(STAM) ; [ 02.09.11 08:02 ] [ 25.11.08 06:49 ] [
+ ;;Q "^[$$^W3MAIN]W4INOUT"
+ Q "^[$$^W3MAIN]W4INOUT($$^W4DZ)"

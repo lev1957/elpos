@@ -1,0 +1,8 @@
+W4OPNWND(STAM) ; [ 02.01.18 13:59 ] [ 26.11.17 10:19 ] [ 25.11.17 11:32 ] 
+ I $$^W4SMALL Q 0
+ I $$^W4TABLET Q 0
+ Q +$$GETP^%W1PRM("OPNWND")
+ 
+ 
+ 
+ 

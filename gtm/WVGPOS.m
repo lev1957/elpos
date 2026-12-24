@@ -1,0 +1,23 @@
+WVGPOS ; ADD CARD ORDER [ 18.08.11 13:19 ] [ 14.08.11 09:27 ] [ 25.05.09 12:06 ]
+ N STR,STROU S RES=0
+ K V1V
+ S STR=@$$^W4GL("WVG")@("RID")_"#"_@$$^W4GL("WVG")@("PID")
+ S STR="STP"_$L(STR)_"~"_STR
+ S RES=$$^WVCON(STR)
+ I RES'=V1C("OK") D ^WVGM(RES) D CLOSE^WVCON Q
+ D GETANS I RES'=V1C("OK") D ^WVGM(RES) Q
+ I $G(V1M(0))="ERR" S RES=V1C("GENERR") Q
+ S @$$^WVG@("RSNAME")=V1M(1)
+ S @$$^WVG@("RSADDR")=V1M(2)
+ S @$$^WVG@("RSPHONE")=V1M(3)
+ S @$$^WVG@("HEAD")=V1M(4)
+ S @$$^WVG@("APP")=V1M(5)
+ S @$$^WVG@("RCOPY")=V1M(6)
+ S @$$^WVG@("RETRY")=V1M(7)
+ S @$$^WVG@("KEYPAD")=V1M(8)
+ S RES=V1C("OK")
+ Q
+ ;
+GETANS ;
+ D ^WVGETANS
+ Q

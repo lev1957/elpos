@@ -1,0 +1,18 @@
+W1BDJBAR ; [ 09.05.17 18:43 ] [ 05.10.15 09:30 ] [ 27.08.15 08:39 ] 
+ S PATH=^W3MAIN("WEBL")
+ S HIP=PATH_"w*.jsp"
+CYC S FL=$ZSEARCH(HIP) I FL'="" D BDK G CYC
+ Q
+BDK ;
+ O FL:(REWIND:READONLY)
+ S I=0,FIRST=1,I1=0,I2=0
+ F  U FL R A Q:$ZEOF  D
+ .S I=I+1
+ .I A["<script",FIRST S I2=I S FIRST=0 Q
+ .I A["w1jbarg.jsp" S I1=I I I1>I2,I2 U 0 W FL,!
+ C FL
+ Q
+ ;
+ 
+ 
+ 

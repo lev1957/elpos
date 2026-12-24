@@ -1,0 +1,14 @@
+%L1SFCR ; CREATE A PROGRAM TEMPLATE [ 07/09/96 12:26 PM ]
+  N (%UPRCOD,%XMSG,%XMSGV,%XMSGN,%CV,%POSIC) D ^%L1C
+  S %LC("PROG")="P2EZM"
+  S %LC("PROGNAME")="TEST PROGRAM"
+  S %LC("FRST")="MUZAR"
+  S %LC("FRST1")="MUZAR1"
+  S %LC("TMP")="^TEMP($P,""EZ"")"
+  S %LC("TMP1")="^TEMP($P,""EZ"""
+  S %LC("GLB")="^P1EZI(MUZAR)"
+  S %LC("GLB1")="^P1EZI(MUZAR"
+  S %LC("GLBN")="$$SHEM^P1P(%NXN)"
+  K ^TMPS111($J),^S110($J)
+  S I1=0
+  X "ZR  ZL %L1SFCRT F II=2:1 S A=$T(+II) Q:A=""""  W !,A ";S B=$$RPLA^%L1FRM(A,""%LC"",""{"",""}"") I B'="""" S I1=I1+1,^TMPS111($J,I1)=B"

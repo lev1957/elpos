@@ -1,0 +1,20 @@
+W4DMSH(DLV) ; [ 13.06.23 16:49 ] [ 27.07.17 13:47 ] [ 
+ N (JB,%ARG,DLV) ;
+ S HZM=$$GETP^%W1PRM("HZM")
+ S NMB=$$GETP^%W1PRM("NMB")
+ I $$^W4MSD(NMB) Q DLV
+ I $$^W4CLOSE(HZM) Q DLV
+ I $$HZMLAK^W3HZMST(JB)["W" Q DLV
+ ;
+ I '$D(@$$^W4TMPORD) Q DLV
+ ;
+ ;;Q $$DMSH^W3HZMST(JB) ; -- 13.06.23
+ Q $$DMSHMSD^W3HZMST(JB)
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

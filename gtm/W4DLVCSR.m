@@ -1,0 +1,84 @@
+W4DLVCSR(STAM) ; [ 16.03.22 15:08 ] [ 25.01.22 13:05 ] [ 18.09.18 17:05 ] 
+ ; --------------  DLVCSR = 1 - MISHLOHIM MI KUPA (DLV)
+ ; --------------  DLVCSR = 2 - CALL CENTER (DLVWEB)
+ ; --------------  DLVCSR = 0 OR "WEB" - MISHLOHIM ON LINE
+ N DLVCSR
+ I $G(%ARG("DLVCSR"))'="" Q %ARG("DLVCSR")
+ I $$TELEPHONE^W4PRM D PUT^%W1PRM("DLVCSR",2) Q 2
+ I $$CCWEBR^W4PRM D KILL^%W1PRM("DLVCSR") Q 0
+ S DLVCSR=$$GETP^%W1PRM("DLVCSR") I DLVCSR>1 Q DLVCSR
+ N NMB S NMB=$$GETP^%W1PRM("NMB")
+ ;
+ I NMB,DLVCSR?1N Q $$^W4MSL(NMB)
+ ;
+ I DLVCSR'["UNDEF",DLVCSR'="" Q DLVCSR
+ ;
+ I $$POS Q 1
+ I $$SYS&'$G(@$$^W4PRM@("MSD"))&'$G(@$$^W4PRM@("MTAW")) Q 1
+ I $$SYS&($G(@$$^W4PRM@("MSD"))!$G(@$$^W4PRM@("MTAW"))) Q "AND"
+ Q 0
+ ;
+POS(STAM) ;---- IM BE EMDAT KUPA ESH MISHLOHIM
+ I $G(%REM)="" Q 0
+ Q +$G(@$$^W4PRM@("MSL",%REM))
+ ;
+SYS(STAM) ; --- IM BE MAAREHET KUPA ESH MISHLOHIM
+ I $$DLVWEB Q 0
+ Q +$G(@$$^W4PRM@("MSL"))
+ ;
+MSD(STAM) ; ---  IM BE MAAREHET KUPA ESH MISSADA
+ I $G(@$$^W4PRM@("MSD"))!$G(@$$^W4PRM@("MTAW")) Q 1
+ Q 0
+ ;
+CSR(STAM) ;
+ N CSR
+ S CSR=$$GETP^%W1PRM("DLVCSR")
+ I CSR="" Q +CSR
+ Q CSR
+ ;
+DLVWEB(STAM) ; --------- CALL CENTER
+ I $$TELEPHONE^W4PRM Q 1
+ I $G(%ARG("DLVCSR"))=2 Q 1
+ I $$CSR=2 Q 1
+ Q 0
+ ;
+DLVWEBN(STAM) ; --------- CALL CENTER
+ I $G(%ARG("DLVCSR"))=3 Q 1
+ I $$CSR=3 Q 1
+ Q 0
+ ;
+MOUSE(STAM)
+ I $G(%ARG("DLVCSR"))=3 Q 1
+ I $$CSR=3 Q 1
+ Q 0
+ ;
+ONLINE(STAM) ; -------- MISHLOHIM ON LINE
+ I $G(%ARG("DLVCSR"))="WEB"!($$CSR="WEB") Q 1
+ Q 0
+ ;
+DLV(STAM) ;------------- MISHLOHIM KUPA
+ I $G(%ARG("DLVCSR"))=1 Q 1
+ I $$CSR=1 Q 1
+ Q 0
+ ;
+INIT ;
+ D PUT^%W1PRM("NMB","")
+ ;
+ I $G(%ARG("FIRST")) D  Q
+ .D ^W4KORD(JB)
+ Q
+ ;
+PADDING(STAM) ; 
+ I $$^W4ELPOS Q $$^W4KF(5) 
+ I $$CALLCENTER^W4PRM Q 6 
+ Q 6
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

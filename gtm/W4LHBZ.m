@@ -1,0 +1,135 @@
+W4LHBZ(LKH,HZM) ; HAFAKAT HESB MIYADIT [ 03.12.26 14:52 ] [ 10.12.18 16:07 ] [ 09.10.18 12:31 ] 
+ N (JB,%ARG,%REM,LKH,HZM)
+ I $G(LKH)="" Q "0;NOLKH"
+ S TZ=$G(%ARG("TZ"))
+ ;
+ S P1DZ=$$^W4DZ
+ S DAT=$$^%L1DC(P1DZ,1)
+ ;
+ D KILLVRM
+ ;
+ S TIME=$P($G(@$$^W4ORD@(HZM,"ASRZ")),"\",1) ; -- LO HUGDERU ????
+ S MEVACEA=$P($G(@$$^W4ORD@(HZM,"ASRZ")),"\",2)
+ ;
+ S @$$^W4MAIN("VRM")@(HZM)=""
+ S @$$^W4MAIN("VRM")=TZ
+ ;
+ D NEWHSB^W4LHBNEW(LKH,DAT,HZM,HZM)
+ ;
+ I '$G(@$$^W4MAIN("TEMPLH")@("SHUM")) D KILLVRM Q "0;NOSUM"
+ S RES=$$HZGHB^W4LHBNEW(LKH) I 'RES Q "0;"_RES
+ S PRM=LKH_";"_TZ_";"
+ S HB=$$NEW^W4LHBNEW(PRM)
+ I 'HB D KILLVRM Q 0_";"_HB
+ ;
+ S @$$^W4GL("P1ASRZ")@(P1DZ,HZM)=$G(HB)_"\"_LKH_"\"_$G(^LKH(LKH))_"\"_$G(MEVACEA)_"\"_TIME
+ S @$$^W4ORD@(HZM,"HBNOW")=HB
+ ;
+ D KILLVRM
+ Q HB
+ ;
+ ;
+KILLVRM ;
+ K @$$^W4MAIN("VRM")
+ K @$$^W4MAIN("TEMPL")
+ K @$$^W4MAIN("TEMPLH")
+ K @$$^W4MAIN("TMPLHB")
+ Q
+ ;
+ ;
+PRINT(LKH,HB,HZM) ; -- INPUT LKH,HB
+ N (JB,%ARG,%REM,LKH,HB,HZM)
+ S CODDOC="H"
+ S HB1=HB I HB<0 S HB1=-HB,CODDOC="TZ"
+ S P1DZ=$$^W4DZ
+ D GLHB^W4LHBNEW
+ K %L1SCPC N TIMEHB
+ ;
+ D KOT^W4KOTHSB
+ ;
+ D ^W4MDPPC I '$L($G(PRINT))!'$D(%MDP) Q "PRINTERNOTDEFINED"
+ D ^W4PCESEK(MYNAME,1,GWPC,%MDP("B"),%MDP("N"))
+ ;
+ S %L1SCPC(2)=MYKTV
+ S %L1SCPC(71)=MYTEL
+ S %L1SCPC(77)=MYESEK
+ D PUT^%W3DEB("W4LHBZ-PRINT","LKH=LKH & HB=HB")
+ ;
+ D ^W4HSBGET(HB1,CODDOC) I $D(W4HSB)<10 Q "NOHBPRM"
+ ;
+ S %L1SCPC(5)=LKH
+ S %L1SCPC(8)=$G(W4HSB("ISSUETIME"))_" : xewn zwtd zrye jix`z"
+ D PUT^%W3DEB("W4LHBZ-PRINT","W4HSB=[W4HSB")
+ ;
+ S MAKOR=0 I $D(@GLHB@(HB,"MKR")) S MAKOR=1 K @GLHB@(HB,"MKR")
+ ;
+ I 'MAKOR S %L1SCPC(8)=$G(W4HSB("ISSUETIME"))
+ S %L1SCPC(10)=$G(W4HSB("LKHNAME"))
+ I $$DELIS^W4PRM S %L1SCPC(10)=$$COMP^W4HZMST(HZM) ; -- 3.12.26
+ S %L1SCPC(15)=$G(W4HSB("KTV"))
+ S %L1SCPC(20)=HB1_" "_$S(HB<0:"iekif",1:"")_" qn zipeayg"
+ S %L1SCPC(21)=$G(W4HSB("TODATE"))
+ S %L1SCPC(22)=$S(MAKOR:"xewn",1:"wzrd")
+ S %L1SCPC(24)=$P($G(@GLHB@(HB,"HZ",1)),"\")
+ N HBHNH S HBHNH=$$HNH(HB1,CODDOC)
+ ;
+ I HB<0 D
+ .S HBHNH=-HBHNH
+ .S W4HSB("MAM")=-$G(W4HSB("MAM"))
+ .S W4HSB("LMAM")=-$G(W4HSB("LMAM"))
+ .S W4HSB("TOT")=-$G(W4HSB("TOT"))
+ ;
+ I HBHNH>0 D
+ .S %L1SCPC(25)=": gewll dgpd"
+ .S %L1SCPC(26)=$J(HBHNH,2,2)
+ ;
+ S %L1SCPC(27)=$J($G(W4HSB("LMAM")),2,2)
+ S %L1SCPC(28)=$J($G(W4HSB("MAM")),2,2)
+ S %L1SCPC(30)=$J($G(W4HSB("TOT")),2,2)
+ S %L1SCPC(32)=$$MAMD^W4L($$^%L1DC(W4HSB("TODATE"),3))
+ ;
+ I $G(@$$^W4PRM@("ITRA")) D
+ .N DT
+ .S %L1SCPC(44)=": gewl ly dxzi"
+ .S DT=$$^%L1DC($G(W4HSB("TODATE")),3)
+ .S %L1SCPC(45)=$J($$CBH^W4KLOST(LKH,DT,0),2,2)
+ ;
+ S TZ=$G(W4HSB("TZ"))
+ ;
+ I MAKOR D
+ .I $G(TZ),'$$TZ^W4L(LKH) D PUT^W4L(LKH,TZ,"TZ")
+ ;
+ D ^W4MEUHAD
+ ;
+ Q $$^W4PCMK("P1HBA2")
+ ;
+ ;
+HNH(HB,CODDOC) ;
+ N LK,HZ,NP,HNH S HNH=0
+ S LK="" F  S LK=$O(@$$^W4GL("KLIN")@(CODDOC,HB,LK)) Q:LK=""  D
+ .S HZ="" F  S HZ=$O(@$$^W4GL("KLIN")@(CODDOC,HB,LK,HZ)) Q:HZ=""  D
+ ..S NP="" F  S NP=$O(@$$^W4GL("KLIN")@(CODDOC,HB,LK,HZ,NP)) Q:NP=""  D
+ ...S HNH=HNH+$$GET^W4GTVCH(HZ,NP,"ASR","LKHNH")
+ Q HNH
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+
+

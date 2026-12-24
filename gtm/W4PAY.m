@@ -1,0 +1,410 @@
+W4PAY(STAM) ; [ 07.09.25 11:58 ] [ 13.05.25 09:10 ] [ 17.04.25 13:31 ] 
+ N GL D GL
+ Q GL
+ ;
+KILL ;
+ N GL D GL
+ K @GL
+ Q
+ ;
+NM(VT,VZ,NP) ;
+ I $G(VT)=""!($G(VZ)="")!'$G(NP) Q ""
+ N GL D GL
+ Q $P($G(@GL@(VT,VZ,NP)),";",1)
+ ;
+DL(VT,VZ,NP) ;
+ I $G(VT)=""!($G(VZ)="")!'$G(NP) Q ""
+ N GL D GL
+ Q $P($G(@GL@(VT,VZ,NP)),";",2)
+ ;
+WHERE(VT,VZ,NP) ;
+ I $G(VT)=""!($G(VZ)="")!'$G(NP) Q ""
+ N GL D GL
+ Q $P($G(@GL@(VT,VZ,NP)),";",3)
+ ;
+OU(VT,VZ,NP) ;
+ I $G(VT)=""!($G(VZ)="")!'$G(NP) Q ""
+ N GL D GL
+ N A S A=$G(@GL@(VT,VZ,NP))
+ I $P(A,";",4)="O" Q 1
+ I $P(A,";",6)="" Q 0
+ I $P(A,";",6)=0 Q 1
+ I $P(A,";",6)?1N.N Q '$P(A,";",6)
+ N W4PAYOU
+ X "S W4PAYOU="_$P(A,";",6)
+ Q 'W4PAYOU
+ ;
+PREPROG(VT,VZ,NP) ;
+ I $G(VT)=""!($G(VZ)="")!'$G(NP) Q ""
+ N GL D GL
+ Q $P($G(@GL@(VT,VZ,NP)),";",5)
+ ;
+FIRST(VT,VZ) ;
+ N GL D GL
+ N N S N="" F  S N=$O(@GL@(VT,VZ,N)) Q:N=""  S A=$G(^(N)) I '$$OU(VT,VZ,N) Q
+ Q N
+ ;
+NEXT(VT,VZ,NP) ;
+ N GL D GL
+ N N S N=NP F  S N=$O(@GL@(VT,VZ,N)) Q:N=""  S A=$G(^(N)) I '$$OU(VT,VZ,N) Q
+ Q N
+ ;
+PREV(VT,VZ,NP) ;
+ N GL D GL
+ N N S N=NP F  S N=$O(@GL@(VT,VZ,N),-1) Q:N=""  S A=$G(^(N)) I '$$OU(VT,VZ,N) Q
+ Q N
+ ;
+CMD(VT,VZ,NP) ;
+ N GL D GL
+ Q $P($G(@GL@(VT,VZ,NP)),";",5)
+ ;
+GETID(VT,VZ,NP,NS) ;
+ Q $$NM(VT,VZ,NP)_NS
+ ;
+GL S GL=$$^W4MAIN("TMPZ")
+ Q
+ ;
+CREATE(VT,VZ,N) ;
+ N GL,A,N1 D GL
+ K @$$^W4MAIN("TMPZ")@(VT,VZ)
+ D PUT^%W1PRM("NP",1)
+ I $G(N)'="" D  Q
+ .S N1="" F  S N1=$O(^[$$^W3MAIN]W4PAY($$COUNTRY^W3PRM,VT,VZ,N,N1)) Q:N1=""  D
+ ..S A=$G(^(N1))
+ ..S @$$^W4MAIN("TMPZ")@(VT,VZ,N1)=A
+ ;
+ S N="" F  S N=$O(^[$$^W3MAIN]W4PAY($$COUNTRY^W3PRM,VT,VZ,N)) Q:N=""  D
+ .S A=$G(^(N))
+ .S @$$^W4MAIN("TMPZ")@(VT,VZ,N)=A
+ Q
+ ;
+KILLPRM ;
+ D KILL^%W1PRM("WASMVC2")
+ D KILL^%W1PRM("WASMVC3")
+ D KILL^%W1PRM("WASLMVC")
+ D KILL^%W1PRM("CIBEMV")
+ D KILL^%W1PRM("CIBEMVER")
+ D KILL^%W1PRM("TNBEMV")
+ D KILL^%W1PRM("TNBEMVER")
+ D KILL^%W1PRM("CSHEMV")
+ D KILL^%W1PRM("CSHEMVER")
+ D KILL^%W1PRM("KCER")
+ D KILL^%W1PRM("KCCD")
+ D KILL^%W1PRM("KCTRID")
+ D KILL^%W1PRM("KCTOKEN")
+ D KILL^%W1PRM("ER")
+ D KILL^%W1PRM("WASPSW")
+ D KILL^%W1PRM("HEADTZ") ;; -- 18.11.24 
+ Q
+ ;
+INIT ;
+ D KILLUR^W4MENU(1)
+ D KILLPRM
+ ;
+ D TMPS^W4MENU K @TMPS@("UR")
+ ;
+ D PUT^%W1PRM("ORDVW",+$G(%ARG("ORDVW")))
+ ;
+ I $G(%ARG("ORD")) D PUT^%W1PRM("HZM",%ARG("ORD"))
+ ;
+ N HZM S HZM=$$GETP^%W1PRM("HZM")
+ I HZM K @$$^W4ORD@(HZM,"MVC1") ;
+ ;
+ I $G(%ARG("VT"))=13 D  ; -- BL PAY
+ .D ^WBINIT
+ .D SET^WBPARAM("ORD","PAY")
+ ;
+ I $G(%ARG("VT"))=14 D  ; -- BL PAY
+ .D ^WBINIT
+ .D SET^WBPARAM("ORD","NKD")
+ ;
+ I $G(%ARG("FIRST")) D FIRSTINIT
+ ;
+ I $G(%ARG("CB")) D
+ .D PUT^%W1PRM("CB",%ARG("CB"))
+ ;
+ S %ARG("CB")=$$GETP^%W1PRM("CB") K:+%ARG("CB")=0 %ARG("CB")
+ I $G(%ARG("LKH")) D
+ .D PUT^%W1PRM("LKH",%ARG("LKH"))
+ ;
+ S %ARG("LKH")=$$GETP^%W1PRM("LKH") K:+%ARG("LKH")=0 %ARG("LKH")
+ ;
+ I $L($G(%ARG("VZ")))&$G(%ARG("VT"))&($L($G(%ARG("PRMC")))=0) D
+ .D CREATE^W4PAY(%ARG("VT"),%ARG("VZ"))
+ ;
+ I $L($G(%ARG("VZ")))&$G(%ARG("VT"))&$L($G(%ARG("PRMC"))) D
+ .D CREATE^W4PAY(%ARG("VT"),%ARG("VZ"),%ARG("PRMC"))
+ ;
+ I $$GET^%W1PRM("FASTPAY"),$G(HZM) D
+ .N VT S VT=$$GETP^%W1PRM("FASTPAY") Q:'VT
+ .D IGUL^W4MENUBT(HZM,1) ; -- 17/07/23
+ .D PUT^W4TMPPAY(VT,"SUM",$$ITRA^W4HZMST(HZM))
+ .S ^AA("W4PAY","FASTPAY","SUM")=$$ITRA^W4HZMST(HZM) ; ***
+ Q
+ ;
+ ;
+INITVT(VT) ;
+ I $G(VT)="" Q "0;NOVT1"
+ N HZM S HZM=$$GETP^%W1PRM("HZM") I HZM="" Q "0;NOORD"
+ S %ARG("FIRST")=1
+ D INIT
+ D KILL^%W1PRM("VT"),KILL^%W1PRM("NP"),KILL^%W1PRM("ER"),KILL^%W1PRM("MAXTIP")
+ D KILL^W4TMPPAY
+ D PUTDFLT^W4PAYFN(VT)
+ ;
+ I VT=3 D
+ .S @$$^W4ORD@(HZM,"SHOWITRA")=1
+ .D PUT^W4TMPPAY(VT,"SUM",$$ITRA^W4HZMST(HZM))
+ ;
+ N CIBCMP S CIBCMP=$G(@$$^W4PRM@("CIBCMP"))
+ ;
+ I VT=7,CIBCMP D
+ .D PUT^W4TMPPAY(VT,"SUM",$$ITRA^W4HZMST(HZM))
+ .D PUT^W4TMPPAY(VT,"COMPANYNUMBER",CIBCMP)
+ Q 1
+ ;
+ ;
+BSLPAY(STAM) ;
+ I $G(%ARG("VT"))'=13 Q 0
+ I $G(%ARG("VZ"))'="CARD" Q 0
+ Q 1
+ ;
+BSLSGINVC(STAM) ;
+ N HZM S HZM=$$GETP^%W1PRM("HZM") I 'HZM Q ""
+ N TXT S TXT=$G(@$$^W4ORD@(HZM,"BSL","SGINVC")) I TXT="" Q ""
+ S TXT=$P(TXT,";",2,20)
+ I TXT["\" S TXT=$P(TXT,"\",2,20)
+ I TXT="OK" S TXT=" dglvda ""wi'bel qpfia""-a dxbqp zipeayg"
+ I $D(@$$^W4ORD@(HZM,"BSL","SGINVC","SHOW")) Q ""
+ Q "<!>"_TXT
+ ;
+BSLSETSHOW(STAM) ;
+ N HZM S HZM=$$GETP^%W1PRM("HZM") I 'HZM Q "NOTORDER"
+ I '$D(@$$^W4ORD@(HZM,"BSL","SGINVC")) Q 0
+ S @$$^W4ORD@(HZM,"BSL","SGINVC","SHOW")=$H
+ Q 1
+ ;
+VCSUPBON(STAM) ;
+ N (JB,%ARG,%REM)
+ S VT=8
+ D CLEAR^W4SCASK
+ N HZM S HZM=$$GETP^%W1PRM("HZM") I 'HZM Q "ER;NOTORDER"
+ ;
+ I $D(@$$^W4ORD@(HZM,"VC",1,"CARD")) D  ; -- SECOND TIME
+ .N CARD S CARD=$G(^("CARD"))
+ .D PUT^W4TMPANS("VCARD","CARDNUMBER",CARD)
+ .D PUT^W4TMPANS("VCARD","COUPON","")
+ ;
+ I $D(@$$^W4ORD@(HZM,"VC",1,"DISC")) D  I RES'="OK" Q "ER;"_RES
+ .S RES=$$^WVCBONUS(HZM)
+ ;
+ N N S N="" F  S N=$O(@$$^W4ORD@(HZM,"CB","HNH1",N)) Q:N=""  D
+ .N A S A=$G(^(N))
+ .I $P(A,"*",5)["VALUECARD BONUS" K ^(N)
+ ;
+ D ^W4CALC(HZM)
+ ;
+ K @$$^W4ORD@(HZM,"VC")
+ ;
+ D PUT^W4TMPPAY(VT,"ACTIONKIND","BONUS1")
+ S VZ="BONUS1"
+ Q VZ
+ ;
+ ;
+VCSUPBON1(VT) ;
+ D PUT^%W3DEB("W4PAY-VCSUPBON1","VT=VT")
+ N VP,VZ,HZM,SUM,CARD,COUPON,RES
+ S VP="VCARD"
+ S VZ=$$VCSUPBON Q:VZ["ER;" VZ
+ S HZM=$$GETP^%W1PRM("HZM")
+ S CARD=$$GET^W4TMPANS(VP,"CARDNUMBER")
+ S SUM=+$$GET^W4TMPANS(VP,"SUM")
+ S COUPON=$$GET^W4TMPANS(VP,"COUPON")
+ S RES=$$^WVBONUS(CARD,HZM,COUPON)
+ D PUT^%W3DEB("W4PAY-VCSUPBON1","VT1=VT")
+ ;
+ I RES="OK",$G(VT) D
+ .I VT'=4 D PUTDFLT^W4TMPPAY(VT,"SUM",$$ITRA^W4HZMST(HZM))
+ .I VT=4 D PUTDFLT^W4TMPPAY(VT,"ASRL",$$ITRA^W4HZMST(HZM))
+ .I VT=3 D PUT^W4TMPPAY(VT,"SUM",$$ITRA^W4HZMST(HZM))
+ ;
+ Q RES
+ ;
+ ;
+DELVCHNH(HZM,GL) ;
+ I $G(GL)="",$G(HZM) S GL=$$^W4ORD_"(HZM)"
+ ;
+ N N S N="" F  S N=$O(@GL@("CB","HNH1",N)) Q:N=""  D
+ .N A S A=$G(^(N))
+ .I $P(A,"*",5)["VALUECARD BONUS" K ^(N)
+ ;
+ I $G(HZM) D ^W4CALC(HZM)
+ Q
+ ;
+ ; 
+FIRSTINIT ; 
+ D KILL^%W1PRM("S21")
+ D KILL^%W1PRM("HSBPOS")
+ D KILL^%W1PRM("NOCAPC")
+ D KILL^%W1PRM("EMVARM") ;; -- 19.11.23 
+ ;
+ I $$ASKCAPC^W4PRM D PUT^%W1PRM("NOCAPC",1)
+ D CLEAR^W4PAYKB
+ I HZM="" Q
+ K @$$^W4ORD@(HZM,"SHOWMVC1")
+ ;
+ I '$$^W4CLOSE(HZM) D
+ .N LKHN S LKHN=$$LKHN^W4HZMST(HZM)
+ .I LKHN,$D(@$$^W4GL("PARLKH")@(LKHN)),$G(@$$^W4PRM@("NOLKMVC1")) Q
+ .D ^W4HZMVC1(HZM) ; ---- MIVZA 1 !!!!
+ ;
+ D IGUL^W4MENUBT(HZM)
+ N MYDVN S MYDVN=$$^W4MYDVN
+ N PORTDISP S PORTDISP=$$DISP^W4PLUK(MYDVN) Q:'PORTDISP
+ N TX1,TX2 S TX2=""
+ S TX1=$J($$ITRA^W4HZMST(HZM),2,2)_" : melyzl"
+ D ^W4TX2DSP(PORTDISP,TX1,TX2)
+ Q
+ ;
+RESTEMV(HZM) ; 
+ N (JB,%ARG,%REM,HZM)
+ S K=0,MSG="OK",RES="",ER=""
+ S N="" F  S N=$O(@$$^W4ORD@(HZM,"EMVP",N)) Q:N=""  D
+ .M EMV=@$$^W4ORD@(HZM,"EMVP",N)
+ .I $G(EMV("OUT","STA")) S ER="STA="_EMV("OUT","STA") Q
+ .M EMVOUT=@$$^W4ORD@(HZM,"EMV",N,"OUT")
+ .I $G(EMVOUT("STA")) S ER="STA="_EMVOUT("STA") Q
+ .I $G(EMVOUT("STA"))="000" Q
+ .
+ .I '$D(@$$^W4ORD@(HZM,"CB","V",N)) D
+ ..S VUID=$G(EMV("OUT","VUID")) I 'VUID S MSG="NOT VUID" Q
+ ..
+ ..I $$EMV^W4PRM>3,ER="",VUID D  Q
+ ...S DZ=$$^W4DZ
+ ...S STPRM=$G(@$$^W4ORD@(HZM,"EMVP",N,"STIN"))
+ ...D COUPLE^%L1FRM(STPRM,"&")
+ ...S $E(STOUT,61,62)=$$TR(SUGIS,2)
+ ...S $E(STOUT,63)=$E(SUGAS)
+ ...S $E(STOUT,36,43)=$$TR(PAY,8)
+ ...S $E(STOUT,52,59)=$$TR($G(KOHAV),8)
+ ...S $E(STOUT,78,85)=$$TR($G(P1),8)
+ ...S $E(STOUT,86,93)=$$TR($G(PC),8)
+ ...S $E(STOUT,94,95)=$$TR($G(PN),2)
+ ...S $E(STOUT,30,33)=$$TR(DATT,4)
+ ...I $G(VIZ) D
+ ....S $E(STOUT,5,23)=$$TR(VIZ,19)
+ ...S RES=$$DOCMD^W4EMV4("RESTORE",VUID,HZM)
+ ..
+ ..S UID=$G(EMV("OUT","UID"))
+ ..S ID=$G(EMV("OUT","ID"))
+ ..S STPRM=$G(EMV("STIN")) I STPRM="" S MSG="NOT STIN" Q
+ ..D ARG^%L1FRM(STPRM) 
+ ..D ^%W1ARG
+ ..S FLIND=$G(EMV("OUT","FLIND")) I FLIND="" S MSG="NOT FLIND" Q
+ ..S URL=$G(EMV("OUT","URL")) I URL="" S MSG=" NOT URL" Q 
+ ..S RESTEMV=""
+ ..S PAY=$G(EMV("OUT","AMOUNT")) I 'PAY S MSG="NOT PAY" Q
+ ..
+ ..S INDL0=$G(@$$^W4GL("TRANL"))
+ ..S INDL=$O(@$$^W4GL("TRANL")@(999999),-1)
+ ..S:INDL<1 INDL=1
+ ..I INDL<INDL0 S INDL=INDL0
+ ..S GL=$$^W4GL("TRANL")_"("_INDL_",901)"
+ ..;
+ ..D GETBYVUID^W4EMV3(VUID,ID,URL,FLIND) ; --> FLOU
+ ..I $G(FLOU)="" Q
+ ..I '$$EXIST^%L1ZOS(FLOU) S MSG="NOANSWER" Q
+ ..I $G(ER) S MSG="ERROR "_ER Q
+ ..D PREPEMV^W4STRINW
+ ..S RES=$$OU^W4EMV3(FLOU),MSG="OK"
+ ;
+ I MSG'="OK" Q MSG
+ Q RES 
+ ;
+ ; 
+TR(VL,LN) ;
+ S VL=$E(VL,1,LN)
+ S VL=$TR($J(VL,LN)," ",0)
+ Q VL
+ ;
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

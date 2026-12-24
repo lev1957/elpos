@@ -1,0 +1,41 @@
+W4DCIB(MEDAT,ADDAT) ; DOCH HAZMANOT;   [ 21.02.22 07:36 ] [ 03.09.20 07:40 ] [ 11.03.17 14:03 ] 
+ N (JB,%ARG,%REM,MEDAT,ADDAT,%REPN)
+ D ^W4IN,^%W1PCVRM K @VRM
+ S D1=$$^%L1DC(MEDAT,3),D2=$$^%L1DC(ADDAT,3)
+ ;
+ N REPDAYS S REPDAYS=$$GETP^%W1PRM("REPDAYS")
+ ;
+ F DT=D1:1:D2 D
+ .I REPDAYS,'$E(REPDAYS,$$^%L1DC(DT,8)) Q
+ .S HZ="" F  S HZ=$O(@$$^W4GL("P1H")@(DT,HZ)) Q:HZ=""  I $D(@$$^W4ORD@(HZ,"CB","ASR")) D
+ ..S N="" F  S N=$O(@$$^W4ORD@(HZ,"CB","ASR",N)) Q:N=""  D
+ ...S A=$G(^(N)),LKHN=$P(A,"*"),LKHR=$P(A,"*",6)
+ ...I LKHN'=$$^W4CIBLKH,LKHR'=$$^W4CIBLKH Q
+ ...D ^W4GTVCH(A,"ASR")
+ ...S:CIBCID="" CIBCID="-"  S:HZMLK="" HZMLK="-"
+ ...S ASR0=$P($G(@VRM@(DT,HZ,CIBCID,HZMLK)),"*",2)
+ ...S @VRM@(DT,HZ,CIBCID,HZMLK)=$$^WCKBCARD(CIBCARD)_"*"_(ASR0+ASR)
+ ;
+ S %REPN="W4DCIB"
+ S %REPN("PRTN")=$$^%W1JB
+ S %REPN("METRH")=D1,%REPN("ADTRH")=D2
+ S %REPN("METRH","VIEW")=1,%REPN("ADTRH","VIEW")=1
+ S %REPN("DAT","NM")=$$TV^%W1DICT($$^%W1LNG,"DATE")
+ S %REPN("PRTN")=$$^%W1JB
+ ;
+ K @$$^%W1GLPRM
+ M @$$^%W1GLPRM@("REPN")=%REPN
+ ;
+ D PUT^%W1PRM("HRFREP","w4dcib.jsp?JB="_JB)
+END Q
+ ;
+HZLK ;
+ ;;W "GLOB="_GLOB,!
+ S x1=$P($G(@GLOB),"*")
+ S x2=$P($G(@GLOB),"*",2)
+ S x3=$J($G(@$$^WCG@("AHUZ"))*x2*.01,2,2)
+ S x4=$J(x2-x3,2,2)
+ Q
+ 
+ 
+ 

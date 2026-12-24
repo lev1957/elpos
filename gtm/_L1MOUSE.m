@@ -1,0 +1,13 @@
+%L1MOUSE ; [ 11/005/99  2:41 PM ]
+ I '$$INIT^%L2MOUSE Q
+ S %CX=7.9,%CY=7.67
+ I $$LIMITS^%L2MOUSE(2*%CX,44*%CX,4*%CY,22*%CY)
+ I '$$SHOW^%L2MOUSE Q
+ S %COL=$X+1,%ROW=$Y+1
+ S %PREV="",%PRESS=0
+ F  D  Q:$ZB(%PRESS,1,1)
+ .S %CRD=$$REPORT^%L2MOUSE
+ .I %CRD'=%PREV D
+ ..S %XX=$P(%CRD,",")\%CX,%YY=$P(%CRD,",",2)\%CY X %POSIC
+ ..S %PREV=%CRD
+ ..S %PRESS=+$P(%CRD,",",3)

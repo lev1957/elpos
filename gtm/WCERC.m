@@ -1,0 +1,9 @@
+WCERC(CARD) ; CHECK CARD ; [ 29.08.10 07:08 ] [
+ I $E(CARD)=";",$E(CARD,$L(CARD))'=";" Q -1
+ I $E(CARD)=";" S CARD=$P(CARD,";",2)
+ I $E(CARD,$L(CARD)-6,$L(CARD))'="777777L" Q -2
+ I $E(CARD,1,4)'=1355,$E(CARD,1,4)'=1356,$E(CARD,1,4)'=1357 Q -3
+ I '$$^WCCCD($E(CARD,7,18)) Q -4
+ I '$$^WCCCD($E(CARD,19,30)) Q -5
+ I '$$^WCCCRD($E(CARD,1,30),$E(CARD,31)) Q -6
+ Q 0

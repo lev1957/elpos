@@ -1,0 +1,62 @@
+W3DPARC ; [ 25.12.11 08:29 ] [ 24.12.11 20:59 ] [ 23.11.11 19:00 ]
+ N (%ARG,JB,%REM,%REPN,PRTN)
+ D ^W4IN
+ D ^%W1ARG
+Z ;
+ S D1=$$^%L1DC(MEDAT,3),D2=$$^%L1DC(ADDAT,3)
+ ;
+ S REF=$$^W4GL("W4DIRD")
+ S PRTN=$$^%W1JB
+ S VRM=$$^W4MAIN("VRM")
+ S W4DOC=$$^W4GL("W4DOC")
+ K @VRM
+ ;
+ F DT=D1:1:D2  I $D(@REF@(DT)) D
+ .S DOC="" F  S DOC=$O(@REF@(DT,DOC)) Q:DOC=""  D
+ ..S A=$G(@W4DOC@(DOC)) Q:A=""
+ ..S AHMAM=$$AHMAM^W4DOC(DOC)
+ ..S LKH=$$LKH^W4DOC(DOC) S:LKH="" LKH=0
+ ..S IND="" F  S IND=$O(@W4DOC@(DOC,IND)) Q:IND=""  I IND?1N.N D
+ ...S PAR=$$CD(DOC,IND)
+ ...S CAM=$$QN(DOC,IND)
+ ...S MH=$J($$MH(DOC,IND),2,2)
+ ...S DISC=$J($$DISC(DOC,IND),2,2)
+ ...S SUM=$J(CAM*MH*(100-DISC)*.01,2,2)
+ ...S MAM=SUM*AHMAM*.01
+ ...S SUMMAM=$J(SUM+MAM,2,2)
+ ...I $L(PAR) D
+ ....N VL S VL=$G(@VRM@(LKH,PAR))
+ ....S @VRM@(LKH,PAR)=($P(VL,"*")+CAM)_"*"_($P(VL,"*",2)+SUM)_"*"_($P(VL,"*",3)+SUMMAM)
+ ....;
+ ;
+ K %L1PC
+ S %REPN("PRTN")=PRTN,%REPN("MEDAT")=MEDAT,%REPN("ADDAT")=ADDAT
+ S %REPN="DPARC"
+ S %REPN("DAT","NM")=$$TV^%W1DICT($$^%W1LNG,"DATE")
+ ;
+ K @$$^%W1GLPRM
+ M @$$^%W1GLPRM@("REPN")=%REPN
+END Q
+ ;
+CD(DOC,SH) ;
+ Q $$CODE^W4DOC(DOC,SH)
+ ;
+QN(DOC,SH) ;
+ Q $$QN1^W4DOC(DOC,SH)
+ ;
+MH(DOC,SH) ;
+ Q $$PRC^W4DOC(DOC,SH)
+ ;
+DISC(DOC,SH) ;
+ Q $$DISC^W4DOC(DOC,SH)
+ ;
+PRT ;
+ S PRT1=$$SHEM^W4P(PRT)
+ S x1=$P($G(@GLOB),"*")
+ S x2=$P($G(@GLOB),"*",2)
+ S x3=$P($G(@GLOB),"*",3)
+ S x4=$$MH^W4P(PRT)
+ Q
+ ;
+RESTNAME(STAM) ;
+ Q $$^%W1PCNMR

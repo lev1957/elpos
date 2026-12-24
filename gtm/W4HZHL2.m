@@ -1,0 +1,56 @@
+W4HZHL2 ; [ 21.02.22 07:34 ] [ 26.07.21 15:49 ] [ 08.10.12 17:42 ] 
+ S $ZT="S zr=$R X ^ZT  ZG "_$ZL_":ERWB^%L1X"
+ Q:'$D(JB)
+ K @$$^%W1GLPRM
+ S @$$^%W1GLPRM@("BEGIN")=1
+ S %REPN="HZHL2"
+ S @$$^%W1GLPRM@("REPN")=%REPN
+ Q
+ ;
+HZM ;
+ S DT=$G(@GLOB)
+ I DT<METRH S OK=0 Q
+ I DT>ADTRH S OK=0 Q
+ N REPDAYS S REPDAYS=$$GETP^%W1PRM("REPDAYS")
+ I REPDAYS,'$E(REPDAYS,$$^%L1DC(DT,8)) S OK=0 Q
+ I LKH<MELKH S OK=0 Q
+ I LKH>ADLKH S OK=0 Q
+ S SUGL=$$SUGL^W4L(LKH)
+ I SUGL<MESUGL S OK=0 Q
+ I SUGL>ADSUGL S OK=0 Q
+ I HZM<MEHZM S OK=0 Q
+ I HZM>ADHZM S OK=0 Q
+ S TRH=$$^%L1DC(DT,1)
+ I $$HSB(LKH,HZM) S OK=0 Q
+ S OK=0
+ N ST,STA
+ S (SUM,HN)=0
+ ;
+ N N S N="" F  S N=$O(@$$^W4ORD@(HZM,"CB","ASR",N)) Q:N=""  D
+ .S STA=$G(^(N))
+ .I $P(STA,"*")=LKH D
+ ..S LKH1=$P(STA,"*",12)
+ ..S LKHR=$P(STA,"*",6)
+ ..S LKHR1=$P(STA,"*",13)
+ ..I LKHR<MELKHR Q
+ ..I LKHR>ADLKHR Q
+ ..S SUM=SUM+$P(STA,"*",4)
+ ..S HN=HN+$P(STA,"*",3)
+ ;
+ S OK=1
+ S x2=HN
+ S x3=SUM
+ S x1=x3+x2
+ Q
+ ;
+ ;
+HSB(LKH,HZM) ;
+ I $G(LKH)=""!($G(HZM)="") Q 0
+ N N1,OK S OK=0
+ S N1="" F  S N1=$O(@$$^W4GL("P1HL1")@(LKH,HZM,N1)) Q:N1=""  D  Q:OK
+ .I $D(@$$^W4GL("P1HL1")@(LKH,HZM,N1,"HSB")) S OK=1
+ Q OK
+ 
+ 
+ 
+ 

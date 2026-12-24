@@ -1,0 +1,7 @@
+W4OPNORD(ORD) ; [ 12.04.14 17:21 ] [
+ I $G(ORD)<1 Q
+ N DZ S DZ=$$^W4DZ
+ ;
+ I $$^W4CLOSE(ORD),$$ITRA^W4HZMST(ORD),$$^%L1DC($$DATK^W4HZMST(ORD),3)=DZ,'$D(@$$^W4GL("Z")@(DZ)) D
+ .S @$$^W4ORD@(ORD,"S")=$G(@$$^W4ORD@(ORD,"S"))#2
+ Q

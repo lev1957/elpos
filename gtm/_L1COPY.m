@@ -1,0 +1,57 @@
+%L1COPY N (%UPRCOD,%XMSG) D ^%L1C ; FILE1 --> FILE2                      [ 05.06.03 14:24 ] [ 13.04.01  1:57 PM ] [ 06.06.00 11:55 AM ]
+ N $ZT S $ZT=""
+ U 0 S PRT=%L3MYDVN N %HBRY W %ENG S %S=""
+Z1 X %chista S %SAY=" FILE COPY " X %XMSGV
+ X %XCL
+ S %FL="",%FLINS="",%LS=40
+ U 0 W !!,%LIGHT1,%CV("YF"),"FULL NAME OF HOST FILE (INPUT) : ",%CV("CF")
+ D ^%ZMSL K %L1GET
+ ;
+ I %S="?"!(%TO="F7") D O13^%L1OS S %S=$S($G(%PATH)'="":%PATH_"\",1:"")_$TR($E(%L2VNM,1,8)_"."_$E(%L2VNM,11,13)," ","") G Z1
+ I %S=""!(%TO="END") G END
+ S FILE1=%S
+ S %ER=$$^%L1ZOS(10,FILE1) I %ER<0 W %ENG D ^%L1OS1 G Z1
+ O FILE1:(READONLY:REWIND):2 E  U 0 W !,"*** FILE "_FILE1_" IN USE !" G Z1
+ I $ZC>0 D OE G Z1
+ S %ER=0 D CAMA(FILE1)
+ I '%CAMA S %SAY=" NOTHING TO COPY " X %XMSGV(1) G Z1
+ U 0 W !?30,$J(%CAMA/1024,3,3)_"K"
+ ;
+Z2 U $P S %S=FILE1,%FLINS=1,%LS=40 K %L1GET
+ W !!,%LIGHT1,%CV("YF"),"FULL NAME OF HOST FILE (OUTPUT): ",%CCL,%CLI
+ D ^%ZMSL G:%S=""!(%TO="END")!(%TO="UP")!(%TO="PGUP") Z1
+ S FILE2=%S
+FL2 ;
+ S %L1CPOK=0
+ W !! I $$^%L1ZOS(10,FILE2)'<0 S %Q("Z")="FILE IN DIRECTORY! ARE YOU SURE",%Q("U")="N" D ^%S1ASK G:'YES END:$D(TV),Z2 S %ER=$$^%L1ZOS(2,FILE2) ;;I %ER<0 W %ENG D ^%L1OS1 G END:$D(TV),Z1
+ O FILE2:(WRITE:NEWVERSION):2 E  U $P S %S=" FILE "_FILE2_" IN USE ! " X %XMSGV(1) G END:$D(TV),Z1
+ ;
+ I FILE2["PT:\" D  G Z1
+ .N %I,%A,%B,%J S %I=0,%J=0,%B=""
+CPT .S %I=%I+1 I %I>%CAMA D:$L(%B) ZPT Q
+ .U FILE1 R *%A Q:$ZC>0
+ .S %B=%B_$C(%A) I $L(%B)>100!($ZC<0) D ZPT
+ .Q:$ZC<0  G CPT
+ ;
+ ZSY "cp -R "_FILE1_" "_FILE2
+ ;;F %I=1:1 Q:%I>%CAMA  U FILE1 R *%A Q:$ZC>0  U FILE2 W $C(%A) Q:$ZC  I '(%I#1024) U 0 W *27,*7 S %SAY=%I\1024_"K" X %XMSGV W *27,*8
+ C FILE1,FILE2 S %L1CPOK=1 S %GET="<DONE>" D N^%L1GET Q:$D(TV)
+ G Z1
+END I $G(FILE1)'="",FILE1'=$P C FILE1
+ I $G(FILE2)'="",FILE2'=$P C FILE2
+ Q
+ ;
+TE W *7,!,"TRANSFER ERROR $ZC=",$ZC Q
+OE W !!,*7,"*** OPEN ERROR ! $ZC=",$ZC H 2 Q
+CAMA(%NMF) ;
+ S %CAMA=$P($$^%L1FLP(%NMF),"^",2)
+ Q
+TV(FILE1,FILE2) ;
+ S %ER=$$^%L1ZOS(10,FILE1) I %ER<0 W %ENG D ^%L1OS1 G END
+ D CAMA(FILE1)
+ O FILE1:(REWIND:READONLY):2 E  S %SAY="*** FILE "_FILE1_" IN USE !" X %XMSGV(1) G END
+ I $ZC>0 D OE G END
+ S TV="" G FL2
+ ;
+ZPT S %J=%J+1 D TVB^%L1PTW(%NMF,%B,%J) S %B=""
+ Q

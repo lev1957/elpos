@@ -1,0 +1,32 @@
+WMGETINF(STAM) ; [ 17.10.15 11:32 ] [ 10.10.15 12:10 ] [ 16.09.15 10:44 ]
+ N (JB,%ARG,%REM,MPLOD)
+ D ^WMIN
+ S MCARD=$$^WMPARAM("MPCARD")
+ S ARM=$$^WMPARAM("MPARM")
+ ;
+ S RES=$$^WMTRANS("BGD",$$BGD^WMPREPSN(MCARD,ARM))
+ S MSG=M1C("OK")
+ I RES'=M1C("OK") S MSG=RES G END
+ ;
+ D ^WMRCV2V("BGD")
+ ;
+ I $G(RCD) S MSG=RCD_"\"_$$^WMGM(RCD,$$^WMERNM("BGD")) G END
+ ;
+ I '$D(MPLOD) D ^WMPREPVW("BGD")
+ I $D(MPLOD) D
+ .D CP^WMANS("BGD","BLF","LOD","BLF")
+ .D ^WMPREPVW("LOD")
+ ;
+END Q MSG
+ ;
+ ;
+PC ;
+ N (JB,%ARG)
+ N I F I="COP","EMP","BLF" D
+ .S @I=$$^WMANS("BGD",I)
+ ;
+ S KOT="dxzi xexia;;;"_COP_";;"_EMP_";"_BLF
+ S MES0=$$^WMANS("BGD","MES0")
+ ;
+ D ^WMPCMSG(MES0,,KOT)
+ Q

@@ -1,0 +1,19 @@
+W4HSVDT ;--------> TAARIH HAAVARA   [ 29.03.26 02:13 ] [ 17.09.18 07:30 ] [ 06.02.13 13:54 ] 
+ K @$$^W4MAIN("HHH")
+ S DT1=$$^%L1DC($G(%ARG("MEDAT")),3)
+ S DT2=$$^%L1DC($G(%ARG("ADDAT")),3)
+ D SUM(DT1,DT2)
+ Q
+ ;
+SUM(DT1,DT2,PR)
+ N DT,DAT
+ D ^W4SUMZRO
+ F DT=DT1:1:DT2 D
+ .S DAT=$ZD(DT,"YYMMDD")
+ .I $G(PR) W DAT,!
+ .D ^W4SUM
+ Q
+ 
+ 
+ 
+ 

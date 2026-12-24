@@ -1,0 +1,4 @@
+W4MHTSF(PAR,PRT) ; [ 08.07.11 17:10 ] [
+ I $G(@$$^W4GL("MHTSF")@(PAR,PRT)) Q 1
+ I $G(@$$^W4PRM@("MHTSFN")) Q 1
+ Q 0

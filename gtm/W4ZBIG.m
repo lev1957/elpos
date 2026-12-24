@@ -1,0 +1,29 @@
+W4ZBIG ; [ 18.01.17 18:05 ] [ 16.01.17 03:26 ] [ 23.12.16 10:32 ] 
+ N (JB,%ARG,%REM) ;
+ D ^W4IN
+ S %ARG("SGIRATJOM")=1
+ ;;S %ARG("DOCH")="Z"
+ S %ARG("MEDAT")=$ZD(P1DZ,"DD.MM.YY")
+ S %ARG("ADDAT")=%ARG("MEDAT")
+ ;
+ I $G(%ARG("DOCH"))="Z" D
+ .S %ARG("NZ")=$G(@$$^W4GL("Z"))+1
+ .S DOCH="Z"
+ ;
+ D ^W4DMANYL
+ ;
+ I $G(%ARG("DOCH"))="Z" D
+ .D ZACTIONS^W4SGYOM
+ .D CLEARALL^W4KLFL
+ .J CLEARJSP^W4JOB(JB)
+ .I $G(@$$^W4PRM@("TIKITRAZ")) J TIKITRA^W4JOB(JB)
+ .I '$D(@$$^W4GL("W4INPI")) D DIR^W4MLREST
+ Q
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

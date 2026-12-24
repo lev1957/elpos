@@ -1,0 +1,3 @@
+W4HSVREG(STAM) ; [ 23.02.15 18:37 ] [
+ I $G(%ARG("REG")) Q %ARG("REG")
+ Q $$GETP^%W1PRM("HSVREG")

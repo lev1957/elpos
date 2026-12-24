@@ -1,0 +1,131 @@
+W4DLVP(MEDAT,ADDAT) ; DOCH HAZMANOT; [ 07.04.25 06:57 ] [ 06.04.25 17:13 ] [ 20.12.18 19:26 ] 
+ N (%ARG,JB,%REM,MEDAT,ADDAT,%REPN)
+ S $ZT="S zr=$R X ^ZT  ZG "_$ZL_":ERWB^%L1X"
+ S PRPSL=$$PRPSL
+ D ^W4IN
+ D VRM K @VRM
+ N D1,D2 ;
+ S D1=$$^%L1DC(MEDAT,3),D2=$$^%L1DC(ADDAT,3)
+ ;
+ N NN
+ F NN=D1-100:1:D2 I $D(@$$^W4REF@(NN)) D
+ .N N1 S N1="" F  S N1=$O(@$$^W4REF@(NN,N1)) Q:N1=""  D
+ ..I $$HZM^W4MSD(N1) Q
+ ..I $$^W4HZMH(N1) Q
+ ..I 'PRPSL,$$I^W4PIZUL(N1) Q
+ ..I PRPSL,$$^W4PIZUL(N1) Q
+ ..I PRPSL,$$I^W4PIZUL(N1) Q
+ ..I PRPSL,$$DEL^W4DEL(N1) Q
+ ..S DT=$$^%L1DC($$TRH^W4HZMST(N1),3)
+ ..S SHAA=$$SHAA^W4HZMST(N1) I $$^W4SHAAZ,SHAA<$$SHAAZ^W4PRM S DT=DT-1
+ ..I DT<D1!(DT>D2) Q
+ ..S HZM=N1,SSUM=0 N MZ,PAR
+ ..S NMB=$$NMB^W4HZMST(HZM) Q:'$$^W4MSL(NMB)
+ ..S MKBL=$$MKBL^W4HZMST(HZM)
+ ..S MKR=$$MKRDLV^W4HZMST(HZM) S:MKR="" MKR="-"
+ ..I $G(PRPSL) S MKBL=$$PSL^W4HZMST(HZM) S:'MKBL MKBL=9999
+ ..Q:'MKBL
+ ..D PLU1
+ ;
+ K %L1PC
+ S %REPN("MEDAT")=MEDAT,%REPN("ADDAT")=ADDAT
+ S %REPN("DAT","NM")=$$TV^%W1DICT($$^%W1LNG,"DATE")
+ S %REPN("PRTN")=$$^%W1JB
+ S %REPN="W4DLVP"
+ I $G(PRPSL) S %REPN="W4PRPS"
+ Q:'$D(JB)
+ K @$$^%W1GLPRM
+ S @$$^%W1GLPRM@("BEGIN")=1
+ M @$$^%W1GLPRM@("REPN")=%REPN
+ D PUT^%W1PRM("HRFREP","w4dlvp.jsp?JB="_JB)
+ Q
+ ;
+PLU1 N I,PAR,PARO,RF S PARO=""
+ F I=1:1 Q:'$D(@$$^W4ORD@(HZM,I))  D
+ .S RF=$G(^(I))
+ .S PAR=$P(RF,"\")
+ .I $L(PAR) D PLU2 D
+ ..N N S N="" F  S N=$O(@$$^W4ORD@(HZM,I,N)) Q:N=""  D
+ ...I $D(^(N))<10 D  Q
+ ....S RF=$G(^(N)),PAR=N D PLU3
+ ...
+ ...N N1,PAR0 S N1="" F  S N1=$O(@$$^W4ORD@(HZM,I,N,N1)) Q:N1=""  D
+ ....S RF=$G(^(N1)) D PLU4(RF)
+ Q
+ ;
+PLU2 ;--- SHURA RAGILA
+ N A,COL,PRC,SUM,ST,SUG,N
+ S COL=$P(RF,"\",5),PRC=$P(RF,"\",4),COLP=COL
+ S SUM=PRC*COL I MKBL="" S MKBL=0 I PRPSL S MKBL=9999
+ I PAR'["%" S PARO=PAR S SUGP=+$$SUG^W4P(PAR)
+ S A="" I $D(PARO) S A=$G(@VRM@(MKBL,SUGP,PARO))
+ S $P(A,"*",1)=$P(A,"*",1)+COLP
+ I PAR'["%" S $P(A,"*",3)=$P(A,"*",3)+SUM
+ I PAR["%" S SUM=$P(RF,"\",7),$P(A,"*",2)=$P(A,"*",2)-SUM ; -- HANAHA
+ I $D(PARO) S @VRM@(MKR,MKBL,SUGP,PARO)=A
+ Q
+ ;
+ ;
+PLU3 ;---- TOSAFOT LEVEL 2
+ N ST0,COL,PRC,SUM,A S ST0=$P(RF,"\",2,25)
+ I '$P(ST0,"\",2),ST0["\+\" S COL=($L(ST0,"+\")-1)*COLP S SUM=$P(ST0,"\",6)*COLP G PLU31
+ S COL=$P(ST0,"\",2) S:'COL COL=COLP
+ S SUM=$P(ST0,"\")*COL
+PLU31 N SUGP S SUGP=+$$SUG^W4P(PAR)
+ S A=$G(@VRM@(MKBL,SUGP,PAR))
+ S $P(A,"*",1)=$P(A,"*",1)+COL
+ S $P(A,"*",3)=$P(A,"*",3)+SUM
+ S @VRM@(MKR,MKBL,SUGP,PAR)=A
+ Q
+ ;
+PLU4(ST0) ;----- ROSAFOT LEVEL 3
+ N A,COL,PRC,SUM,PAR,PAR0
+ S PAR0=$P(ST0,"\")
+ S PAR=$S(PAR0:PAR0,1:$P(ST0,"\",4)) Q:PAR=""
+ S COL=$P(ST0,"\",3)
+ I PAR0 S COL0=COL
+ I 'PAR0,'COL,$G(COL0) S COL=COL0
+ S SUM=$P(ST0,"\",7)*COL
+ N SUGP S SUGP=+$$SUG^W4P(PAR)
+ S A=$G(@VRM@(MKBL,SUGP,PAR))
+ S $P(A,"*",1)=$P(A,"*",1)+COL
+ S $P(A,"*",3)=$P(A,"*",3)+SUM
+ S @VRM@(MKR,MKBL,SUGP,PAR)=A
+ Q
+ ;
+PAR N A S A=$G(@GLOB)
+ S x1=$P(A,"*",1),x2=$P(A,"*",2),x3=$P(A,"*",3)-x2
+ S PAR1=$$SHEM^W4P(PAR)
+ Q
+ ;
+VRM ;
+ D ^%W1PCVRM
+ Q
+ ;
+PRPSL(STAM) ;
+ Q $$GETP^%W1PRM("PRPSL")
+ ;
+REPNAME(STAM) ;
+ I $$PRPSL Q "ITEMSCOURIERREPORT"
+ Q "ITEMSDELIVERYREPORTS"
+ ;
+PSL1 ;
+ S:'PSL PSL=0
+ S PSL1=$G(@$$^W4GL("P1SL")@(PSL))
+ I PSL=9999 S PSL1="dpznda"
+ Q
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

@@ -1,0 +1,158 @@
+%L1OS ;CLJ;PERFORM DOS FUCTIONS VIA $ZOS CALL [ 04.01.04 12:02 ] [ 21.08.03 11:42 ] [ 20.06.03 16:53 ]
+ NEW (%UPRCOD,%XMSG,%XMSGV,%XMSGN,%MSC,%MBG,%MBS) D ^%L1C S %L1OS=""
+ S $ZT="S zr=$R X ^ZT ZG "_$ZL_":ERR^%L1OS" S %OSHEAD=" HOST SERVER: MASTER MENU "
+O D O13^%L1OS
+ ;;O S MENU="TXT",PREV="EXIT" G MENU
+EXIT Q
+ ;
+ERR I $F($ZS,"CTRAP") U 0 W !!,"...Aborted." D EXIT
+ Q
+MENU ;DISPLAY MENU
+ K MM S MM(1)="E X I T    " F I=0:1 S T=$P($T(@MENU+I),";",2) Q:T="*"  S MM(I+2)=T
+ S MM(0)=%OSHEAD S MAC="MM" K %CLEAR S %L2MN("F10")=1 D ^%L2MENU
+OPT S OPT=%I-1
+ I OPT=0 G:MENU="TXT" EXIT S MENU="TXT",%OSHEAD=" HOST SERVER: MASTER MENU " G MENU
+ S T=$T(@MENU+OPT-1) S:MENU="TXT" %OSHEAD=" "_$P(T,";",2)_" " I $P(T,";",4)="" D @($P(T,";",3)) G MENU
+ S MENU=$P(T,";",4) G MENU
+TXT ;DIRECTORY FUNCTIONS;MENU;TXT1
+ ;SHOW DOS VERSION;O2
+ ;AVAILABLE DISK SPACE;O3
+ ;CHANGE DEFAULT DOS PATH;O4
+ ;FILE FUNCTIONS;MENU;TXT2
+ ;*
+TXT1 ;CREATE DIRECTORY;O11
+ ;DELETE DIRECTORY;O12
+ ;LIST DIRECTORY;O13
+ ;*
+TXT2 ;DELETE FILE;O51
+ ;RENAME FILE;O52
+ ;SET FILE ATTRIBUTES;O53
+ ;COPY FILE;O54
+ ;VIEW FILE;O55
+ ;FILE EDITOR;O56
+ ;ROUTINE RESTORE;O57
+ ;DIRECTORY LISTING;O13
+ ;*
+O2 W !!,"CURRENTLY RUNNING UNDER DOS VERSION ",$$^%L1ZOS(4) G HIT
+O3 S %SFLG=0 D SDRV Q:%X=-1  S %Y=$$^%L1ZOS(9,%X) F %I=1:1:4 S @("%"_$C(64+%I))=$P(%Y,"^",%I)
+ W !!,"FREE  SPACE ON DRIVE ",%X,":",?24,$J(%A*%B*%C,10)," BYTES  (",%A*%B*%C\104857.6/10," MEGABYTES)"
+ W !,"TOTAL SPACE ON DRIVE ",%X,":",?24,$J(%A*%C*%D,10)," BYTES  (",%A*%C*%D\104857.6/10," MEGABYTES)" G HIT
+O4 S (%SFLG,%EXIST,%M)=1 D SDRV Q:%X=-1  S %DRV=%X D SDIR G O4:%X="^",HIT
+O11 S %DDRV=$$^%L1ZOS(14) D O11A S %A=$$^%L1ZOS(1,%DDRV) G HIT
+O11A S %EXIST=2,%SFLG=1,%M=0 D SDRV Q:%X=-1  S %DRV=%X,%SFLG=0 D SDIR G:%X="^" O11A Q:%X=-1  S %ER=$$^%L1ZOS(6,%X) I %ER'<0 W "  ...CREATED." Q
+ D ^%L1OS1 H 2 G O11A
+O12 S %DDRV=$$^%L1ZOS(14) D O12A S %A=$$^%L1ZOS(1,%DDRV) G HIT
+O12A S %EXIST=1,%SFLG=1,%M=1 D SDRV Q:%X=-1  S %DRV=%X,%SFLG=0 D SDIR G:%X="^" O12A Q:%X=-1  S %ER=$$^%L1ZOS(7,%X) I %ER'<0 W "  ...DELETED." Q
+ D ^%L1OS1 H 2 G O12A
+O13 S %D=$ZDIR
+ I $D(^%L1OS("DIR"))#2 S %D=^("DIR")
+ I $D(%O13X) S %X=%O13X K %O13X G O13M
+ZD U $P:(NOECHO:NOWRAP)
+ S %FL="",%GET="ENTER DIRECTORY LISTING SPECIFIER++18,5,EE,,R#"_$G(%D)_"++38,E,I" D ^%L1GET S %X=%S G:%X="^"!(%X="^Q")!(%X="")!($G(%TO)="END") HIT
+ I %X="?" W !!,"ENTER THE FULL PATH OF THE DIRECTORY THAT YOU WISH TO SPECIFY.",!,"IF THE DRIVE OR DIRECTORY IS OMITED, THE CURRENT DEFAULT WILL BE USED."
+ I  W !,"SPECIFY '*.*' TO LIST ALL FILES IN THAT DIRECTORY.",!,"ENTER <RETURN> TO SELECT THE CURRENT DEFAULT.",!,"ENTER '^' TO EXIT THIS OPTION." G O13
+O13M N %A,%B,%C,%D,%E,%DOLD,%SH,MAC,%I,%J,%K,%Y,%HBRY
+ K ^TEMPo($P)
+ I $E(%X,$L(%X))'["/",%X'["*",%X'["." S %X=%X_"/"
+ I $E(%X,$L(%X))="/" S %PATH=%X
+ E  S %PATH=$ZPARSE(%X,"DIR")
+ I $ZPARSE(%X)="" Q:$D(%O13X)  U $P S %SAY=" NOT FOUND ! " X %XMSGV(1) G ZD
+ I '$D(%L1OS("NOVIEW")) U $P X %chista S $X=0 W ?24,%X_"  DIRECTORY LISTING",! S $Y=1
+ S MAC="^TEMPo($P)"
+O13D ;
+ o "l1os.0":(write:newversion)
+ u "l1os.0" w "cd "_$zparse(%X,"dir"),!
+ w "ls -l "_$zparse(%X,"name")_$zparse(%X,"type")_" > "_$ZDIR_"l1os.1"
+ c "l1os.0"
+ zsy "bash l1os.0"
+ D GET("l1os.1")
+ I $D(^TMPS111($J)) D
+ .K ^TEMPo($P) N I,A,A1,%NM,%DT,%SZ,%TM
+ .F I=1:1 Q:'$D(^TMPS111($J,I))  D
+ ..S A=$G(^(I))
+ ..S A1=$$PRS^%L1FLP(A) Q:A1=""
+ ..S ^TEMPo($P,I)=$$ENG^%L1FRM($P($P(A1,"^"),"."),15)_"  "_$S($E(A)="d":"<DIR>",1:$$ENG^%L1FRM($P($P(A1,"^"),".",2),5))_"  "_$J($P(A1,"^",2),10)_"  "_$J($ZD($P(A1,"^",3),"DD.MM.YY"),8)_" "_$J($P(A1,"^",4),5)
+ K ^TMPS111($J)
+ Q:$D(%L1OS("NOVIEW"))
+ D SPACE
+ S %L2VIEW("Y1")=4,%L2VIEW("NOHB")="" D ^%L2VIEW I $D(%O13Q) K %O13Q Q
+ I $D(%PATH),$D(%L2VNM),$TR(%L2VNM," ","")["<DIR" S %D=$$NM(%L2VNM) G ZD
+ I $D(%PATH),$D(%L2VNM),$TR(%L2VNM," ","")=".." S %D=$P(%PATH,"/",1,$L(%PATH,"/")-2)_"/" G ZD
+ Q
+O51 D O13 Q:'$D(^L2VMM($J))  X %chista
+ S N="" F  S N=$O(^L2VMM($J,N)) Q:N=""  D  Q:YES="."
+ .S %X=$$NM(^(N))
+ .W !!,%X S %Q("Z")="DELETE",%Q("U")="N",%Q("V")="." D ^%S1ASK Q:'YES!(YES=".")
+ .S %ER=$$^%L1ZOS(2,%X) I %ER<0 D ^%L1OS1 W !! H 2 Q
+ .W "  ...DELETED."
+ G HIT
+O52 S %P=1,%M="R",%EXIST=1 D SFULL G:%X=-1!(%X="^") HIT S %OLD=%X
+O52A S %P=0,%M="T",%EXIST=2 D SFULL G HIT:%X=-1,O52:%X="^" S %ER=$$^%L1ZOS(3,%OLD,%X) I %ER<0 D ^%L1OS1 H 2 G O52A
+ W "  ...FILE RENAMED." G HIT
+O54 D ^%L1COPY G HIT
+O55 D ^%S2V G HIT
+O56 D ^%L1HFS G HIT
+O57 D O13 Q:'$D(^L2VMM($J))  X %chista
+ S N="" F  S N=$O(^L2VMM($J,N)) Q:N=""  D  Q:YES="."
+ .S %X=$$NM(^(N))
+ .W !!,%X S %Q("Z")="RESTORE",%Q("U")="N",%Q("V")="." D ^%S1ASK Q:'YES!(YES=".")
+ .S %FN=%X O %FN:(READONLY:REWIND)
+ .N NAME,ZAP S NAME="ROUTINE ",ZAP=0 D INT^%L1RR
+ G HIT
+HIT Q:$D(INTERNAL)  S %GET=" PRESS ANY KEY " D N^%L1GET
+ Q
+HIT1 S %GET=" ENTER <RETURN> TO CONTINUE, '^' TO QUIT" D N^%L1GET
+ Q
+SDRV ;ASK DRIVE, RESET DEFAULT IF %SFLG
+ S %T=$$^%L1ZOS(14) S %FL="",%GET="ENTER DRIVE++22,12,EE,,R#"_%T_"++2,E,I" D ^%L1GET S %X=%S S:%X="" %X=%T I %X="^"!(%X="^Q") S %X=-1 Q
+ I %X="?" W !!,"ENTER THE NAME OF THE DISK DRIVE (IE. A).",!,"ENTER <RETURN> TO CHOOSE THE DEFAULT DRIVE.",!,"ENTER '^' TO RETURN TO THE PREVIOUS QUESTION." G SDRV
+ S:%X?1.A1":" %X=$P(%X,":",1) S %ER=$$^%L1ZOS(1,%X) I %ER<0 D ^%L1OS1 H 2 S %ER=$$^%L1ZOS(1,%T) G SDRV
+ S %ER=$$^%L1ZOS(11,%X) I %ER<0 D ^%L1OS1 H 2 S %ER=$$^%L1ZOS(1,%T) G SDRV
+ I %X'=$$^%L1ZOS(14) W "  ...INVALID." S %X=$$^%L1ZOS(1,%T) G SDRV
+ Q:%SFLG  S %A=$$^%L1ZOS(1,%T)
+ Q
+SDIR ;ASK DIRECTORY, RESET DEFAULT IF %SFLG, PASS IN %DRV (DRIVE)
+ ;PASS IN %EXIST  1) MUST EXIST  2) MUST NOT EXIST
+ S %T=$S(%M:$$^%L1ZOS(11,%DRV),1:"^") S %GET="ENTER DIRECTORY : ++22,30,EE,,R#"_$S(%M:%T,1:"")_"++28,E,I" D ^%L1GET S %X=%S S:%X="" %X="^Q" Q:%X="^"  I %X="^Q" S %X=-1 Q
+ I %X="?" W !!,"ENTER THE NAME OF A DIRECTORY ON DRIVE ",%DRV,".",!,"ENTER <RETURN> TO CHOOSE THE DEFAULT DIRECTORY.",!,"ENTER '^' TO RETURN TO THE PREVIOUS QUESTION." G SDIR
+ S %ER=$S(%X'="\":$$^%L1ZOS(10,%X),1:16) I %EXIST=2,(%ER'<0) W "  ...DIRECTORY ALREADY EXISTS." G SDIR
+ I %EXIST=1,%ER<0 D ER H 2 G SDIR
+ ;;I %EXIST=1,'$ZB(%ER,16,1) W "  ...INVALID." G SDIR
+ S:%SFLG %A=$$^%L1ZOS(8,%X)
+ Q
+SFULL ;ASK FULL NAME (INCLUDE PATH), PASS IN %EXIST SAME AS ABOVE
+ N (%UPRCOD,%XMSG,%X,%M) D ^%L1C ;D SFULL^%OS
+SF S %FL="" S:$G(%M)="T"&('$D(%S)) %S=$G(%X) U 0 W !!,"FULL NAME OF HOST FILE <"_$S($G(%M)="R":"OLD",$G(%M)="T":"NEW",1:"")_"> " D ^%ZMSL I %S="" S %X=-1 Q
+ I %S="?" D O13 S %S=$$NM(%L2VNM) G SF
+ S %X=%S
+ Q
+SPACE Q
+ N %I,%A,%B,%C,%D,%DISK,%Y S %DISK=$P(%PATH,"\") S:$E(%DISK,$L(%DISK))'=":" %DISK=$$^%L1ZOS(14) S:$E(%DISK,$L(%DISK))=":" %DISK=$P(%DISK,":") S %Y=$$^%L1ZOS(9,%DISK) F %I=1:1:4 S @("%"_$C(64+%I))=$P(%Y,"^",%I)
+ S %YY=0,%XX=0 X %POSIC S $X=0,$Y=20
+ W !!,"FREE  SPACE ON DRIVE ",%DISK,":",?24,$J(%A*%B*%C,10)," BYTES  (",%A*%B*%C\104857.6/10," MEGABYTES)"
+ W !,"TOTAL SPACE ON DRIVE ",%DISK,":",?24,$J(%A*%C*%D,10)," BYTES  (",%A*%C*%D\104857.6/10," MEGABYTES)"
+ Q
+ER S %SAY=$$FUNC^%UCASE($ZS) X %XMSGV(1)
+ Q
+GET(%S) ;
+ N %PR s %PR=%S
+ K ^TMPS111($J)
+ N $ZT S $ZT="g RNOOPEN"
+ c %PR
+ o %PR:(readonly:record=2048:rewind)
+ S $ZT="g REOF"
+ N I,X S I=0
+ f  u %PR r X S I=I+1,^TMPS111($J,I)=$TR(X,$C(9)," ")
+REOF ;
+ c %PR U $P
+ Q
+RNOOPEN U $P W *7 W "  ERROR !" Q
+NM(%ST) N %NM,%TP
+ S %ST=$$SP1^%L1FRM($E(%ST,1,22))
+ S %NM=$G(%PATH)_$P($P(%ST,".")," ")
+ S %TP=$P(%ST," ",2)
+ I $L(%TP),%TP'["<" S %NM=%NM_"."_%TP
+ Q %NM
+V S %L1OS="" D O13
+ W $C(27,91,48,109) W #
+ Q

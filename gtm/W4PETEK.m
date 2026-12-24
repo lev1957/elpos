@@ -1,0 +1,27 @@
+W4PETEK(SUM,VT) ; [ 05.12.24 20:04 ] [ 08.09.11 14:04 ] [ 25.02.10 14:06 ] 
+ Q:$D(P1TNOPR)
+ N PRINT,%MDP D ^W4MDPPC Q:$G(PRINT)=""  Q:$D(%MDP)<10
+ I '$D(NMB) S NMB=$$NMB^W4HZMST(HZM)
+ I '$D(MKBL) S MKBL=$$MKBL^W4HZMST(HZM)
+ S %TIM=$ZD($H,"24:60") N TXT
+ N SM1 S SM1=1
+ N I F I=1:1 Q:'$D(@$$^W4PL@("ESEK",I))  D
+ .S TXT=$J($TR(^(I),"#_",""),GWPC-8) D S1
+ S TXT=%TIM_" d`ved onf " D S1
+ S SM1=6
+ S TXT=$J("",8)_%MDP("B")_HZM_%MDP("N")_" dpnfd " D S1
+ S TXT=$J("",10)_%MDP("B")_$J(NMB,3)_%MDP("N")_" "_$$PC^W4DICTBL D S1
+ S TXT=$J($$^W4NAME(MKBL),17)_" xvln" D S1
+ S TXT="" D S1
+ S SM1=4 S TXT=%MDP("B")_$G(@$$^W4GL("P1CODTS")@(VT))_" "_$J(SUM,6,2)_" mley "_%MDP("N") D S1
+ D ^W4CUT(PRINT,%MDP("CUT"))
+ N ST I $G(PRINT),'$$MZSM^W4PRM S ST=%MDP("P") D S11
+ Q
+S1 Q:'$G(PRINT)  S:$D(TXT("R")) TXT=%MDP("R")_TXT_%MDP("RL")
+ S SM=6 S:$D(SM1) SM=SM1 I '$D(TS0)!'$D(TSS) D ^%L1TS
+ N ST S ST=$J("",SM)_$TR(TXT,TS0,TSS)
+ I PRINT=54,$$^%L1T2P(ST) G ES1
+S11 D ^W4SETPC($G(PRINT),ST)
+ES1 K TXT,STZ
+ Q
+ 

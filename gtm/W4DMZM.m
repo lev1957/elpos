@@ -1,0 +1,43 @@
+W4DMZM ; -- DOH LEFI MEZUMAN ; [ 29.09.25 10:19 ] [ 
+ S $ZT="S zr=$R X ^ZT  ZG "_$ZL_":ERWB^%L1X"
+ Q:'$G(JB)
+ K @$$^%W1GLPRM
+ S @$$^%W1GLPRM@("BEGIN")=1
+ S @$$^%W1GLPRM@("REPN")="W4DMZM"
+ Q
+ ;
+DATH I DATH<METRHT!(DATH>ADTRHT) S OK=0 Q
+ N REPDAYS S REPDAYS=$$GETP^%W1PRM("REPDAYS")
+ I REPDAYS,'$E(REPDAYS,$$^%L1DC(DATH,8)) S OK=0 Q
+ ;
+ S TRHT=$$^%L1DC(DATH,1)
+ Q
+ ;
+ ;
+HZM D GA^W4SCREF("P1HZMS",$$^W4ORD_"("_HZM_")")
+ I '$$MZM^W4HZMST(HZM) S OK=0 Q
+ S SUGHZ=$S($$HZM^W4MSL(HZM):2,1:1)
+ S SUGHZ1=""
+ I SUGHZ S SUGHZ1=$G(@$$^W4GL("W4SUGHZ")@(SUGHZ))
+ S MKR=$$MKRDLV^W4HZMST(HZM)
+ S MKR1="" I MKR S MKR1=$G(@$$^W4GL("W3MKR")@(MKR))
+ S PSL1=""
+ I PSL S PSL1=$G(@$$^W4GL("P1SL")@(PSL))
+ S x1=TSHL,x2=MZM
+ Q
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

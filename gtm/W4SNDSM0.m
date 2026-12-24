@@ -1,0 +1,58 @@
+W4SNDSMS ; [ 14.06.23 19:21 ] [ 08.06.23 12:58 ] [ 05.06.23 13:42 ] 
+ Q
+ ;
+ ;
+MAIL2SMS(JB,HZ,PRM,HD,NOBR) ;
+ N (JB,%ARG,%REM,HZ,PRM,HD,NOBR)
+ S TO0=$$TELB^W4HZMST(HZ)
+ I $E(TO0,1,2)'="05",$E($$PELE^W4HZMST(HZ),1,2)="05"!(TO0="0500000000") D
+ .S TO0=$$PELE^W4HZMST(HZ)
+ S TO0=$TR(TO0,"-","")
+ ;;I $G(HD)="" S HD=TO0
+ ;
+ S TO=$G(@$$^W4PRM@("SMSMAIL"))
+ S:$E(TO)'="@" TO="@"_TO 
+ S TO=TO0_TO
+ S TXT=$G(@$$^W4PRM@("SMSCONT"))
+ I $$TAKEAWAY^W4HZMST(HZ) S TXT=$G(@$$^W4PRM@("SMSTAW"))
+ D 
+ .I '$G(NOBR) S TXT=$$RPL^%L1FRM(TXT,"_"," <BR> ") Q
+ .S TXT=$$RPL^%L1FRM(TXT,"_","") Q
+ ;
+ ;;S TXT=$$RPL^%L1FRM(TXT,"!"," ! ")
+ I $G(PRM)="" D
+ .S PRM=$$NAME^W4HZMST(HZ)
+ ;
+ D CHPRM^%W1DICT
+ ;
+ Q:TO="" ;;!(HD="")
+ D ^%L1TS
+ D
+ .I TXT["<E>" D  Q
+ ..N TX,TX1 S TX="" S TX1=$P(TXT,"<E>",3)
+ ..S TX=$TR($$INVH^%L1FRM(TX1),TS0,TS1)
+ ..S TX=TX_$P(TXT,"<E>",2)
+ ..S TX1=$P(TXT,"<E>",1)
+ ..I $L(TX1) S TX=TX_$TR($$INVH^%L1FRM(TX1),TS0,TS1)
+ ..S TXT=TX
+ .
+ .S TXT=$TR($$INVH^%L1FRM(TXT),TS0,TS1)
+ ;
+ S RES=$$^W4MAIL(TXT,HD,TO)
+ Q
+ ;
+ ;
+SMSTIME(JB,HZ,PRM,HD,NOBR,DLY) ;
+ N START S START=$P($H,",",2)\60+DLY
+ I START>(24*60) S START=START-(24*60)
+CYC ; 
+ N MIN S MIN=$P($H,",",2)\60
+ I MIN'<START D MAIL2SMS(JB,HZ,PRM,HD,NOBR) Q
+ H 10 G CYC
+ 
+ 
+ 
+ 
+ 
+ 
+ 

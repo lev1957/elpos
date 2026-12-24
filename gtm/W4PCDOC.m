@@ -1,0 +1,111 @@
+W4PCDOC ; [ 23.10.14 10:02 ] [ 14.09.14 14:05 ] [ 16.04.14 06:06 ]
+ N (JB,%ARG,%REM)
+ I $G(%ARG("MKRTM")) G MKRTM
+BG ;
+ N TMPREP D TMPREP
+ I $G(%ARG("FIRST")) S NP=1
+ E  S NP=$$GETP^%W1PRM("W4PCDOCNP")
+ ;
+ I 'NP D  G END
+ .D KILL^%W1PRM("W4PCDOCNP")
+ .
+ .I $G(%ARG("MKRTM")) D
+ ..D KILL^%W1PRM("MKRTM")
+ ..K @TMPREP
+ ..K @$$^W4MAIN("TMPREPB")
+ ..D KILL^%W1PRM("W4REPSCR_W4SUGM")
+ .
+ .W "<script>",!
+ .W " BackHref(""HRFBACK"")",!
+ .W "</script>",!
+ ;
+ N %ARG
+ S %ARG("PRINT")=1
+ ;
+ D PUT^%W1PRM("W4PCDOCNP",$O(@TMPREP@(NP)))
+ ;
+ S SUGM=$$GET^%W1PRM("W4REPSCR_W4SUGM") G:'SUGM END
+ I (SUGM=$$SUGTM^W4HIPUS)!(SUGM=$$SUGHBC^W4HIPUS) D
+ .S ND=$$SPA^%L1FRM($P($G(@TMPREP@(NP)),"\",5)) Q:'ND
+ .D PRINTORD(ND)
+ ;
+ I SUGM=$$SUGCB^W4HIPUS D  G END
+ .S ND=$$SPA^%L1FRM($P($G(@TMPREP@(NP)),"\",1)) Q:'ND
+ .D PRINTCB(ND)
+ ;
+ I SUGM=$$SUGHB^W4HIPUS D
+ .S ND=$$SPA^%L1FRM($P($G(@TMPREP@(NP)),"\",1)) Q:'ND
+ .D PRINTHB(ND)
+ ;
+ I SUGM=$$SUGHBA^W4HIPUS D
+ .S ND=$$SPA^%L1FRM($P($G(@TMPREP@(NP)),"\",1)) Q:'ND
+ .D ^W4PCHBA(ND)
+ ;
+ I SUGM=$$SUGHBZ^W4HIPUS D
+ .S ND=$$SPA^%L1FRM($P($G(@TMPREP@(NP)),"\",1)) Q:'ND
+ .D PRINTHBZ(+ND)
+END Q  ;
+ ;
+ ;
+PRINTORD(ND) ;
+ S PR="HMK"
+ I SUGM=$$SUGTM^W4HIPUS S PR="TM"
+ N MKR S MKR=0
+ I PR="TM",$$GETP^%W1PRM("MKRTM") S MKR=1
+ ;
+ D ^W4PCHBP(ND,MKR)
+ Q
+ ;
+PRINTCB(ND) ;
+ S %ARG("LKH")=$$LK^W4STRING("CB",ND)
+ S %ARG("NOM")=ND
+ I %ARG("LKH")=""!(%ARG("NOM")="") Q
+ S %ARG("NOCSR")=1
+ D ^W4LCBCR
+ Q
+ ;
+PRINTHB(ND) ;
+ S %ARG("LKH")=$$^W4STRING("H",ND)
+ S %ARG("NOM")=ND
+ I %ARG("LKH")=""!(%ARG("NOM")="") Q
+ S %ARG("NOCSR")=1
+ I %ARG("LKH")["+" D  Q
+ .D ^W4LHBVW
+ I %ARG("LKH")'["+" D  Q
+ .D ^W4HSBYVW
+ Q
+ ;
+PRINTHBZ(ND) ;
+ S %ARG("LKH")=$$^W4STRING("TZ",ND)
+ S %ARG("NOM")=ND
+ I %ARG("LKH")=""!(%ARG("NOM")="") Q
+ S %ARG("NOCSR")=1
+ S %ARG("VD")="HBZ"
+ I %ARG("LKH")["+" D  Q
+ .S %ARG("NOM")=-%ARG("NOM")
+ .D ^W4LHBVW
+ ;
+ I %ARG("LKH")'["+" D  Q
+ .D ^W4HSBYVW
+ Q
+ ;
+ ;
+MKRTM ;
+ D TMPREP
+ N N,K K @TMPREP
+ K @$$^W4MAIN("TMPREPB")
+ D PUT^%W1PRM("W4REPSCR_W4SUGM",3)
+ D PUT^%W1PRM("MKRTM",1)
+ D KILL^%W1PRM("W4PCDOCNP")
+ ;
+ S N="",K=0 F  S N=$O(@$$^W4MAIN("TMPDLV")@(N)) Q:N=""  D
+ .S K=K+1
+ .S $P(@TMPREP@(K),"\",1)=+$G(@$$^W4ORD@(N,"TM"))
+ .S $P(@TMPREP@(K),"\",2)=$$DATK^W4HZMST(N)
+ .S $P(@TMPREP@(K),"\",5)=N
+ ;
+ G BG
+ ;
+TMPREP ;
+ S TMPREP=$$BG^W4MAIN("TMPREP")_"""G"")"
+ Q

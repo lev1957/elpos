@@ -1,0 +1,28 @@
+W4PRMPZM ; [ 24.10.17 14:58 ] [ 06.03.16 13:44 ] [ 14.01.16 07:03 ] 
+GET ;
+ S PRTPZM=$$PIZUIM^W4PRM
+ S PRTPZM1=""
+ I $G(PRTPZM) S PRTPZM1=$$SHEM^W4P(PRTPZM)
+ Q
+ ;
+ ;
+SAVE(PRM) ;
+ D PUT^%W3DEB("W4PRMPZM","PRM=PRM")
+ D ^%W1GETPR(PRM)
+ ;
+ S RES=1
+ K @$$^W4PRM@("PIZUIM")
+ S @$$^W4PRM@("PIZUIM")=PRTPZM
+ Q RES
+ ;
+END Q
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

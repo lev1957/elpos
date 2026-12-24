@@ -1,0 +1,3 @@
+%L1ZU(%PRM) ; [ 17.07.03 13:33 ] [
+ I %PRM=0 Q $$FUNC^%UCASE($ZPARSE($ZGBLDIR,"NAME"))
+ Q ""

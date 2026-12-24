@@ -1,0 +1,33 @@
+%L1KILL(PROC) ; [ 28.05.04 12:54 ] [ 29.01.04 10:42 ] [ 04.01.04 12:03 ]
+ N (%UPRCOD,%XMSG,%XMSGV,%XMSGN,%CV,%POSIC,%HBRY,PROC) D ^%L1C
+ N $ZT S $ZT="S zr=$R X ^ZT  ZG "_$ZL_":ER^%L1X"
+BG S %NMF="l1kill"_$J
+ S %IO=$I
+ I $$^%L1ZOS(2,%NMF)
+ ZSY "ps -fC "_$$FUNC^%LCASE(PROC)_" > "_%NMF
+ I $$^%L1ZOS(10,%NMF)<0 G S2V
+ O %NMF:(REWIND:READONLY)
+ K ^TMPS111($J)
+ F  U %NMF R A Q:$ZEOF  D
+ .S ^TMPS111($J,$O(^TMPS111($J,9999),-1)+1)=A
+ C %NMF
+ ;
+ I $$^%L1ZOS(2,%NMF)
+S2V X %chista
+ S %S2V("NOHB")=""
+ S %S2V("PROG")="VIEW^%L1KILL"
+ S %S2V("TXT1")=" TO KILL JOB PRESS <F9> "
+ D ^%S2VIEW
+ K ^TMPS111($J) Q
+ ;
+VIEW N (%UPRCOD,%XMSG,%XMSGV,%XMSGN,%CV,%POSIC,%HBRY,U,%MET,zl) D ^%L1C
+ W %CLI D W^%S2VIEW(U,1,80) X %XCL
+ ;
+ S %S=0
+ I %S=0 D  Q
+ .N JOB S JOB=$TR($E(^TMPS111($J,U),16,20)," ","") Q:'JOB
+ .S %Q("Z")="ARE YOU SURE YOU WANT TO KILL JOB WITH PPID="_JOB D N^%S1ASK Q:'YES
+ .N A S A="kill "_JOB
+ .ZSY A
+ .I $G(zl) S $E(^S2VTMPS111($J,zl,U),66,79)="-- KILLED --"
+ Q

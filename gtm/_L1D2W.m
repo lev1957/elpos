@@ -1,0 +1,4 @@
+%L1D2W(%TXT) ; [ 05.10.04 19:31 ] [
+ N TS0,TSS,TS1
+ D ^%L1TS
+ Q $TR(%TXT,TS0,TS1)

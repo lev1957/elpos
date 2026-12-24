@@ -1,0 +1,10 @@
+W4PRMASR ; [ 05.08.16 13:57 ] [ 
+GET ;
+ S PSW=$$PSW^W3PRM
+ S PSWSRV=$G(@$$^W4GL("W3PRM")@("PSWSRV"))
+ Q
+ ;
+PUT ;
+ S @$$^W4GL("W3PRM")@("PSW")=PSW
+ S @$$^W4GL("W3PRM")@("PSWSRV")=PSWSRV
+ Q

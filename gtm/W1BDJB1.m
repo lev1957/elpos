@@ -1,0 +1,13 @@
+W1BDJB1 ; [ 29.10.13 03:53 ] [ 31.07.11 08:24 ] [ 17.11.10 09:24 ] [
+ S PATH=^W3MAIN("WEBL")
+ S HIP=PATH_"w*.jsp"
+CYC S FL=$ZSEARCH(HIP) I FL'="" D BDK G CYC
+ Q
+BDK ;
+ O FL:(REWIND:READONLY)
+ S OK=1
+ F  U FL R A Q:$ZEOF  D  Q:'OK
+ .I A[".jsp?",A'["?JB=" S OK=0
+ C FL
+ U 0 I 'OK W !,FL
+ Q

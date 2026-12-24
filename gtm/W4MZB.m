@@ -1,0 +1,63 @@
+W4MZB ;  [ 23.12.26 10:47 ] [ 14.08.24 03:56 ] [ 12.08.24 09:29 ] 
+ I $G(JB)="" W "JB NOT DEFINED !" Q
+ N MSDR,W3MSDR,TMP,TMPSN
+ S MSDR=$G(%ARG("MSDR"))
+ S W3MSDR="^|$$^W3MAIN|W3MSDR"
+ I MSDR="" W "MSDR NOT DEFINED !" Q
+ ;
+ S GLMSD=$$^W4MAIN("TMPMSD") K @GLMSD
+ N N S N="" F  S N=$O(@W3MSDR@(MSDR,N)) Q:N=""  D
+ .S @GLMSD@(N)=$G(^|$$^W3MAIN|W3MSD(N))
+ ;
+ D ^%W1ARG
+ S $ZT="S zr=$R X ^ZT  ZG "_$ZL_":ERWB^%L1X"
+ D ^W4IN K %L1PC S SHL=""
+ ;
+ K %L1PC
+ S %REPN="W4MZB"
+ S %REPN("TRH","NM")=$$TV^%W1DICT($$^%W1LNG,"DATE")
+ S %REPN("PRTN")=$$^%W1JB
+ S %REPN("MSDR")=MSDR
+ ;
+ K @$$^%W1GLPRM
+ M @$$^%W1GLPRM@("REPN")=%REPN
+ S @$$^%W1GLPRM@("BEGIN")=1
+ Q
+ ;
+ ;
+MSDR ;
+ Q
+ ;
+DT ;
+ I DT<MEDAT S OK=0 Q
+ I DT>ADDAT S OK=2 Q
+ N REPDAYS S REPDAYS=$$GETP^%W1PRM("REPDAYS")
+ I REPDAYS,'$E(REPDAYS,$$^%L1DC(DT,8)) S OK=0 Q
+ S DAT=$ZD(DT,"DD.MM.YY")
+ Q
+ ;
+MSD ;
+ S MSD1=$$MSD^W3R(+MSD)
+ I MSD<MEMSD S OK=0 Q
+ I MSD>ADMSD S OK=2 Q
+ Q
+ ;
+ ;
+HZ ; 
+ I 'HZ S OK=0 Q
+ I HZ<MEHZ S OK=0 Q
+ I HZ>ADHZ S OK=2 Q
+ ;;S ^AA("W4LKTN-HZ")=HZ
+ S x1=$P($G(@GLOB),"*",5)
+ S x2=$P($G(@GLOB),"*",2)
+ S x3=$P($G(@GLOB),"*",3)
+ S x4=$P($G(@GLOB),"*",4)
+ S x5=$P($G(@GLOB),"*",1)
+ Q 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

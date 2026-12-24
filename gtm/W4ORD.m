@@ -1,0 +1,7 @@
+W4ORD(STAM) ; [ 07.05.16 13:48 ] [ 02.11.08 10:40 ] [
+ Q $$^W4GL("P1HZ")
+ ;
+HZM(HZM) ;
+ I $G(HZM)="" S HZM=$$GETP^%W1PRM("HZM")
+ I HZM<0 Q $$ORDNOM^W4ISPART(HZM)
+ Q HZM

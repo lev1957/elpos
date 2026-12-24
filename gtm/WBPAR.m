@@ -1,0 +1,13 @@
+WBPAR(PAR) ; [ 26.05.15 19:14 ] [ 18.12.14 17:01 ] [ 09.12.14 09:48 ] [
+ N I I $G(PAR)="" Q 0
+ N OK S OK=0
+ F I="PAR","PARMDN","PARUPD","PARYMH","PARNSN","PARMHZT","PARBON","PARNKD" D  Q:OK
+ .I PAR=$G(@$$^W4PRM@("BSL",I)) S OK=1
+ Q OK
+ ;
+TV(PAR) ;
+ N I I $G(PAR)="" Q 0
+ N OK S OK=0
+ F I="PARBON","PARNKD" D  Q:OK
+ .I PAR=$G(@$$^W4PRM@("BSL",I)) S OK=1
+ Q OK

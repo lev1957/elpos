@@ -1,0 +1,7 @@
+WCCCRD(CARD,CD) ;  [ 29.08.10 06:50 ] [
+ I $E(CARD)=";" S CARD=$P(CARD,";",2)
+ S TYP=$E(CARD,1,4)
+ S APP=$E(CARD,5,6)
+ S CID=$E(CARD,7,18)
+ S UID=$E(CARD,19,30)
+ Q ((TYP+APP+CID+UID)#9=CD)

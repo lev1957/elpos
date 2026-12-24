@@ -1,0 +1,21 @@
+W4PCACNT ; [ 10.08.22 06:59 ] [ 09.08.22 14:46 ] [ 24.08.15 08:26 ] 
+ N (JB,%ARG,%REM)
+ I $$GETP^%W1PRM("HSBPOS")<0 G END
+ ;
+ S ORD=$$GETP^%W1PRM("PCHSB")
+ I ORD D
+ .S A=$$PCHSB^W4MENUBT(ORD)
+ .D
+ ..N MSG S MSG=$S(A:"ACCOUNTPRINTED",1:"ACCOUNTNOTPRINTED")
+ ..W "<script>",!
+ .. W "MsgI('"_MSG_"')",!
+ ..W "</script>",!
+ ;
+END ; 
+ D KILL^%W1PRM("PCHSB")
+ D KILL^%W1PRM("HSBPOS")
+ Q
+ 
+ 
+ 
+ 
