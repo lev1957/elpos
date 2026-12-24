@@ -1,4 +1,4 @@
-%L1C ;  [ 24.12.26 17:00 ] [ 05.02.26 10:31 ] [ 16.02.25 04:06 ] 
+%L1C ;  [ 24.12.26 17:02 ] [ 05.02.26 10:31 ] [ 16.02.25 04:06 ] 
  ;----------------------------------------------------------------------
  ; CONNECTION TYPE - SECURE SHELL
  ; LAYOUT/FONTS - HEBREW/LATIN
@@ -13,7 +13,6 @@
  S %L3MYDV=$$^%L3MYDV()
  S %OPT=$S(%TYPCRT["PC":1,1:65)
  S %WAIT=0 I %TYPCRT="PC1" S %WAIT=1
- ;K %HBRY I %XMSG(0)'>1 S %HBRY=""
  S %HBR="",%ENG="" S %DELAY=50000
  S %HBR0="" I $G(%XMSG(0))>1 S %HBR=%HBR0
  S (%MODE80,%MODE132)=""
@@ -269,5 +268,6 @@ W(%ST) ; -- write %ST
  
  
  
+
 
 
