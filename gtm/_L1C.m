@@ -1,12 +1,10 @@
-%L1C ;  [ 05.02.26 10:31 ] [ 16.02.25 04:06 ] [ 
+%L1C ;  [ 24.12.26 17:00 ] [ 05.02.26 10:31 ] [ 16.02.25 04:06 ] 
  ;----------------------------------------------------------------------
- ;-- NASTROYKI ZDOC-7
  ; CONNECTION TYPE - SECURE SHELL
  ; LAYOUT/FONTS - HEBREW/LATIN
  ; EMULATION - VT220 8 BIT / BLI UTF8
  ;----------------------------------------------------------------------
  S %XMSG(0)=+$G(^PL("LAN"),-1)
- ;;S GLD=$$^%L1GLD()
  S %L3GLD=$$^%L1GLD()
  S %l1b="U $P W $G(%CLI),$ZPOS_"":""_$G(%CCL),! ZP @$ZPOS U $P W ! B"
  S %ENGLISH=(%XMSG(0)>1!($G(^m(1))?.P1U.E))
@@ -271,3 +269,5 @@ W(%ST) ; -- write %ST
  
  
  
+
+
