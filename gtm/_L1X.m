@@ -1,12 +1,10 @@
-%L1X ;  [ 03.11.26 11:50 ] [ 20.07.26 06:40 ] [ 28.03.26 05:28 ] 
+%L1X ;  [ 24.12.26 14:21 ] [ 03.11.26 11:50 ] [ 20.07.26 06:40 ] 
  N (MCOM,I000,%UPRCOD,%XMSG,%XMSGV,%XMSGN,%Z,%S2ERG,SYSMAN,%W1JSP)
  I $P'["/vc/2" K ^zcmd($P) ;;D ^%L1DEFWS
  D ^%L1C
  I $ZDIR'="/opt/appsrv/envs/corp/app/mumps/",$G(^W4RLD)=""!($$DIF^%L1TIME($H,$G(^W4RLD))>1200) D ^W4RLD
- ;;S ^%TYPCRT(%L3MYDVN)="VT510",^%CVET(%L3MYDVN)=1 D ^%L1C
  K %HBRY S %FLENG="" W %ENG x %chista
- ;;U 0 W *7 W !," IT'S OLD SYSTEM !" H 1
-XX ;S $ZT="U $P ZP @$ZPOS W !! ZSHOW ""S"" B  ZG "_$ZL_":ER^%L1X"
+XX ;
  S GLD=$$^%L1GLD
  S $ZT="S zr=$R X ^ZT ZG "_$ZL_":XX^%L1X"
  I '$D(%POSIC)!('$D(%OPT)) D ^%L1C
@@ -283,4 +281,5 @@ FORMAT ;
  
  
  
+
 
