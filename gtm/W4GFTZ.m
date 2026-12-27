@@ -1,4 +1,4 @@
-W4GFTZ ; [ 27.12.26 20:05 ] [ 16.12.26 02:43 ] [ 25.06.26 07:11 ] 
+W4GFTZ ; [ 27.12.26 20:09 ] [ 16.12.26 02:43 ] [ 25.06.26 07:11 ] 
  N (JB,%ARG,%REM)
  S DZ=$$^W4DZ
  S HZW=$$^%W1SsID("W4GFTZ")
@@ -29,15 +29,19 @@ W4GFTZ ; [ 27.12.26 20:05 ] [ 16.12.26 02:43 ] [ 25.06.26 07:11 ]
  ..Q:'$$AH(VT)
  ..S MH=$J($P(ST,"*",7)*$$AH(VT)*.01,2,2)
  ..S QN=-1
- ..S SUM=QN*MH,TSH(VT)=TSH(VT)+SUM,TSH=TSH+SUM
+ ..S SUM=QN*MH,TSH(VT)=$G(TSH(VT))+SUM,TSH=TSH+SUM
  ..D CRCD(VT,QN,N,MH)
  .
  .S HZMS=$$^W4NEWHZ(HZW,-1,1)
  .
  .N N1 S N1="" F  S N1=$O(TSH(N1)) Q:N1=""  D
+ ..I '$G(MLK(N1)) Q
  ..S @$$^W4ORD@(HZMS,"ASR")=TSH(N1)
  ..S $P(@$$^W4ORD@(HZMS),"\",27)=MLK(N1)
  ..D ASR^W4TSAUTO(HZMS)
+ .
+ .K @$$^W4ORD@(HZMS,"ASR")
+ .S $P(@$$^W4ORD@(HZMS),"\",27)=""
  ;
  S @$$^W4GL("W4GFTZ")@(DZ,NZ)=$H
 END K @$$^W3TMPORD@(HZW)
@@ -124,6 +128,7 @@ LKHZ()
  
  
  
+
 
 
 
