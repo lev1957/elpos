@@ -1,4 +1,4 @@
-W4BONVW ; [ 27.07.26 18:45 ] [ 07.07.26 15:05 ] [ 03.12.25 11:38 ] 
+W4BONVW ; [ 27.12.26 09:00 ] [ 27.07.26 18:45 ] [ 07.07.26 15:05 ] 
  N (JB,%ARG,%REM)
  N $ZT S $ZT="S zr=$R X ^ZT  ZG "_$ZL_":SVER^%L1X"
  I $G(%ARG("SHOW"))=0 Q
@@ -545,6 +545,7 @@ CE Q 1
  ;
  ;
 MDB(JB,ORD) ;
+ S JB=JB+($R(10)*.01)
  D ^W4MDBPC(ORD) ; -- 25/08/22
  N HZM S HZM=ORD
  I $$PAPJ^W4PRM D
@@ -1877,3 +1878,4 @@ TDOPENALL ;
  
  
  
+
