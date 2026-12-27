@@ -1,4 +1,4 @@
-W4TRICKR(JB,HZ,FUNC,DELAY) ; [ 09.12.26 05:19 ] [ 29.06.26 17:30 ] [ 17.02.26 18:33 ] 
+W4TRICKR(JB,HZ,FUNC,DELAY) ; [ 27.12.26 19:41 ] [ 09.12.26 05:19 ] [ 29.06.26 17:30 ] 
  N (JB,%ARG,HZ,FUNC,DELAY)
  D ^%L1TS
  N $ZT S $ZT="S zr=$R X ^ZT  ZG "_$ZL_":SVER^%L1X"
@@ -43,7 +43,7 @@ W4TRICKR(JB,HZ,FUNC,DELAY) ; [ 09.12.26 05:19 ] [ 29.06.26 17:30 ] [ 17.02.26 18
  .S @$$^W4ORD@(HZ,"TRICKPREP")=$H
  ;
  I FUNC="RECEIVE" S STAT="received" D
- .;;I $G(@$$^W4ORD@(HZ,"TRICKRCV")) S PRSEND=0 Q
+ .I $G(@$$^W4ORD@(HZ,"TRICKCNC")) S PRSEND=0 Q
  .N DT,SEC S DT=+$H
  .S SEC=$P($H,",",2)
  .I $G(DELAY) D
@@ -421,5 +421,6 @@ NEW(HZ) ;
  
  
  
+
 
 
