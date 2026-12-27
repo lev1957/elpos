@@ -1,4 +1,4 @@
-%L1X ;  [ 24.12.26 14:21 ] [ 03.11.26 11:50 ] [ 20.07.26 06:40 ] 
+%L1X ;  [ 27.12.26 09:14 ] [ 24.12.26 14:21 ] [ 03.11.26 11:50 ] 
  N (MCOM,I000,%UPRCOD,%XMSG,%XMSGV,%XMSGN,%Z,%S2ERG,SYSMAN,%W1JSP)
  I $P'["/vc/2" K ^zcmd($P) ;;D ^%L1DEFWS
  D ^%L1C
@@ -102,6 +102,9 @@ XEC N I000,MCOM,%ECHO
  ;I COM="LG"!(COM="jr")!(COM="lg") D ^%LOGON Q
  ;I COM="RL"!(COM="xj")!(COM="rl") D RL G EN01
  I $E(COM)="V"!($E(COM)="v")!($E(COM)="d"),$E(COM,2)?." " D V G EN01
+ I COM="GITD" D  G EN01
+ .W !,"HOW MANY DAYS :" S %S=0 D ^%L1ZMSL Q:%S="" 
+ .ZSY "git -C /home/gtmuser/codex-project --no-pager log --sice="""_%S_" days ago"" -p"
  I COM="RR"!(COM="xx")!(COM="rr") D RR G EN01
  I COM="RSE"!(COM="xcw")!(COM="rse") D ^%L1RSE G EN01
  I COM="RSJ"!(COM="xcg")!(COM="rsj") D JSP^%L1RSE G EN01
@@ -281,5 +284,6 @@ FORMAT ;
  
  
  
+
 
 
