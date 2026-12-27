@@ -1,4 +1,4 @@
-W4GFTZ ; [ 16.12.26 02:43 ] [ 25.06.26 07:11 ] [ 27.01.26 10:46 ] 
+W4GFTZ ; [ 27.12.26 20:02 ] [ 16.12.26 02:43 ] [ 25.06.26 07:11 ] 
  N (JB,%ARG,%REM)
  S DZ=$$^W4DZ
  S HZW=$$^%W1SsID("W4GFTZ")
@@ -12,7 +12,7 @@ W4GFTZ ; [ 16.12.26 02:43 ] [ 25.06.26 07:11 ] [ 27.01.26 10:46 ]
  I $G(@$$^W4GL("W4GFTZ")@(DZ,NZ)) Q
  ; 
  S TMPORD=$$^W3TMPORD_"("_HZW_")"
- N TSH,SUM S (TSH,SUM)=0
+ K TSH,SUM S (TSH,SUM)=0
  ;
  S N="" F  S N=$O(@$$^W4REF@(DZ,N)) Q:N=""  D
  .S A=$G(^(N))
@@ -21,16 +21,17 @@ W4GFTZ ; [ 16.12.26 02:43 ] [ 25.06.26 07:11 ] [ 27.01.26 10:46 ]
  .S N1="" F  S N1=$O(@$$^W4ORD@(N,"CB","V",N1)) Q:N1=""  I N1 D
  ..S ST=$G(^(N1)) Q:ST=""
  ..Q:'$$GIFT^W4VT(ST)
- ..S VT=$$VT^W4VT(ST)
- ..S MH=$P(ST,"*",7)*.2
+ ..S VT=$$VT^W4VT(ST)Q:VT=""
+ ..S MH=$J($P(ST,"*",7)*$$AH(VT)*.01,2,2)
  ..S QN=-1
- ..S SUM=QN*MH,TSH=TSH+SUM
+ ..S SUM=QN*MH,TSH(VT)=TSH(VT)+SUM,TSH=TSH+SUM
  ..D CRCD(VT,QN,N,MH)
  .
  .S HZMS=$$^W4NEWHZ(HZW,-1,1)
- .
- .S @$$^W4ORD@(HZMS,"ASR")=TSH
- .D ASR^W4TSAUTO(HZMS)
+ .N N1 S N1="" F  S N1=$O(TSH(N1)) Q:N1=""  D
+ ..S @$$^W4ORD@(HZMS,"ASR")=TSH(N1)
+ ..S $P(@$$^W4ORD@(HZMS),"\",27)=MLK(N1)
+ ..D ASR^W4TSAUTO(HZMS)
  ;
  S @$$^W4GL("W4GFTZ")@(DZ,NZ)=$H
 END K @$$^W3TMPORD@(HZW)
@@ -41,7 +42,7 @@ CRCD(VT,QN,HZMKR,MH) ;
  N (JB,VT,QN,HZMKR,MH)
  ;
  I '$D(@TMPORD) D
- .S $P(HD,"~",1)=MLK(VT)
+ .S $P(HD,"~",1)=$$LKHZ
  .S $P(HD,"~",3)="aegx"
  .S $P(HD,"~",15)=1
  .S $P(HD,"~",9)="0!"
@@ -69,6 +70,9 @@ CRCD(VT,QN,HZMKR,MH) ;
  ;
 MVT(VT) ; 
  Q VT 
+ ;
+LKHZ()  
+ Q 20555
  
  
  
@@ -111,9 +115,7 @@ MVT(VT) ;
  
  
  
- 
- 
- 
+
 
 
 
