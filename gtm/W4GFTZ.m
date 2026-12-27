@@ -37,7 +37,7 @@ W4GFTZ ; [ 27.12.26 20:26 ] [ 16.12.26 02:43 ] [ 25.06.26 07:11 ]
  .N VT S VT="" F  S VT=$O(TSH(VT)) Q:VT=""  D
  ..I '$G(TSH(VT)) Q
  ..K @TMPORD M @TMPORD=@TMP@(VT) K @TMP@(VT)
- ..S HZMS=$$^W4NEWHZ(HZW,-1,1)Q:HZMS<1
+ ..S HZMS=$$^W4NEWHZ(HZW,-1,1) Q:HZMS<1
  ..I '$G(MLK(VT)) Q
  ..S @$$^W4ORD@(HZMS,"ASR")=TSH(VT)
  ..S $P(@$$^W4ORD@(HZMS),"\",27)=MLK(VT)
@@ -137,6 +137,7 @@ LKHZ()
  
  
  
+
 
 
 
