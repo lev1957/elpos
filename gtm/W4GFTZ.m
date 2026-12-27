@@ -21,7 +21,7 @@ W4GFTZ ; [ 27.12.26 20:02 ] [ 16.12.26 02:43 ] [ 25.06.26 07:11 ]
  .S N1="" F  S N1=$O(@$$^W4ORD@(N,"CB","V",N1)) Q:N1=""  I N1 D
  ..S ST=$G(^(N1)) Q:ST=""
  ..Q:'$$GIFT^W4VT(ST)
- ..S VT=$$VT^W4VT(ST)Q:VT=""
+ ..S VT=$$VT^W4VT(ST) Q:VT=""
  ..S MH=$J($P(ST,"*",7)*$$AH(VT)*.01,2,2)
  ..S QN=-1
  ..S SUM=QN*MH,TSH(VT)=TSH(VT)+SUM,TSH=TSH+SUM
@@ -115,6 +115,7 @@ LKHZ()
  
  
  
+
 
 
 
