@@ -1,4 +1,4 @@
-W4GFTZ ; [ 27.12.26 20:02 ] [ 16.12.26 02:43 ] [ 25.06.26 07:11 ] 
+W4GFTZ ; [ 27.12.26 20:05 ] [ 16.12.26 02:43 ] [ 25.06.26 07:11 ] 
  N (JB,%ARG,%REM)
  S DZ=$$^W4DZ
  S HZW=$$^%W1SsID("W4GFTZ")
@@ -6,6 +6,10 @@ W4GFTZ ; [ 27.12.26 20:02 ] [ 16.12.26 02:43 ] [ 25.06.26 07:11 ]
  S MLK(51)="A1"
  S MLK(52)="A2"
  S MLK(53)="A3"
+ ;
+ S AHVT(51)="11"
+ S AHVT(52)="0"
+ S AHVT(53)="0"
  ;
  K @$$^W3TMPORD@(HZW)
  N NZ S NZ=$G(@$$^W4GL("Z"))+1
@@ -22,12 +26,14 @@ W4GFTZ ; [ 27.12.26 20:02 ] [ 16.12.26 02:43 ] [ 25.06.26 07:11 ]
  ..S ST=$G(^(N1)) Q:ST=""
  ..Q:'$$GIFT^W4VT(ST)
  ..S VT=$$VT^W4VT(ST) Q:VT=""
+ ..Q:'$$AH(VT)
  ..S MH=$J($P(ST,"*",7)*$$AH(VT)*.01,2,2)
  ..S QN=-1
  ..S SUM=QN*MH,TSH(VT)=TSH(VT)+SUM,TSH=TSH+SUM
  ..D CRCD(VT,QN,N,MH)
  .
  .S HZMS=$$^W4NEWHZ(HZW,-1,1)
+ .
  .N N1 S N1="" F  S N1=$O(TSH(N1)) Q:N1=""  D
  ..S @$$^W4ORD@(HZMS,"ASR")=TSH(N1)
  ..S $P(@$$^W4ORD@(HZMS),"\",27)=MLK(N1)
@@ -70,6 +76,9 @@ CRCD(VT,QN,HZMKR,MH) ;
  ;
 MVT(VT) ; 
  Q VT 
+ ;
+AH(VT) ;
+ Q $G(AHVT(VT))
  ;
 LKHZ()  
  Q 20555
@@ -115,6 +124,7 @@ LKHZ()
  
  
  
+
 
 
 
