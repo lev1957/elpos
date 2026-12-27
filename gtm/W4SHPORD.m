@@ -1,4 +1,4 @@
-W4SHPORD(CODSHP) ; [ 03.11.26 11:23 ] [ 31.12.25 14:00 ] [ 22.05.25 20:10 ] 
+W4SHPORD(CODSHP) ; [ 27.12.26 09:21 ] [ 03.11.26 11:23 ] [ 31.12.25 14:00 ] 
  N I,K,T,US
  ;;M ^AA("W4SHPORD","MS1")=%SCV("MS1")
  I $E(CODSHP,$L(CODSHP))'="E",$$^%W1LNG="E",'$D(NOPCLOAZ) S CODSHP=CODSHP_"E"
@@ -125,7 +125,7 @@ KOTTM ;
  ;$$MSPYOM&'$$NOIKOT;?^      { 85}        ^?  
            ;$$MSPYOM;
     ;0;$$WOLT&'$$IWOLT;?     {45   } : WOLT
-    ;0;$$WOLT&$$IWOLT;?^    {45   } : WOLT ^?
+    ;$$WOLT&$$IWOLT;?^    {45   } : WOLT ^?
     ;0;         ;$$WOLT;?
               ;$$NIK;{               03}
               ;$$NIK;
@@ -759,3 +759,4 @@ BAITDIRA() ;
  
  
  
+
