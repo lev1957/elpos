@@ -1,4 +1,4 @@
-W4GFTZ ; [ 27.12.26 20:09 ] [ 16.12.26 02:43 ] [ 25.06.26 07:11 ] 
+W4GFTZ ; [ 27.12.26 20:22 ] [ 16.12.26 02:43 ] [ 25.06.26 07:11 ] 
  N (JB,%ARG,%REM)
  S DZ=$$^W4DZ
  S HZW=$$^%W1SsID("W4GFTZ")
@@ -12,6 +12,8 @@ W4GFTZ ; [ 27.12.26 20:09 ] [ 16.12.26 02:43 ] [ 25.06.26 07:11 ]
  S AHVT(53)="0"
  ;
  K @$$^W3TMPORD@(HZW)
+ S TMP=$$^W4MAIN("TMPGFT")K @TMP
+ ;
  N NZ S NZ=$G(@$$^W4GL("Z"))+1
  I $G(@$$^W4GL("W4GFTZ")@(DZ,NZ)) Q
  ; 
@@ -20,7 +22,7 @@ W4GFTZ ; [ 27.12.26 20:09 ] [ 16.12.26 02:43 ] [ 25.06.26 07:11 ]
  ;
  S N="" F  S N=$O(@$$^W4REF@(DZ,N)) Q:N=""  D
  .S A=$G(^(N))
- .I A[",^" K @$$^W3TMPORD@(HZW)
+ .I A[",^" K @TMP
  .I $$HZM^W4MSD(N) Q
  .S N1="" F  S N1=$O(@$$^W4ORD@(N,"CB","V",N1)) Q:N1=""  I N1 D
  ..S ST=$G(^(N1)) Q:ST=""
@@ -29,19 +31,17 @@ W4GFTZ ; [ 27.12.26 20:09 ] [ 16.12.26 02:43 ] [ 25.06.26 07:11 ]
  ..Q:'$$AH(VT)
  ..S MH=$J($P(ST,"*",7)*$$AH(VT)*.01,2,2)
  ..S QN=-1
- ..S SUM=QN*MH,TSH(VT)=$G(TSH(VT))+SUM,TSH=TSH+SUM
+ ..S SUM=QN*MH,TSH(VT)=$G(TSH(VT))+SUM
  ..D CRCD(VT,QN,N,MH)
  .
- .S HZMS=$$^W4NEWHZ(HZW,-1,1)
- .
  .N N1 S N1="" F  S N1=$O(TSH(N1)) Q:N1=""  D
+ ..K @TMPORD M @TMPORD=@TMP@(VT) K @TMP@(VT)
+ ..S HZMS=$$^W4NEWHZ(HZW,-1,1)
  ..I '$G(MLK(N1)) Q
  ..S @$$^W4ORD@(HZMS,"ASR")=TSH(N1)
  ..S $P(@$$^W4ORD@(HZMS),"\",27)=MLK(N1)
  ..D ASR^W4TSAUTO(HZMS)
  .
- .K @$$^W4ORD@(HZMS,"ASR")
- .S $P(@$$^W4ORD@(HZMS),"\",27)=""
  ;
  S @$$^W4GL("W4GFTZ")@(DZ,NZ)=$H
 END K @$$^W3TMPORD@(HZW)
@@ -51,8 +51,10 @@ END K @$$^W3TMPORD@(HZW)
 CRCD(VT,QN,HZMKR,MH) ;
  N (JB,VT,QN,HZMKR,MH)
  ;
- I '$D(@TMPORD) D
- .S $P(HD,"~",1)=$$LKHZ
+ I '$D(MPLK(VT)) Q
+ ;
+ I '$D(@TMP@(VT)) D
+ .S $P(HD,"~",1)=MPLK(VT)
  .S $P(HD,"~",3)="aegx"
  .S $P(HD,"~",15)=1
  .S $P(HD,"~",9)="0!"
@@ -65,21 +67,27 @@ CRCD(VT,QN,HZMKR,MH) ;
  .S $P(HD,"~",21)=4
  .S $P(HD,"~",51)=60
  .S $P(HD,"~",80)=1
- .S @TMPORD=HD
+ .S @TMP@(VT)=HD
  ;
  S CD=$$MVT(VT)
  ;
- S NM=$$SHEM^W4P(VT)
+ S NM=$$SHEM(VT)
  S ST="0~"_CD_"~"_NM_"~"_MH_"~"_QN
  S CMST="" I $G(HZMKR) S CMST="FROM "_HZMKR
  S $P(ST,"~",7)=CMST
- S SH=$O(@TMPORD@(99999),-1)+1
- S @TMPORD@(SH)=ST
+ S SH=$O(@TMP@(VT,99999),-1)+1
+ S @TMP@(VT,SH)=ST
  Q
  ;
  ;
 MVT(VT) ; 
- Q VT 
+ Q "GIFT"_VT 
+ ;
+SHEM(VT) ; 
+ I VT=51 Q "" 
+ I VT=52 Q ""
+ I VT=53 Q ""
+ Q ""
  ;
 AH(VT) ;
  Q $G(AHVT(VT))
@@ -128,6 +136,7 @@ LKHZ()
  
  
  
+
 
 
 
