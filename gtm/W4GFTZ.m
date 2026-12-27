@@ -1,11 +1,11 @@
-W4GFTZ ; [ 27.12.26 20:26 ] [ 16.12.26 02:43 ] [ 25.06.26 07:11 ] 
+W4GFTZ ; [ 27.12.26 20:30 ] [ 16.12.26 02:43 ] [ 25.06.26 07:11 ] 
  N (JB,%ARG,%REM)
  S DZ=$$^W4DZ
  S HZW=$$^%W1SsID("W4GFTZ")
  ;
- S MLK(51)="A1"
- S MLK(52)="A2"
- S MLK(53)="A3"
+ S MLK(51)="20555"
+ S MLK(52)=""
+ S MLK(53)=""
  ;
  S AHVT(51)="11"
  S AHVT(52)="0"
@@ -85,16 +85,14 @@ MVT(VT) ;
  Q "GIFT"_VT 
  ;
 SHEM(VT) ; 
- I VT=51 Q "" 
- I VT=52 Q ""
- I VT=53 Q ""
+ I VT=51 Q "GIFT SWISH" 
+ I VT=52 Q "GIFT PAPA"
+ I VT=53 Q "GIFT FINITONE"
  Q ""
  ;
 AH(VT) ;
  Q $G(AHVT(VT))
  ;
-LKHZ()  
- Q 20555
  
  
  
@@ -137,6 +135,7 @@ LKHZ()
  
  
  
+
 
 
 
