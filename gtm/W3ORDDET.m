@@ -1,4 +1,4 @@
-W3ORDDET(PRM,CODE) ; [ 28.12.26 08:02 ] [ 22.12.26 15:58 ] [ 10.12.26 09:07 ] 
+W3ORDDET(PRM,CODE) ; [ 28.12.26 08:06 ] [ 22.12.26 15:58 ] [ 10.12.26 09:07 ] 
  N (JB,%ARG,%REM,PRM,CODE,LKH)
  ;
  D INIT
@@ -1364,11 +1364,11 @@ FILLTM(TODAT) ;
  S (FROMHR,FROMMIN)=0
  ;
  N SHAAHZ S SHAAHZ=$$SHAA^W3HZMST(JB)
- W "SHAAHZ="_SHAAHZ,!; ***
+ ;;W "SHAAHZ="_SHAAHZ,!; ***
  I SHAAHZ'?.P,SHAAHZ'="00:00",SHAAHZ'="" D
  .S TOTIME=$$SHAA^W3HZMST(JB)
  ;
- W "TOTIME1="_TOTIME,! ; ***
+ ;;W "TOTIME1="_TOTIME,! ; ***
  I TOTIME[":" D
  .;;W "LV5",! ; ***
  .S FROMHR=$TR($P(TOTIME,":")," ",""),FROMMIN=$P(TOTIME,":",2)
@@ -1377,9 +1377,7 @@ FILLTM(TODAT) ;
  .;;W "LV6",! ; ***
  .S FROMHR=$P($$T^%L1TIME(TOTIME),":"),FROMMIN=$P($$T^%L1TIME(TOTIME),":",2)
  ;
- W "2: TOTIME2="_TOTIME_"  FROMHR="_FROMHR_"  FROMMIN="_FROMMIN,! ; ***
- ;
- D PUT^%W3DEB("W3ORDDET","TODAT=TODAT & TOTIME=TOTIME & FROMHR=FROMHR & FROMMIN=FROMMIN")
+ ;;W "2: TOTIME2="_TOTIME_"  FROMHR="_FROMHR_"  FROMMIN="_FROMMIN,! ; ***
  ;
  ; --------------------------- SELECT HOUERS
  S TDTM="<select style=""background-color:yellow"" "
@@ -1395,8 +1393,8 @@ FILLTM(TODAT) ;
  ;;W "ADSHAA0="_ADSHAA,! ; ***
  S MEMIN=0
  ;
- W "TOSHAA="_TOSHAA,! ; ***
- I +TODAT=+$H,$$T^%L1TIME($H)>MESHAA S MESHAA=+$$T^%L1TIME($H)
+ ;;W "TOSHAA="_TOSHAA,! ; ***
+ I +TODAT=+$H,$$T^%L1TIME($H)>MESHAA,$$GET^%W1PRM("HZM")<1 S MESHAA=+$$T^%L1TIME($H)
  ;
  I TODAT=($H+1),TOSHAA=""!(TOSHAA=":") D
  .I $$NDTNTM^W4PRM,'$$NOCHNTM D  Q
@@ -2348,5 +2346,6 @@ SETPROTTM(PRM) ;
  
  
  
+
 
 
