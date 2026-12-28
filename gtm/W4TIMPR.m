@@ -1,4 +1,4 @@
-W4TIMPR ; [ 18.06.25 14:58 ] [ 19.05.25 11:53 ] [ 18.05.25 15:56 ] 
+W4TIMPR ; [ 28.12.26 09:25 ] [ 18.06.25 14:58 ] [ 19.05.25 11:53 ] 
  N (JB,%ARG,%REM)
  N $ZT S $ZT="S zr=$R X ^ZT  ZG "_$ZL_":SVER^%L1X"
  I '$G(%ARG("MEDAT")),'$G(%ARG("ADDAT")) Q
@@ -54,7 +54,7 @@ BODY ;
  ..W $ZD(DT_","_TM,"DD.MM.YY 24:60")
  .. W "</td>"
  ..
- .. W "<td align=""center"">"
+ .. W "<td align=""center"" "_$$^W4TOUCH_"=""ShowOrder('"_ORD_"')"" ""style=""cursor:pointer"" >"
  ..  W ORD
  .. W "</td>"
  ..
@@ -94,3 +94,4 @@ BODY ;
  
  
  
+
