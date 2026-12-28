@@ -1,4 +1,4 @@
-W4MPCHZ ; [ 22.12.26 10:10 ] [ 20.12.26 13:28 ] [ 16.12.26 18:35 ] 
+W4MPCHZ ; [ 28.12.26 17:18 ] [ 22.12.26 10:10 ] [ 20.12.26 13:28 ] 
  N (JB,%ARG,%REM)
  S DZ=$$^W4DZ
  S HZW=$$^%W1SsID("W4MPCHZ")
@@ -24,6 +24,7 @@ W4MPCHZ ; [ 22.12.26 10:10 ] [ 20.12.26 13:28 ] [ 16.12.26 18:35 ]
  .M @$$^W3TMPORD@(HZW)=@TMPORD1 K @TMPORD1
  .S HZMS=$$^W4NEWHZ(HZW,-1,1)
  .I HZMS<1 Q
+ .S @$$^W4ORD@(HZMS,"MPCHZ")=$H
  .S @$$^W4GL("W4MPCHZ")@($$^W4DZ,"MP",HZMS)=$H
  .;;W "MP: "_HZMS,! ; ***
  .
@@ -35,13 +36,13 @@ W4MPCHZ ; [ 22.12.26 10:10 ] [ 20.12.26 13:28 ] [ 16.12.26 18:35 ]
  .M @$$^W3TMPORD@(HZW)=@TMPORD2 K @TMPORD2
  .S HZMS=$$^W4NEWHZ(HZW,-1,1)
  .I HZMS<1 Q
+ .S @$$^W4ORD@(HZMS,"MPCHZ")=$H
  .S @$$^W4GL("W4MPCHZ")@($$^W4DZ,"CP",HZMS)=$H
  .;;W "CP: "_HZMS,! ; ***
  .
  .S @$$^W4ORD@(HZMS,"ASR")=$$TSHL^W4HZMST(HZMS)
  .D ASR^W4TSAUTO(HZMS)
  .;
- .S @$$^W4ORD@(HZMS,"MPCHZ")=$H
  ;
  S @$$^W4GL("W4MPZ")@(DZ,NZ)=$H
 END K @$$^W3TMPORD@(HZW),@TMPORD1,@TMPORD2
@@ -182,6 +183,8 @@ COUPLK() ;
  
  
  
-
-
+ 
+ 
+ 
+ 
 
