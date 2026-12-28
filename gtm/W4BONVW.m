@@ -1,4 +1,4 @@
-W4BONVW ; [ 27.12.26 09:07 ] [ 27.07.26 18:45 ] [ 07.07.26 15:05 ] 
+W4BONVW ; [ 28.12.26 09:02 ] [ 27.12.26 09:07 ] [ 27.07.26 18:45 ] 
  N (JB,%ARG,%REM)
  N $ZT S $ZT="S zr=$R X ^ZT  ZG "_$ZL_":SVER^%L1X"
  I $G(%ARG("SHOW"))=0 Q
@@ -493,7 +493,9 @@ CLICKREADY(PRM) ;
  ....I '$D(@$$^W4BON(0)@(DTORD,PRNORD,TMO,ORD)) Q
  ....D TOREADY(DTORD,PRNORD,TMO,ORD)
  ..
- ..I $$MDBYAD^W4PRM D MDB(JB,ORD) ; -- WAS J - 27/12/26
+ ..I $$MDBYAD^W4PRM D
+ ...I $G(@$$^W4PRM@("NOMDBJ")) D MDB(JB,ORD) Q
+ ...J MDB(JB,ORD) Q
  .
  .S PRNORD="" F  S PRNORD=$O(@$$^W4BON(1)@(DTORD,PRNORD)) Q:PRNORD=""  I $D(MPRN(PRNORD)) D
  ..S TMO="" F  S TMO=$O(@$$^W4BON(1)@(DTORD,PRNORD,TMO)) Q:TMO=""  D
@@ -545,7 +547,7 @@ CE Q 1
  ;
  ;
 MDB(JB,ORD) ;
- ;;S JB=JB+($R(10)*.01)
+ I '$G(@$$^W4PRM@("NOMDBJ")) S JB=JB+($R(10)*.01)
  D ^W4MDBPC(ORD) ; -- 25/08/22
  N HZM S HZM=ORD
  I $$PAPJ^W4PRM D
@@ -1878,5 +1880,6 @@ TDOPENALL ;
  
  
  
+
 
 
