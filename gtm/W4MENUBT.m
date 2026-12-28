@@ -1,4 +1,4 @@
-W4MENUBT ; [ 28.12.26 05:35 ] [ 20.10.26 11:22 ] [ 19.10.26 15:15 ] 
+W4MENUBT ; [ 28.12.26 06:30 ] [ 20.10.26 11:22 ] [ 19.10.26 15:15 ] 
  N (JB,%ARG,%REM)
  N $ZT S $ZT="S zr=$R X ^ZT  ZG "_$ZL_":SVER^%L1X"
  I '$D(JB) S JB=$G(%ARG("JB"))
@@ -870,7 +870,7 @@ PRINTBON(PRM) ;
  ;
  D KILL^%W1PRM("PRINTLOCAL")
  N DT,TM S DT=+$H,TM=$P($H,",",2)
- S @$$^W4GL("W4BONTIM")@(DT,TM)=HZM
+ S @$$^W4GL("W4BONTIM")@(DT,TM)=HZM_"\"_$$GETP^%W1PRM("MLZR")
  Q 1
  ;
  ;
@@ -2369,5 +2369,6 @@ DOPINF2 ;
  
  
  
+
 
 
