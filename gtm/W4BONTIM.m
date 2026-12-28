@@ -1,4 +1,4 @@
-W4BONTIM ; [ 28.12.26 06:28 ] [ 18.06.25 14:58 ] [ 19.05.25 11:53 ] 
+W4BONTIM ; [ 28.12.26 07:29 ] [ 18.06.25 14:58 ] [ 19.05.25 11:53 ] 
  N (JB,%ARG,%REM)
  N $ZT S $ZT="S zr=$R X ^ZT  ZG "_$ZL_":SVER^%L1X"
  I '$G(%ARG("MEDAT")),'$G(%ARG("ADDAT")) Q
@@ -24,10 +24,6 @@ KOT ;
   ;
   W "<th>"
    W $$^%W1DICT("ORDER")
-  W "</th>"
-  ;
-  W "<th>"
-   W $$^%W1DICT("TIME")
   W "</th>"
   ;
   W "<th>"
@@ -85,5 +81,6 @@ BODY ;
  
  
  
+
 
 
