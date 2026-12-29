@@ -1,4 +1,4 @@
-W4GFTZ ; [ 27.12.26 20:30 ] [ 16.12.26 02:43 ] [ 25.06.26 07:11 ] 
+W4GFTZ ; [ 29.12.26 21:16 ] [ 27.12.26 20:30 ] [ 16.12.26 02:43 ] 
  N (JB,%ARG,%REM)
  S DZ=$$^W4DZ
  S HZW=$$^%W1SsID("W4GFTZ")
@@ -29,6 +29,7 @@ W4GFTZ ; [ 27.12.26 20:30 ] [ 16.12.26 02:43 ] [ 25.06.26 07:11 ]
  ..Q:'$$GIFT^W4VT(ST)
  ..S VT=$$VT^W4VT(ST) Q:VT=""
  ..Q:'$$AH(VT)
+ ..;;S MH=$J($P(ST,"*",7)*$$AH(VT)/(100+$$AH(VT)),2,2)
  ..S MH=$J($P(ST,"*",7)*$$AH(VT)*.01,2,2)
  ..S QN=-1
  ..S SUM=QN*MH,TSH(VT)=$G(TSH(VT))+SUM
@@ -40,6 +41,7 @@ W4GFTZ ; [ 27.12.26 20:30 ] [ 16.12.26 02:43 ] [ 25.06.26 07:11 ]
  ..S HZMS=$$^W4NEWHZ(HZW,-1,1) Q:HZMS<1
  ..I '$G(MLK(VT)) Q
  ..S @$$^W4ORD@(HZMS,"ASR")=TSH(VT)
+ ..S @$$^W4ORD@(HZMS,"GFTZ")=$H
  ..S $P(@$$^W4ORD@(HZMS),"\",27)=MLK(VT)
  ..D ASR^W4TSAUTO(HZMS)
  .
@@ -50,12 +52,11 @@ END K @$$^W3TMPORD@(HZW),@TMP
  ;
  ;
 CRCD(VT,QN,HZMKR,MH) ;
- N (JB,VT,QN,HZMKR,MH)
- ;
- I '$D(MPLK(VT)) Q
+ N (JB,VT,QN,HZMKR,MH,MLK,TMP)
+ I '$D(MLK(VT)) Q
  ;
  I '$D(@TMP@(VT)) D
- .S $P(HD,"~",1)=MPLK(VT)
+ .S $P(HD,"~",1)=MLK(VT)
  .S $P(HD,"~",3)="aegx"
  .S $P(HD,"~",15)=1
  .S $P(HD,"~",9)="0!"
@@ -135,19 +136,30 @@ AH(VT) ;
  
  
  
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
 
