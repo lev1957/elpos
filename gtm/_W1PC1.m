@@ -1,4 +1,4 @@
-%W1PC1 ; [ 17.12.26 01:47 ] [ 16.12.26 16:51 ] [ 15.07.26 17:22 ] 
+%W1PC1 ; [ 30.12.26 10:29 ] [ 17.12.26 01:47 ] [ 16.12.26 16:51 ] 
  N SHLN0 S SHLN0=0
  N ADD
  N $ZT S $ZT="S zr=$R X ^ZT  ZG "_$ZL_":SVER^%L1X"
@@ -184,6 +184,7 @@
  ...
  ...I $$ORD(FLD),%REPN="HZHMM" W " onClick=""ShowCCOrder('"_$P(A,"*",J)_"',this)"" style=""cursor:pointer"" " Q
  ...I $$ORD(FLD),%REPN="W4NETZIC" D SNIFORD(A,2,4) Q
+ ...I $$ORD(FLD),%REPN="W4DZC4WB" D SNIFORD(A,2,4) Q
  ...
  ...I $$ORD(FLD) W " onClick=""ShowOrder('"_$P(A,"*",J)_"',this)"" style=""cursor:pointer"" " Q
  ...
@@ -1031,4 +1032,5 @@ PROT ;
  
  
  
+
 
