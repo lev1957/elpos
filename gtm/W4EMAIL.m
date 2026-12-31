@@ -1,4 +1,4 @@
-W4EMAIL(LKHN,NUMBER,VD,WD) ; [ 21.05.26 19:21 ] [ 25.02.26 20:21 ] [ 19.02.26 14:48 ] 
+W4EMAIL(LKHN,NUMBER,VD,WD) ; [ 31.12.26 13:42 ] [ 21.05.26 19:21 ] [ 25.02.26 20:21 ] 
  N (JB,%ARG,LKHN,NUMBER,VD,WD,HZM)
  W "<div id=""divmail"" dir="""_$$^%W1DIR_""">",!
  W "<table dir="""_$$^%W1DIR_""" border=""0"" "
@@ -498,6 +498,10 @@ PROCCOMMENT2 ;
  . S COMMENT=COMMENT_SITE
  .S COMMENT=COMMENT_"</a>"
  ;
+ I $$DELIS^W4PRM D
+ .S COMMENT=COMMENT_"<BR><BR><SPAN STYLE=""TEXT-ALIGN:CENTER;COLOR:RED"">"
+ .S COMMENT=COMMENT_$$H2U^%L1FRM("df liinl aiydl oi`")_"</SPAN>"
+ ; 
  S COMMENT=COMMENT_"</div>"
  Q COMMENT
  ;
@@ -690,3 +694,5 @@ WHATSAPP(VD,NUMBER,PELE) ;
  
  
  
+ 
+
