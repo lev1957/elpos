@@ -1,4 +1,4 @@
-W4MAIN(GLB,JBB) ; [ 31.12.26 12:28 ] [ 24.11.26 09:08 ] [ 19.11.26 08:39 ] 
+W4MAIN(GLB,JBB) ; [ 31.12.26 12:56 ] [ 24.11.26 09:08 ] [ 19.11.26 08:39 ] 
  I $$^W4GLLIN Q "^"_GLB_"($J)"
  ;;N W1JB S W1JB=$P($$^%W1JB,".") ; -- 14/02/21
  N W1JB S W1JB=$$^%W1JB
@@ -209,7 +209,7 @@ CRPLUTOTI(JB) ;
 PSWREMOTE(STAM) ;
  I $G(%REM)["192.168." Q 0
  I $G(%REM)["127.0." Q 0
- I $$PSWREM^W4PRM="" Q 0
+ I $$SPA^%L1FRM($$PSWREM^W4PRM)="" Q 0
  I $$GETP^%W1PRM("MGR") Q 0
  N MYDVN S MYDVN=$$^W4MYDVN_($P($H,",",2)\60)
  I $G(@$$^W4GL("W4PSWREM")@($$^W4DZ,MYDVN)) Q 0
@@ -402,6 +402,7 @@ CRTMPPAR(JB)
  
  
  
+
 
 
 
