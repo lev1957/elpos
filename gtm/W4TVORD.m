@@ -1,4 +1,4 @@
-W4TVORD(HZM) ; [ 29.12.26 21:18 ] [ 17.12.26 06:35 ] [ 06.12.26 14:02 ] 
+W4TVORD(HZM) ; [ 02.01.27 11:48 ] [ 29.12.26 21:19 ] [ 17.12.26 06:35 ] 
  N (JB,%ARG,%REM,HZM)
  N $ZT S $ZT="S zr=$R X ^ZT  ZG "_$ZL_":SVER^%L1X"
  D ^%L1TS
@@ -18,7 +18,6 @@ W4TVORD(HZM) ; [ 29.12.26 21:18 ] [ 17.12.26 06:35 ] [ 06.12.26 14:02 ]
  I $$EXIST^%L1ZOS(FILE) C FILE:(DELETE)
  O FILE:(REWIND:NEWVERSION):2
  U FILE
- I $G(^DB) U 0
  ;
  D ACNT(1)
  ;
@@ -716,9 +715,10 @@ PROTCONT(FILE,IND) ;
  
  
  
-
-
-
-
-
+ 
+ 
+ 
+ 
+ 
+ 
 
