@@ -1,4 +1,4 @@
-W3ORDDET(PRM,CODE) ; [ 28.12.26 08:06 ] [ 22.12.26 15:58 ] [ 10.12.26 09:07 ] 
+W3ORDDET(PRM,CODE) ; [ 02.01.27 12:08 ] [ 28.12.26 19:04 ] [ 22.12.26 15:58 ] 
  N (JB,%ARG,%REM,PRM,CODE,LKH)
  ;
  D INIT
@@ -1444,7 +1444,7 @@ FILLTM(TODAT) ;
  ;
  S TDTM=TDTM_"</select>"
  ;
- S ^AA("W3ORDDET","TDTM")=TDTM
+ ;;S ^AA("W3ORDDET","TDTM")=TDTM
  Q TDTM
  ;
  ;
@@ -2160,7 +2160,7 @@ GGLSTRT() ;
  Q $G(@$$^W4PRM@("GGLSTRT"))&($$GETP^%W1PRM("HZM")<1) 
  ;
 SETPROTTM(PRM) ; 
- N (JB,PRM)
+ N (JB,PRM,SNDIDK)
  S HZ=$P(PRM,"~")
  S DATOLD=$P(PRM,"~",2) 
  S DATNEW=$P(PRM,"~",3) 
@@ -2346,6 +2346,8 @@ SETPROTTM(PRM) ;
  
  
  
-
-
+ 
+ 
+ 
+ 
 
