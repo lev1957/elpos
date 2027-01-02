@@ -1,4 +1,4 @@
-W4T1 ; [ 02.01.27 11:24 ] [ 29.12.26 08:37 ] [ 28.12.26 20:35 ] 
+W4T1 ; [ 02.01.27 11:25 ] [ 29.12.26 08:37 ] [ 28.12.26 20:35 ] 
  N GLORD D GLORD^W4HZMST
  D ^W4IN S DAT=$$^%L1DC(P1DZ,2)
  ;
@@ -311,7 +311,7 @@ CHKTIME(HZM) ;
  .N DIF S DIF=SHAA*3600+($P(SHAA,":",2)*60)-$P($H,",",2)
  .I DIF<0 S DIF=DIF+(24*3600)
  .
- .I DIF<TVAH D; ***
+ .;;I DIF<TVAH D  ; ***
  ..N SHAA0 S SHAA0=SHAA
  ..S SHAA=$$TM^W3TIME($H,CITY,1)
  ..I SHAA<SHAA0,SHAA<6 S DAT=$ZD($H+1,"DD.MM.YY")
@@ -549,5 +549,6 @@ TODAY(HZM) ;
  
  
  
+
 
 
