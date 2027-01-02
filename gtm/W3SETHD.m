@@ -1,8 +1,8 @@
-W3SETHD(PRM) ; [ 17.06.26 10:52 ] [ 01.02.26 11:47 ] [ 29.12.24 12:19 ] 
+W3SETHD(PRM) ; [ 02.01.27 11:59 ] [ 17.06.26 10:52 ] [ 01.02.26 11:47 ] 
  N (JB,%ARG,%REM,PRM)
  I '$D(JB),$D(%ARG("JB")) S JB=%ARG("JB")
  N I,VIR,SVLK S SVLK=0
- ;;S ^AA("W3SETHD","PRM0")=PRM
+ S ^AA("W3SETHD","PRM0")=PRM
  I PRM["<>" S SVLK=$P(PRM,"<>",2),PRM=$P(PRM,"<>")
  ;
  N T S T=$$T^W3HZHD
@@ -275,3 +275,4 @@ SETDA(HZM) ;
  
  
  
+
