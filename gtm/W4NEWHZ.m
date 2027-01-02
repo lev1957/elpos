@@ -285,7 +285,7 @@ W4NEWHZ(HZW,HZM,NOPRINT) ; [ 02.01.27 13:04 ] [ 13.10.26 17:43 ] [ 23.09.26 14:4
  ;
 THZ2 ;
  S ^AA("W4NEWHZ","THZ2")=$G(@THZ)
- I $D(@TMPORD)<10,$G(HZM)'<1 D  QHZM; -- 2/1/27
+ I $D(@TMPORD)<10,$G(HZM)'<1 D  Q HZM; -- 2/1/27
  .S @$$^W4ORD@(HZM)=$G(@THZ)
  ;
  K @THZ@("DEL")
@@ -1036,6 +1036,7 @@ SETHD(I0,CDT,C) ;
  
  
  
+
 
 
 
