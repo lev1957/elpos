@@ -1,4 +1,4 @@
-W4PAYKB ; [ 02.01.27 11:38 ] [ 30.12.26 11:00 ] [ 12.08.26 07:39 ] 
+W4PAYKB ; [ 02.01.27 11:42 ] [ 30.12.26 11:00 ] [ 12.08.26 07:39 ] 
  ;--- SET TO ^W4ORD : MZ, HNH1, CH
  ;    ASR - W4ASR
  ;    V   - W4TRAN
@@ -561,7 +561,7 @@ PAY2ORD(STAM) ;------- PAYMENTS PROCESSING FROM Pay()
   ..S @$$^W4ORD@(HZM,"CPN",LASTCP,"NOMASR")=LAST1
   .K @$$^W4ORD@(HZM,"S")
   ;
-  D ^W4T(HZM,1) ; ---- !!!!!!!!!!!!!!!!
+  ;;D ^W4T(HZM,1) ; ---- ***  !!!!!!!!!!!!!!!!
   I '$D(NOKILLPAY) K @$$^W4TMPPAY
   D PUT^%W3DEB("W4PAYKB-PAY2ORD","ER=ER")
   Q $$SPA^%L1FRM(ER)
@@ -2005,4 +2005,5 @@ NOEMVTA() ;
  
  
  
+
 
