@@ -1,4 +1,4 @@
-W3HZTFR ; [ 02.01.27 12:23 ] [ 08.09.26 14:18 ] [ 29.12.25 10:37 ] 
+W3HZTFR ; [ 02.01.27 12:24 ] [ 08.09.26 14:18 ] [ 29.12.25 10:37 ] 
  N (JB,%ARG,MSD,CODE,NMB,PELE,NAME,STREET,CITY,HOME,FLAT,ENTRANCE,FLOOR,COMMENT,DAT,SHAA,TXT)
  I $G(TXT)'="BACK" K TXT
  D KILL^%W3DEB("W3HZTFR")
@@ -319,7 +319,7 @@ HEAD ;
  I $P(HD,"~",6)'?2N1":"2N D
  .S $P(HD,"~",6)=$P(HD,"~",42)_":"_$P(HD,"~",43)
  ;
- S ^AA("W3HZTFR","HD0")=HD
+ ;;S ^AA("W3HZTFR","HD0")=HD
  ;
  F I=1:1:$L(HD,"~") D
  .I $P(HD,"~",I)="#" Q
@@ -328,7 +328,7 @@ HEAD ;
  .I I=9,$P($G(@$$^W3TMPORD@(JB)),"~",I)["!" Q  ; -- DMSH VVEDEN RANEE VRUCHNUYU
  .S $P(@$$^W3TMPORD@(JB),"~",I)=$P(HD,"~",I)
  ;
- S ^AA("W3HZTFR","TMPORD")=$G(@$$^W3TMPORD@(JB))
+ ;;S ^AA("W3HZTFR","TMPORD")=$G(@$$^W3TMPORD@(JB))
  ;
  N CITY,STREET,HOME,DMSH
  S CITY=$P(HD,"~",31)
@@ -367,7 +367,7 @@ HEAD ;
 MKR ;
  ;
  N TMPORD S TMPORD=$G(@$$^W3TMPORD@(JB))
- S ^AA("W3HZTFR-MKR","TMPORD")=TMPORD
+ ;;S ^AA("W3HZTFR-MKR","TMPORD")=TMPORD
  ;
  I $$GETP^%W1PRM("HZM")>0 D
  .N HZM S HZM=$$GETP^%W1PRM("HZM")
@@ -780,5 +780,6 @@ FNTSZ() ;
  
  
  
+
 
 
