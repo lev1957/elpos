@@ -1,4 +1,4 @@
-W4HZTFR ; [ 02.01.27 12:06 ] [ 15.06.26 14:32 ] [ 10.06.26 13:31 ] 
+W4HZTFR ; [ 02.01.27 12:07 ] [ 15.06.26 14:32 ] [ 10.06.26 13:31 ] 
  N (JB,%ARG,NMB,CODE,%REM)
  N $ZT S $ZT="S zr=$R X ^ZT  ZG "_$ZL_":SVER^%L1X"
  ; -------------------------- IF MOVING FROM OTHER TAME - MVFROM (ONLOAD)
@@ -285,7 +285,7 @@ HEAD ;
  .I $P(HD,"~",I)?.P,$P(HD,"~",I)'="`" Q
  .S $P(@$$^W3TMPORD@(JB),"~",I)=$P(HD,"~",I)
  ;
- S ^AA(""W4HZTFR-HEAD","HD")=HD
+ S ^AA("W4HZTFR-HEAD","HD")=HD
  ;
  Q
  ;
@@ -695,4 +695,5 @@ FASTITTB() ;
  
  
  
+
 
