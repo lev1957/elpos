@@ -1,4 +1,4 @@
-W3HZTFR ; [ 08.09.26 14:18 ] [ 29.12.25 10:37 ] [ 28.12.25 18:57 ] 
+W3HZTFR ; [ 02.01.27 12:10 ] [ 08.09.26 14:18 ] [ 29.12.25 10:37 ] 
  N (JB,%ARG,MSD,CODE,NMB,PELE,NAME,STREET,CITY,HOME,FLAT,ENTRANCE,FLOOR,COMMENT,DAT,SHAA,TXT)
  I $G(TXT)'="BACK" K TXT
  D KILL^%W3DEB("W3HZTFR")
@@ -319,7 +319,7 @@ HEAD ;
  I $P(HD,"~",6)'?2N1":"2N D
  .S $P(HD,"~",6)=$P(HD,"~",42)_":"_$P(HD,"~",43)
  ;
- ;;S ^AA("W3HZTFR","HD")=HD
+ S ^AA("W3HZTFR","HD")=HD
  F I=1:1:$L(HD,"~") D
  .I $P(HD,"~",I)="#" Q
  .;;I $P(HD,"~",I)?1P,$P(HD,"~",I)'="`" Q  ; ---  LEV 22/01/17 -> COMMENT
@@ -377,7 +377,7 @@ MKR ;
  .D PUT^%W1PRM("ORDHDOLD",ST)
  ;
  D PUT^%W1PRM("ORDHD",TMPORD)
- D PUT^%W3DEB("W3HZTFR-HEAD","HD=HD & TMPORD=TMPORD")
+ S ^AA("W3HZTFR-HEAD1","HD")=HD
  Q
  ;
  ;
@@ -782,3 +782,4 @@ FNTSZ() ;
  
  
  
+
